@@ -7,3 +7,15 @@
 .ayah-number{color:var(--gold);font-size:13px;white-space:nowrap}
 .tasbeeh strong{font-size:36px;color:var(--gold);min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
 .content-panel a{color:#f1d99d}
+
+/* Protected administration */
+.admin-area{margin:22px auto;max-width:850px}
+.admin-area form{display:grid;gap:12px;margin:12px 0 18px}
+.admin-area label{display:grid;gap:6px;color:var(--cream)}
+.admin-area input,.admin-area textarea,.admin-area select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#06273b;color:var(--cream);font:inherit}
+.admin-area textarea{resize:vertical;line-height:1.8}
+.admin-area [hidden]{display:none!important}
+#adminMessage{min-height:1.5em;color:var(--gold)}
+.archive-item{padding:14px 0;border-bottom:1px solid var(--line)}
+.archive-item h3{margin:0 0 8px;color:var(--gold)}
+.archive-item p{white-space:pre-wrap}
