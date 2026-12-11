@@ -102,8 +102,17 @@
     </section>
   </main>
 
+  <section id="adminArea" class="panel admin-area" hidden>
+    <div class="section-heading"><h2>إدارة المنصة</h2><button id="adminClose" class="button outline small" type="button">إغلاق</button></div>
+    <div id="adminSetup" hidden><h3>إنشاء حساب المشرف الأول</h3><p class="small-note">أدخل سر التهيئة الذي سُلّم لك، ثم اختر كلمة مرور قوية لا تقل عن 14 حرفاً. لا تشاركها مع أي شخص.</p><form id="adminSetupForm"><label>سر التهيئة <input id="bootstrapSecret" type="password" required autocomplete="off"></label><label>البريد الإلكتروني <input id="setupEmail" type="email" required autocomplete="email"></label><label>كلمة مرور جديدة <input id="setupPassword" type="password" minlength="14" required autocomplete="new-password"></label><button class="button primary" type="submit">إنشاء حساب المشرف</button></form></div>
+    <div id="adminLogin"><h3>دخول المشرف</h3><form id="adminLoginForm"><label>البريد الإلكتروني <input id="adminEmail" type="email" required autocomplete="username"></label><label>كلمة المرور <input id="adminPassword" type="password" required autocomplete="current-password"></label><button class="button primary" type="submit">تسجيل الدخول</button></form></div>
+    <div id="adminEditor" hidden><p id="adminIdentity" class="small-note"></p><form id="adminContentForm"><label>معرّف المحتوى (بالإنجليزية) <input id="contentSlug" pattern="[a-z0-9-]+" required placeholder="article-title"></label><label>العنوان <input id="contentTitleInput" maxlength="180" required></label><label>النص <textarea id="contentBodyInput" rows="7" maxlength="100000" required></textarea></label><label>الحالة <select id="contentStatus"><option value="published">منشور</option><option value="draft">مسودة</option></select></label><button class="button primary" type="submit">حفظ المحتوى</button></form><button id="adminLogout" class="button outline" type="button">تسجيل الخروج</button></div>
+    <p id="adminMessage" class="small-note" aria-live="polite"></p>
+  </section>
+
   <footer class="site-footer">
     <p>دليلك الديني · صدقة جارية عن والدينا رحمهما الله</p>
+    <button id="adminOpen" class="button outline small" type="button">دخول المشرف</button>
     <p class="small-note">نسأل الله القبول والنفع.</p>
   </footer>
   <nav class="mobile-dock" aria-label="التنقل السريع">
