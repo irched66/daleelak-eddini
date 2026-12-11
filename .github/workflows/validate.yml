@@ -16,6 +16,7 @@ jobs:
         run: |
           node --check app.js
           node --check worker/index.js
+          node --check 'functions/api/[[path]].js'
           node --check scripts/verify-prayer-cities.mjs
       - name: Validate PWA manifest
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifest valid')"
