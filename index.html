@@ -61,19 +61,7 @@
       </div>
       <div class="location-row">
         <label for="city">المدينة</label>
-        <select id="city">
-          <option value="36.365,6.6147|قسنطينة">قسنطينة</option>
-          <option value="36.7525,3.042|الجزائر العاصمة">الجزائر العاصمة</option>
-          <option value="35.6971,-0.6308|وهران">وهران</option>
-          <option value="36.9,7.7667|عنابة">عنابة</option>
-          <option value="36.451,6.264|الخروب">الخروب</option>
-          <option value="34.8504,5.728|بسكرة">بسكرة</option>
-          <option value="35.5559,6.1741|باتنة">باتنة</option>
-          <option value="35.4042,8.1242|تبسة">تبسة</option>
-          <option value="36.1911,5.4137|سطيف">سطيف</option>
-          <option value="36.365,6.6147|موقعي">موقعي الحالي (GPS)</option>
-        </select>
-        <button id="gpsBtn" class="button outline" type="button">تحديد موقعي</button>
+        <select id="city" aria-label="اختر الولاية" title="اختر الولاية"></select>        <button id="gpsBtn" class="button outline" type="button">تحديد موقعي</button>
         <button id="refreshPrayer" class="button outline" type="button">تحديث</button>
       </div>
       <div id="prayerStrip" class="prayer-strip" aria-live="polite"></div>
@@ -89,6 +77,12 @@
       <button class="service-card" data-panel="learn"><span>۩</span><strong>تعلم العبادات</strong><small>الوضوء والصلاة</small></button>
       <button class="service-card" data-panel="hajj"><span>△</span><strong>الحج والعمرة</strong><small>دليل المناسك</small></button>
       <button class="service-card" data-panel="dua"><span>♡</span><strong>أدعية متنوعة</strong><small>أدعية مأثورة</small></button>
+      <button class="service-card" data-panel="dailyFiqh"><span>✦</span><strong>فقه يومي</strong><small>تعلم العبادات</small></button>
+      <button class="service-card" data-panel="occasions"><span>☾</span><strong>المناسبات</strong><small>التقويم الهجري</small></button>
+      <button class="service-card" data-panel="zakat"><span>٪</span><strong>حاسبة الزكاة</strong><small>حساب تقديري</small></button>
+      <button class="service-card" data-panel="fasting"><span>☼</span><strong>الصيام</strong><small>أحكام وتذكير</small></button>
+      <button class="service-card" data-panel="travelDua"><span>✈</span><strong>دعاء السفر</strong><small>أدعية مأثورة</small></button>
+      <button class="service-card" data-panel="archive"><span>▤</span><strong>الأرشيف</strong><small>المكتبة الدينية</small></button>
       <button class="service-card" data-panel="settings"><span>⚙</span><strong>الإعدادات</strong><small>التفضيلات</small></button>
     </section>
 
