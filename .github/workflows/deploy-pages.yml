@@ -4,14 +4,47 @@ on:
   push:
     branches:
       - main
+
+permissions:
+  contents: read
+
 jobs:
-  deploy:
+  validate:
+    name: Validate before deployment
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check worker/index.js
+          node --check 'functions/api/[[path]].js'
+          node --check scripts/verify-prayer-cities.mjs
+      - name: Validate PWA manifest
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifest valid')"
+      - name: Verify prayer API coverage for all 69 wilayas
+        run: node scripts/verify-prayer-cities.mjs
+      - name: Check required app files
+        run: |
+          test -s index.html
+          test -s styles.css
+          test -s app.js
+          test -s sw.js
+          test -s manifest.webmanifest
+          test -s icon.svg
+          test -s database/schema.sql
+          test -s worker/index.js
+          test -s wrangler.toml
+
+  deploy:
+    name: Deploy to Cloudflare Pages
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - name: Deploy static site and Pages Functions
         uses: cloudflare/wrangler-action@v3
         with:
