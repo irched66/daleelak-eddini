@@ -1,0 +1,15 @@
+{
+  "name": "دليلك الديني",
+  "short_name": "دليلك",
+  "description": "منصة دليلك الديني للقرآن والأذكار ومواقيت الصلاة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#08283e",
+  "theme_color": "#092d46",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
