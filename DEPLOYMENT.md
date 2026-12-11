@@ -1,39 +1,31 @@
 # إطلاق منصة دليلك الديني
 
-## الاستضافة
-يوجد مشروع Cloudflare Pages باسم `dalilek-anrsh` على الحساب المرتبط، وعنوانه:
-https://dalilek-anrsh.pages.dev
+## الموقع المنشور
+- Cloudflare Pages project: `dalilek-anrsh`
+- Production URL: https://dalilek-anrsh.pages.dev
+- GitHub source: `irched66/daleelak-eddini` (branch `main`)
+- Latest verified deployment at the time of this update: `1ecc9aaf` — deployment stage `success`; Pages Functions enabled.
 
-أُضيف سير عمل GitHub Actions للنشر من فرع `main`. قبل أول تشغيل، أضف في GitHub > Settings > Secrets and variables > Actions:
-- `CLOUDFLARE_API_TOKEN`: رمز مخصص بصلاحية Cloudflare Pages: Edit للحساب المقصود فقط.
-- `CLOUDFLARE_ACCOUNT_ID`: معرّف الحساب.
+## قاعدة البيانات والإدارة
+- D1 database: `daleelak_eddini` (WEUR)
+- Pages Function route: `functions/api/[[path]].js`
+- D1 binding in Pages: `DB`
+- The first-admin setup endpoint is `/api/admin/setup`; it is exposed in the site UI under **دخول المشرف** only while the admin table is empty.
+- The production and preview Pages environments have a generated `BOOTSTRAP_SECRET` secret. Use the one-time value supplied privately to the site owner in the setup form. Choose a private email and a password of at least 14 characters. Do not send the password in chat.
+- After successful account creation, ask the maintainer to remove `BOOTSTRAP_SECRET` from Cloudflare Pages environment variables. The endpoint refuses further setup once an administrator exists.
 
-لا تضع الرمز داخل الملفات أو المحادثات. بعد حفظ السرّين، شغّل workflow "Deploy Daleelak Eddini to Cloudflare Pages" أو ادفع commit جديداً.
+## إدارة المحتوى
+The administrator signs in through the same-origin Pages Function. The editor can save published content or drafts. Public visitors can read only published archive items. No credentials or admin password are stored in the repository.
 
-## قاعدة البيانات والمشرف
-تم إنشاء D1 باسم `daleelak_eddini` في منطقة WEUR، وإعداد الجداول:
-- admin_users وadmin_sessions
-- login_attempts وadmin_audit_log
-- site_content
+## مواقيت الولايات الـ69
+The site offers all 69 wilayas and uses AlAdhan calculation method 19 (Algeria) by default. A live check on 11-12-2026 queried all 69 city names; all 69 responses returned HTTP success and the five required prayer times. This verifies API response coverage, not official religious approval or exact local mosque timetables. The AlAdhan provider itself warns that its timings may not always match local mosques or government authorities. Always compare with the official local timetable. See https://aladhan.com/prayer-times-api.
 
-كود Worker في `worker/index.js` وملف الربط في `wrangler.toml`. لم يُنشر الـWorker بعد، ولم يُنشأ حساب مشرف بعد. بعد نشره، اضبط سرّاً عشوائياً قوياً باسم `BOOTSTRAP_SECRET` باستخدام Cloudflare Worker Secrets، ثم نفّذ طلب التهيئة الأول مرة واحدة من نفس النطاق. اختر كلمة مرور طويلة (14 حرفاً على الأقل). بعد إنشاء أول مشرف، احذف سرّ التهيئة من إعدادات Worker فوراً. لا توجد كلمة مرور افتراضية أو تسجيل مفتوح للزوار.
+The automated test is in `scripts/verify-prayer-cities.mjs`; it uses the local Algeria date and fails when a city lacks a valid response.
 
-أوامر النشر من جهاز المطوّر:
-```bash
-npx wrangler deploy
-npx wrangler secret put BOOTSTRAP_SECRET
-```
-اضبط السرّ قبل فتح مسار التهيئة الأولية. اربط Worker بمسار API الخاص بالموقع أو نطاقه نفسه قبل استخدام لوحة الإدارة.
+## GitHub Actions
+- `Validate Daleelak Eddini` checks JavaScript syntax, manifest JSON, required files and all 69 prayer API responses.
+- `Deploy Daleelak Eddini to Cloudflare Pages` is a manual workflow using `cloudflare/wrangler-action@v3`. It requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in GitHub Actions secrets.
+- A previous validation run failed because of an escaped newline in the test script; the script was corrected afterwards, but a successful subsequent GitHub Actions run has not yet been observed.
 
-## فحص مواقيت الولايات
-الملف `scripts/verify-prayer-cities.mjs` يفحص استجابة AlAdhan لجميع أسماء الولايات/المدن الـ69 باستخدام طريقة الجزائر (19)، ويوقف فحص GitHub Actions إذا تعذّر جلب وقت أساسي لأي مدينة. هذا اختبار اتصال/تغطية API وليس تصديقاً رسمياً للمواقيت؛ يجب مطابقة النتائج مع الرزنامة المحلية أو المسجد/الجهة الرسمية. قد تختلف طريقة الحساب أو التوقيت المحلي.
-
-## الوسائط الأصلية
-لا تُنشأ ملفات الفيديو أو الشعار أو صوت الأذان من مسارات وهمية. يجب إضافة الملفات الأصلية إلى:
-- `assets/intro-opening.mp4`
-- `assets/mosque.webp`
-- `assets/interior.webp`
-- `assets/prophets-mosque.webp`
-- `assets/adhan.mp3`
-
-لا يوجد في المستودع حالياً دليل على وجود هذه الملفات. الشعار الأصلي لم يُستبدل بأي شعار مؤقت.
+## الوسائط
+The original intro video, original logo, background images and adhan audio are still not confirmed in the deployed repository. Do not replace the approved logo with a generated substitute.
