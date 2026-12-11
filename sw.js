@@ -1,5 +1,64 @@
-const CACHE="daleelak-shell-v1";
+const CACHE="daleelak-shell-v2";
 const CORE=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg"];
-self.addEventListener("install",event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);for(const url of CORE){try{await cache.add(url)}catch(error){console.warn("Cache skipped:",url)}}await self.skipWaiting()})())});
-self.addEventListener("activate",event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})())});
-self.addEventListener("fetch",event=>{const req=event.request;if(req.method!=="GET")return;const url=new URL(req.url);if(url.origin!==self.location.origin)return;event.respondWith((async()=>{const cached=await caches.match(req);if(cached)return cached;try{const response=await fetch(req);if(response.ok&&response.type==="basic"){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(req,copy))}return response}catch(error){if(req.mode==="navigate")return (await caches.match("./index.html"))||Response.error();return Response.error()}})())});
+
+self.addEventListener("install",event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    for(const url of CORE){
+      try{await cache.add(url)}catch(error){console.warn("Cache skipped:",url,error)}
+    }
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate",event=>{
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch",event=>{
+  const req=event.request;
+  if(req.method!=="GET")return;
+  const url=new URL(req.url);
+  if(url.origin!==self.location.origin)return;
+
+  const isDocument=req.mode==="navigate"||url.pathname.endsWith(".html")||
+    url.pathname.endsWith(".js")||url.pathname.endsWith(".css")||
+    url.pathname.endsWith(".webmanifest");
+
+  event.respondWith((async()=>{
+    if(isDocument){
+      try{
+        const response=await fetch(req,{cache:"no-store"});
+        if(response.ok&&response.type==="basic"){
+          const copy=response.clone();
+          caches.open(CACHE).then(cache=>cache.put(req,copy));
+        }
+        return response;
+      }catch(error){
+        const cached=await caches.match(req);
+        if(cached)return cached;
+        if(req.mode==="navigate"){
+          return (await caches.match("./index.html"))||Response.error();
+        }
+        return Response.error();
+      }
+    }
+
+    const cached=await caches.match(req);
+    if(cached)return cached;
+    try{
+      const response=await fetch(req);
+      if(response.ok&&response.type==="basic"){
+        const copy=response.clone();
+        caches.open(CACHE).then(cache=>cache.put(req,copy));
+      }
+      return response;
+    }catch(error){
+      return Response.error();
+    }
+  })());
+});
