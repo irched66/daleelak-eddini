@@ -6,7 +6,8 @@ const dd = parts.find(x=>x.type==="day").value;
 const mm = parts.find(x=>x.type==="month").value;
 const yyyy = parts.find(x=>x.type==="year").value;
 const datePath = `${dd}-${mm}-${yyyy}`;
-if (wilayas.length !== 69) throw new Error(`Expected 69 wilayas, found ${wilayas.length}`);\nconst failed = [];
+if (wilayas.length !== 69) throw new Error(`Expected 69 wilayas, found ${wilayas.length}`);
+const failed = [];
 for (const [city] of wilayas) {
   const url = new URL(`https://api.aladhan.com/v1/timingsByCity/${datePath}`);
   url.searchParams.set("city", city);
