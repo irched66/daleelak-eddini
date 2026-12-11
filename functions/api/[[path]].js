@@ -23,7 +23,7 @@ export async function onRequest(context){
   if(!safeEqual(supplied,env.BOOTSTRAP_SECRET))return json({error:"سر التهيئة غير صحيح"},403);
   const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM admin_users").first();if((count?.n||0)!==0)return json({error:"حساب المشرف موجود مسبقاً"},409);
   const email=String(data?.email||"").trim().toLowerCase(),password=String(data?.password||"");
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||password.length<14||password.length>256)return json({error:"البريد غير صحيح أو كلمة المرور أقل من 14 حرفاً"},400);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<14||password.length>256)return json({error:"البريد غير صحيح أو كلمة المرور أقل من 14 حرفاً"},400);
   const id=crypto.randomUUID(),salt=randomHex(16),hash=await passwordHash(password,salt);
   await env.DB.prepare("INSERT INTO admin_users(id,email,password_hash,password_salt,role) VALUES(?,?,?,?,'admin')").bind(id,email,hash,salt).run();
   await audit(env,id,"admin.initialized","admin_users",ip);return json({ok:true,message:"تم إنشاء حساب المشرف. التهيئة لم تعد متاحة بعد الآن."},201);
