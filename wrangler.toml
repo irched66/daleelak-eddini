@@ -1,0 +1,8 @@
+name = "daleelak-eddini-api"
+main = "worker/index.js"
+compatibility_date = "2026-12-11"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "daleelak_eddini"
+database_id = "03b6d364-cb1e-4db7-a35b-95e3c748ecfa"
