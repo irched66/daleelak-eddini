@@ -1,12 +1,12 @@
 const wilayas = [
 ["Adrar"],["Chlef"],["Laghouat"],["Oum El Bouaghi"],["Batna"],["Bejaia"],["Biskra"],["Bechar"],["Blida"],["Bouira"],["Tamanrasset"],["Tebessa"],["Tlemcen"],["Tiaret"],["Tizi Ouzou"],["Algiers"],["Djelfa"],["Jijel"],["Setif"],["Saida"],["Skikda"],["Sidi Bel Abbes"],["Annaba"],["Guelma"],["Constantine"],["Medea"],["Mostaganem"],["M'Sila"],["Mascara"],["Ouargla"],["Oran"],["El Bayadh"],["Illizi"],["Bordj Bou Arreridj"],["Boumerdes"],["El Tarf"],["Tindouf"],["Tissemsilt"],["El Oued"],["Khenchela"],["Souk Ahras"],["Tipaza"],["Mila"],["Ain Defla"],["Naama"],["Ain Temouchent"],["Ghardaia"],["Relizane"],["Timimoun"],["Bordj Badji Mokhtar"],["Ouled Djellal"],["Beni Abbes"],["In Salah"],["In Guezzam"],["Touggourt"],["Djanet"],["El M'Ghair"],["El Meniaa"],["Aflou"],["Barika"],["El Kantara"],["Bir El Ater"],["El Aricha"],["Ksar Chellala"],["Ain Oussera"],["Messaad"],["Ksar El Boukhari"],["Bou Saada"],["El Abiodh Sidi Cheikh"]
 ];
-const date = new Date();
-const dd = String(date.getUTCDate()).padStart(2,"0");
-const mm = String(date.getUTCMonth()+1).padStart(2,"0");
-const yyyy = date.getUTCFullYear();
+const parts = new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Algiers",day:"2-digit",month:"2-digit",year:"numeric"}).formatToParts(new Date());
+const dd = parts.find(x=>x.type==="day").value;
+const mm = parts.find(x=>x.type==="month").value;
+const yyyy = parts.find(x=>x.type==="year").value;
 const datePath = `${dd}-${mm}-${yyyy}`;
-const failed = [];
+if (wilayas.length !== 69) throw new Error(`Expected 69 wilayas, found ${wilayas.length}`);\nconst failed = [];
 for (const [city] of wilayas) {
   const url = new URL(`https://api.aladhan.com/v1/timingsByCity/${datePath}`);
   url.searchParams.set("city", city);
