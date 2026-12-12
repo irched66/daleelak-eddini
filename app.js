@@ -202,30 +202,24 @@ function initDaily(){const checks=$$(".daily-check");checks.forEach((c,i)=>{c.ch
 function initInstall(){let promptEvent;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;$("#installBtn").hidden=false});async function install(){if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null}else alert("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية أو تثبيت التطبيق.")}$("#installBtn").addEventListener("click",install);$("#dockInstall").addEventListener("click",install)}
 document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(checkAdhan,15000);populateWilayas();$("#city").addEventListener("change",e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";loadPrayer()});$("#gpsBtn").addEventListener("click",locate);$("#refreshPrayer").addEventListener("click",loadPrayer);$$("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();const requestedPanel=new URLSearchParams(location.search).get("panel");if(requestedPanel&&panels[requestedPanel])openPanel(requestedPanel);if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=21").catch(()=>{}))});
 
-/* Reliable AR / FR / EN interface language controls. */
+/* Language selector: keep the interface consistently Arabic until complete FR/EN catalogs are ready. */
 (()=>{
- const dict={
- ar:{title:"دليلك الديني",brand:"دليلك الديني",welcome:"مرحباً بكم في",tagline:"رفيقك اليومي للعبادة والمعرفة والذكر.",local:"التوقيت المحلي",prayer:"مواقيت الصلاة",next:"جارٍ تحديد الصلاة القادمة…",city:"الولاية",locate:"تحديد موقعي والبحث",refresh:"تحديث المواقيت",services:"الخدمات الرئيسية",daily:"وردك اليومي",close:"إغلاق",home:"الرئيسية",quran:"القرآن الكريم",quranSub:"قراءة واستماع",adhkar:"الأذكار",adhkarSub:"أذكار الصباح والمساء",qibla:"القبلة",qiblaSub:"اتجاه الكعبة",mosques:"المساجد القريبة",mosquesSub:"تحديد المساجد عبر GPS",hadith:"الحديث النبوي",hadithSub:"أحاديث مختارة",learn:"الوضوء والصلاة",learnSub:"تعليم عملي خطوة بخطوة",hajj:"مناسك الحج والعمرة",settings:"الإعدادات",settingsSub:"الأذان والمظهر والموقع",install:"تثبيت التطبيق"},
- fr:{title:"Votre guide religieux",brand:"Votre guide religieux",welcome:"Bienvenue sur",tagline:"Votre compagnon quotidien pour le culte, le savoir et le rappel.",local:"Heure locale",prayer:"Horaires de prière",next:"Recherche de la prochaine prière…",city:"Wilaya",locate:"Me localiser et rechercher",refresh:"Actualiser les horaires",services:"Services principaux",daily:"Votre routine quotidienne",close:"Fermer",home:"Accueil",quran:"Le Saint Coran",quranSub:"Lecture et écoute",adhkar:"Invocations",adhkarSub:"Invocations du matin et du soir",qibla:"Qibla",qiblaSub:"Direction de la Kaaba",mosques:"Mosquées à proximité",mosquesSub:"Localiser les mosquées par GPS",hadith:"Hadith prophétique",hadithSub:"Hadiths sélectionnés",learn:"Ablutions et prière",learnSub:"Guide pratique étape par étape",hajj:"Rites du Hajj et de la Omra",settings:"Paramètres",settingsSub:"Adhan, apparence et localisation",install:"Installer l’application"},
- en:{title:"Your Religious Guide",brand:"Your Religious Guide",welcome:"Welcome to",tagline:"Your daily companion for worship, knowledge and remembrance.",local:"Local time",prayer:"Prayer times",next:"Finding the next prayer…",city:"Wilaya",locate:"Locate me and search",refresh:"Refresh prayer times",services:"Main services",daily:"Your daily routine",close:"Close",home:"Home",quran:"The Holy Quran",quranSub:"Read and listen",adhkar:"Remembrance",adhkarSub:"Morning and evening remembrance",qibla:"Qibla",qiblaSub:"Direction of the Kaaba",mosques:"Nearby mosques",mosquesSub:"Find mosques using GPS",hadith:"Prophetic Hadith",hadithSub:"Selected hadiths",learn:"Ablution and prayer",learnSub:"Step-by-step practical guide",hajj:"Hajj and Umrah rites",settings:"Settings",settingsSub:"Adhan, appearance and location",install:"Install the app"}
- };
- const selectors={"#installBtn":"install","#prayerTitle":"prayer","#nextPrayer":"next",".clock-label":"local",".hero .eyebrow":"welcome",".hero>div>p:not(.eyebrow):not(.platform-dedication)":"tagline",".location-row label":"city","#gpsBtn":"locate","#refreshPrayer":"refresh",".daily-panel h2":"daily","#closePanel":"close","#dockHome span":"home"};
- const serviceMap={quran:["quran","quranSub"],adhkar:["adhkar","adhkarSub"],qibla:["qibla","qiblaSub"],mosques:["mosques","mosquesSub"],hadith:["hadith","hadithSub"],learn:["learn","learnSub"],hajj:["hajj",null],settings:["settings","settingsSub"]};
- const originals=new Map();
- function setText(el,key,d){if(!el)return;if(!originals.has(el))originals.set(el,el.textContent);el.textContent=d[key]||originals.get(el);}
- function apply(lang){
-  if(!dict[lang])lang="ar";
-  const d=dict[lang];
-  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.title=d.title;
-  const brand=document.querySelector(".brand strong");setText(brand,"brand",d);
-  for(const [sel,key] of Object.entries(selectors))setText(document.querySelector(sel),key,d);
-  document.querySelectorAll(".service-card[data-panel]").forEach(el=>{const keys=serviceMap[el.dataset.panel];if(!keys)return;setText(el.querySelector("strong"),keys[0],d);if(keys[1])setText(el.querySelector("small"),keys[1],d);});
-  document.querySelectorAll("[data-language]").forEach(b=>{const active=b.dataset.language===lang;b.classList.toggle("active",active);b.setAttribute("aria-pressed",active?"true":"false");});
-  try{localStorage.setItem("daleel-language",lang)}catch(e){}
+ const buttons=[...document.querySelectorAll(".language-switch [data-language]")];
+ function setArabic(){
+  document.documentElement.lang="ar";document.documentElement.dir="rtl";
+  buttons.forEach(b=>{const active=b.dataset.language==="ar";b.classList.toggle("active",active);b.setAttribute("aria-pressed",active?"true":"false")});
+  try{localStorage.setItem("daleel-language","ar")}catch(e){}
  }
- document.querySelectorAll(".language-switch [data-language]").forEach(b=>{
-  b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();apply(b.dataset.language)});
- });
+ buttons.forEach(b=>b.addEventListener("click",e=>{
+  e.preventDefault();e.stopPropagation();
+  if(b.dataset.language!=="ar"){
+   setArabic();
+   const msg=b.dataset.language==="fr"?"La traduction française complète est en cours de préparation. L’interface reste en arabe pour éviter le mélange des langues.":"The complete English translation is being prepared. The interface remains in Arabic to avoid mixed languages.";
+   let note=document.getElementById("languageNotice");
+   if(!note){note=document.createElement("div");note.id="languageNotice";note.setAttribute("role","status");note.style.cssText="position:fixed;z-index:99999;bottom:18px;left:12px;right:12px;max-width:560px;margin:auto;padding:13px 16px;border-radius:12px;background:#123d38;color:#fff;text-align:center;box-shadow:0 4px 18px #0004;font:600 14px/1.7 system-ui";document.body.appendChild(note)}
+   note.textContent=msg;clearTimeout(note._hide);note._hide=setTimeout(()=>note.remove(),5000);
+  }else setArabic();
+ }));
  let saved="ar";try{saved=localStorage.getItem("daleel-language")||"ar"}catch(e){}
- apply(saved);
+ setArabic();
 })();
