@@ -266,3 +266,10 @@ body{
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+
+/* 2027 prayer panel: prominent adhan voice access */
+.adhan-quick-access{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0;padding:13px 15px;border:1px solid var(--gold);border-radius:13px;background:linear-gradient(110deg,rgba(8,45,67,.94),rgba(20,75,95,.88));color:var(--cream)}
+.adhan-quick-access span{font-weight:700;color:var(--gold)}
+.adhan-quick-access .button{white-space:nowrap}
+@media(max-width:480px){.adhan-quick-access{align-items:stretch}.adhan-quick-access .button{width:100%}}
