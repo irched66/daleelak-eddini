@@ -19,14 +19,25 @@ export async function onRequest(context){
  if(path.startsWith("/api/admin/")&&!originOK(request))return json({error:"مصدر الطلب غير مسموح"},403);
  if(path==="/api/admin/setup"&&request.method==="POST"){
   if(!env.BOOTSTRAP_SECRET)return json({error:"لم يُفعّل سرّ التهيئة على الخادم"},503);
-  const data=await request.json().catch(()=>null);const supplied=String(data?.secret||"");
-  if(!safeEqual(supplied,env.BOOTSTRAP_SECRET))return json({error:"سر التهيئة غير صحيح"},403);
-  const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM admin_users").first();if((count?.n||0)!==0)return json({error:"حساب المشرف موجود مسبقاً"},409);
-  const email=String(data?.email||"").trim().toLowerCase(),password=String(data?.password||"");
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<14||password.length>256)return json({error:"البريد غير صحيح أو كلمة المرور أقل من 14 حرفاً"},400);
-  const id=crypto.randomUUID(),salt=randomHex(16),hash=await passwordHash(password,salt);
-  await env.DB.prepare("INSERT INTO admin_users(id,email,password_hash,password_salt,role) VALUES(?,?,?,?,'admin')").bind(id,email,hash,salt).run();
-  await audit(env,id,"admin.initialized","admin_users",ip);return json({ok:true,message:"تم إنشاء حساب المشرف. التهيئة لم تعد متاحة بعد الآن."},201);
+  let setupStage="request";
+  try{
+   const data=await request.json().catch(()=>null);const supplied=String(data?.secret||"");
+   if(!safeEqual(supplied,env.BOOTSTRAP_SECRET))return json({error:"سر التهيئة غير صحيح"},403);
+   setupStage="database-check";
+   const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM admin_users").first();if((count?.n||0)!==0)return json({error:"حساب المشرف موجود مسبقاً"},409);
+   const email=String(data?.email||"").trim().toLowerCase(),password=String(data?.password||"");
+   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||password.length<14||password.length>256)return json({error:"البريد غير صحيح أو كلمة المرور أقل من 14 حرفاً"},400);
+   setupStage="password-hash";
+   const id=crypto.randomUUID(),salt=randomHex(16),hash=await passwordHash(password,salt);
+   setupStage="admin-insert";
+   await env.DB.prepare("INSERT INTO admin_users(id,email,password_hash,password_salt,role) VALUES(?,?,?,?,'admin')").bind(id,email,hash,salt).run();
+   setupStage="audit-log";
+   await audit(env,id,"admin.initialized","admin_users",ip);
+   return json({ok:true,message:"تم إنشاء حساب المشرف. التهيئة لم تعد متاحة بعد الآن."},201);
+  }catch(error){
+   console.error("ADMIN_SETUP_FAILURE",setupStage,error?.name||"Error",error?.message||"unknown");
+   return json({error:"تعذر إنشاء حساب المشرف. رمز التشخيص: "+setupStage},500);
+  }
  }
  if(path==="/api/admin/login"&&request.method==="POST"){
   const data=await request.json().catch(()=>null);const email=String(data?.email||"").trim().toLowerCase(),password=String(data?.password||"");
