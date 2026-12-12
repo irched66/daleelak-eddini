@@ -84,11 +84,17 @@
         <p id="adhanQuickStatus" class="small-note" aria-live="polite">اختر الصوت ثم جرّبه. يُحفظ اختيارك تلقائياً.</p>
         </div>
       </details>
-      <div class="location-row">
-        <label for="city">المدينة</label>
-        <select id="city" aria-label="اختر الولاية" title="اختر الولاية"></select>        <button id="gpsBtn" class="button outline" type="button">تحديد موقعي</button>
-        <button id="refreshPrayer" class="button outline" type="button">تحديث</button>
-      </div>
+      <details class="location-settings">
+        <summary>📍 تحديث الموقع ومواقيت الصلاة عند الحاجة</summary>
+        <p class="small-note">افتح هذه الخانة عند الانتقال إلى مدينة أخرى. حدّد موقعك عبر GPS لتحديث مواقيت الصلاة تلقائياً حسب مكانك الحالي، أو اختر الولاية يدوياً. لا يُطلب موقعك إلا عند الضغط على الزر.</p>
+        <div class="location-row">
+          <label for="city">الولاية / المدينة</label>
+          <select id="city" aria-label="اختر الولاية" title="اختر الولاية"></select>
+          <button id="gpsBtn" class="button outline" type="button">تحديد موقعي</button>
+          <button id="refreshPrayer" class="button outline" type="button">تحديث المواقيت</button>
+        </div>
+        <p id="locationStatus" class="small-note" aria-live="polite">الموقع مضبوط على المدينة المختارة. اضغط «تحديد موقعي» لاستخدام GPS.</p>
+      </details>
       <div id="prayerStrip" class="prayer-strip" aria-live="polite"></div>
       <div id="prayerGrid" class="prayer-grid" aria-live="polite"><p class="muted">جارٍ تحميل مواقيت الصلاة…</p></div>
       <p id="prayerNote" class="small-note">المواقيت محسوبة وفق طريقة الحساب المختارة؛ يرجى مطابقتها مع الرزنامة الرسمية المحلية.</p>
@@ -171,6 +177,6 @@
     <button data-panel="quran" type="button">★<span>القرآن</span></button>
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
   </nav>
-  <script src="./app.js?v=34" defer></script>
+  <script src="./app.js?v=35" defer></script>
 </body>
 </html>
