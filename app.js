@@ -23,9 +23,9 @@ settings:["الإعدادات",'<label>طريقة حساب مواقيت الصل
 };
 const ADHAN_VOICES={
  sabah:{label:"صباح فخري · تسجيل عربي",url:"https://commons.wikimedia.org/wiki/Special:Redirect/file/Call_to_prayer_by_Sabah_Fakhry.mp3",credit:"التسجيل من Wikimedia Commons؛ راجع صفحة الملف لمعرفة بيانات النشر."},
- aqib:{label:"Aaqib Azeez · تسجيل مستقل",url:"https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3",credit:"Aaqib Azeez / Atcovi · ترخيص CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/"},
+ aqib:{label:"Aaqib Azeez · تسجيل مستقل",url:"https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3",credit:"Aaqib Azeez · رفع Atcovi · ترخيص CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · المصدر: Wikimedia Commons."},
  makkah:{label:"أذان المسجد الحرام · مكة المكرمة",url:"https://upload.wikimedia.org/wikipedia/commons/a/a7/Adhan%2C_Great_Mosque_of_Mecca_-_Jan_21%2C_2013.webm",credit:"تسجيل من المسجد الحرام، 2013 · Seyfula Islam · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/ · لا يظهر اسم المؤذن في صفحة المصدر."},
- morocco:{label:"أذان مسجد الحسن الثاني · الدار البيضاء",url:"https://upload.wikimedia.org/wikipedia/commons/9/9c/Llamada_a_oraci%C3%B3n_Mezquita_Hassan_II.wav",credit:"Fraguando · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · تسجيل ميداني من محيط المسجد مع أصوات المكان."}
+ morocco:{label:"أذان مسجد الحسن الثاني · الدار البيضاء",url:"https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9c/Llamada_a_oraci%C3%B3n_Mezquita_Hassan_II.wav/Llamada_a_oraci%C3%B3n_Mezquita_Hassan_II.wav.mp3",credit:"Fraguando · تسجيل ميداني قرب مسجد الحسن الثاني · ترخيص CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · يتضمن أصوات البحر والرياح والمحيط."}
 };
 let selectedAdhanVoice=localStorage.getItem("daleel-adhan-voice")||"sabah";
 if(!ADHAN_VOICES[selectedAdhanVoice])selectedAdhanVoice="sabah";
