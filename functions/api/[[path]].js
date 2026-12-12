@@ -26,7 +26,7 @@ export async function onRequest(context){
    setupStage="database-check";
    const count=await env.DB.prepare("SELECT COUNT(*) AS n FROM admin_users").first();if((count?.n||0)!==0)return json({error:"حساب المشرف موجود مسبقاً"},409);
    const email=String(data?.email||"").trim().toLowerCase(),password=String(data?.password||"");
-   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||password.length<14||password.length>256)return json({error:"البريد غير صحيح أو كلمة المرور أقل من 14 حرفاً"},400);
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<14||password.length>256)return json({error:"البريد غير صحيح أو كلمة المرور أقل من 14 حرفاً"},400);
    setupStage="password-hash";
    const id=crypto.randomUUID(),salt=randomHex(16),hash=await passwordHash(password,salt);
    setupStage="admin-insert";
