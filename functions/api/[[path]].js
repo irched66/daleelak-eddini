@@ -74,17 +74,32 @@ export async function onRequest(context){
   let lastStatus=0;
   for(const endpoint of mirrors){
    try{
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
     let response;
-    try{response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8","Accept":"application/json","User-Agent":"DaleelakEddini/1.0 (mosque locator)"},body:"data="+encodeURIComponent(query),signal:controller.signal})}finally{clearTimeout(timer)}
+    try{response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8","Accept":"application/json","User-Agent":"DaleelakEddini/1.1 (mosque locator; https://dalilek-anrsh.pages.dev)"},body:"data="+encodeURIComponent(query),signal:controller.signal})}finally{clearTimeout(timer)}
     lastStatus=response.status;
     if(!response.ok)continue;
     const data=await response.json();
     if(!Array.isArray(data.elements))continue;
-    return json({elements:data.elements},200,{"cache-control":"public, max-age=60"});
+    return json({elements:data.elements,source:"OpenStreetMap Overpass"},200,{"cache-control":"public, max-age=300"});
    }catch(error){console.warn("MOSQUE_PROVIDER_FAILED",new URL(endpoint).hostname,error?.name||"Error")}
   }
-  return json({error:"لم تستجب خوادم خرائط OpenStreetMap حالياً. أعد المحاولة بعد قليل."},503);
+  // Secondary OpenStreetMap source: Nominatim, used only when all Overpass mirrors fail.
+  try{
+   const dLat=radius/111320,dLon=radius/(111320*Math.max(.15,Math.cos(lat*Math.PI/180)));
+   const viewbox=[lon-dLon,lat+dLat,lon+dLon,lat-dLat].join(",");
+   const endpoint="https://nominatim.openstreetmap.org/search?format=jsonv2&q="+encodeURIComponent("mosque OR masjid OR مسجد")+"&bounded=1&viewbox="+encodeURIComponent(viewbox)+"&limit=50&addressdetails=1";
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+   let response;try{response=await fetch(endpoint,{headers:{"Accept":"application/json","User-Agent":"DaleelakEddini/1.1 (mosque locator; https://dalilek-anrsh.pages.dev)"},signal:controller.signal})}finally{clearTimeout(timer)}
+   if(response.ok){
+    const rows=await response.json();
+    if(Array.isArray(rows)){
+     const elements=rows.map((p,i)=>({type:"nominatim",id:p.place_id,lat:Number(p.lat),lon:Number(p.lon),tags:{name:p.name||p.display_name?.split(",")[0]||"مسجد مسجل",amenity:"place_of_worship",religion:"muslim",source:"Nominatim / OpenStreetMap"}})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon));
+     return json({elements,source:"Nominatim / OpenStreetMap"},200,{"cache-control":"public, max-age=300"});
+    }
+   }
+  }catch(error){console.warn("MOSQUE_NOMINATIM_FAILED",error?.name||"Error")}
+  return json({error:"تعذر الوصول إلى مصادر خرائط المساجد حالياً. أعد المحاولة لاحقاً أو وسّع نطاق البحث."},503);
  }
  if(path==="/api/media/active"&&request.method==="GET"){
   const setting=await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key='active_background'").first();
