@@ -4,7 +4,7 @@ const ITERATIONS = 310000;
 const json = (data,status=200,headers={}) => new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}});
 const randomHex = (n=32) => [...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function digest(value){const b=await crypto.subtle.digest("SHA-256",encoder.encode(value));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-async function passwordHash(password,salt){const key=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:encoder.encode(salt),iterations:ITERATIONS,hash:"SHA-256"},key,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function passwordHash(password,salt,onStage=()=>{}){onStage("password-hash-import");const key=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);onStage("password-hash-derive");const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:encoder.encode(salt),iterations:ITERATIONS,hash:"SHA-256"},key,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function safeEqual(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0}
 function cookie(value,maxAge){return `daleel_session=${value}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`}
 function rawCookie(req){return (req.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("daleel_session="))?.slice(15)||""}
@@ -28,7 +28,7 @@ export async function onRequest(context){
    const email=String(data?.email||"").trim().toLowerCase(),password=String(data?.password||"");
    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<14||password.length>256)return json({error:"البريد غير صحيح أو كلمة المرور أقل من 14 حرفاً"},400);
    setupStage="password-hash";
-   const id=crypto.randomUUID(),salt=randomHex(16),hash=await passwordHash(password,salt);
+   const id=crypto.randomUUID(),salt=randomHex(16),hash=await passwordHash(password,salt,stage=>{setupStage=stage});
    setupStage="admin-insert";
    await env.DB.prepare("INSERT INTO admin_users(id,email,password_hash,password_salt,role) VALUES(?,?,?,?,'admin')").bind(id,email,hash,salt).run();
    setupStage="audit-log";
@@ -36,7 +36,7 @@ export async function onRequest(context){
    return json({ok:true,message:"تم إنشاء حساب المشرف. التهيئة لم تعد متاحة بعد الآن."},201);
   }catch(error){
    console.error("ADMIN_SETUP_FAILURE",setupStage,error?.name||"Error",error?.message||"unknown");
-   return json({error:"تعذر إنشاء حساب المشرف. رمز التشخيص: "+setupStage},500);
+   return json({error:"تعذر إنشاء حساب المشرف. رمز التشخيص: "+setupStage+(error?.name?" ("+error.name+")":"")},500);
   }
  }
  if(path==="/api/admin/login"&&request.method==="POST"){
