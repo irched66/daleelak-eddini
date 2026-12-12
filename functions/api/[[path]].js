@@ -65,5 +65,67 @@ export async function onRequest(context){
   await env.DB.prepare("INSERT INTO site_content(slug,title,body,status,updated_by,updated_at) VALUES(?,?,?,?,?,datetime('now')) ON CONFLICT(slug) DO UPDATE SET title=excluded.title,body=excluded.body,status=excluded.status,updated_by=excluded.updated_by,updated_at=datetime('now')").bind(slug,title,body,status,u.id).run();
   await audit(env,u.id,"content.upsert",slug,ip);return json({ok:true,slug})
  }
+
+ if(path==="/api/media/active"&&request.method==="GET"){
+  const setting=await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key='active_background'").first();
+  if(!setting)return json({active:null},200,{"cache-control":"public, max-age=30"});
+  let selected;try{selected=JSON.parse(setting.setting_value)}catch{return json({active:null})}
+  if(!selected?.id||!["site","prayer","intro"].includes(selected.target))return json({active:null});
+  const item=await env.DB.prepare("SELECT id,title,content_type,size_bytes,media_kind FROM site_media WHERE id=?").bind(selected.id).first();
+  return json({active:item?{...item,target:selected.target,url:"/api/media/file/"+encodeURIComponent(item.id)}:null},200,{"cache-control":"public, max-age=30"});
+ }
+ if(path.startsWith("/api/media/file/")&&request.method==="GET"){
+  const id=path.slice("/api/media/file/".length);
+  if(!/^[0-9a-f-]{36}$/i.test(id))return json({error:"ملف غير موجود"},404);
+  const item=await env.DB.prepare("SELECT object_key,content_type FROM site_media WHERE id=?").bind(id).first();
+  if(!item)return json({error:"ملف غير موجود"},404);
+  if(!env.MEDIA)return json({error:"تخزين الوسائط غير مفعّل بعد"},503);
+  const object=await env.MEDIA.get(item.object_key);if(!object)return json({error:"ملف غير موجود"},404);
+  return new Response(object.body,{headers:{"content-type":item.content_type,"cache-control":"public, max-age=31536000, immutable","etag":object.httpEtag||"","x-content-type-options":"nosniff"}});
+ }
+ if(path==="/api/admin/media"&&request.method==="GET"){
+  const u=await admin(request,env);if(!u)return json({error:"غير مصرح"},401);
+  const {results}=await env.DB.prepare("SELECT m.id,m.title,m.content_type,m.size_bytes,m.media_kind,m.created_at,CASE WHEN json_extract(s.setting_value,'$.id')=m.id THEN 1 ELSE 0 END AS active FROM site_media m LEFT JOIN site_settings s ON s.setting_key='active_background' ORDER BY m.created_at DESC").all();
+  return json({items:(results||[]).map(x=>({...x,url:"/api/media/file/"+encodeURIComponent(x.id),active:!!x.active}))});
+ }
+ if(path==="/api/admin/media"&&request.method==="POST"){
+  const u=await admin(request,env);if(!u)return json({error:"غير مصرح"},401);
+  if(!env.MEDIA)return json({error:"تخزين الصور والفيديوهات غير مفعّل في Cloudflare R2 بعد. فعّل R2 ثم اربط مخزن MEDIA بالمشروع."},503);
+  const length=Number(request.headers.get("content-length")||0);if(length>121*1024*1024)return json({error:"حجم الطلب أكبر من الحد المسموح."},413);
+  const form=await request.formData();const file=form.get("file");
+  if(!file||typeof file.stream!=="function")return json({error:"اختر صورة أو فيديو أولاً."},400);
+  const type=String(file.type||"").toLowerCase(),isImage=["image/jpeg","image/png","image/webp","image/avif"].includes(type),isVideo=["video/mp4","video/webm"].includes(type);
+  const limit=isVideo?120*1024*1024:15*1024*1024;
+  if((!isImage&&!isVideo)||file.size<1||file.size>limit)return json({error:"نوع الملف غير مدعوم أو حجمه يتجاوز الحد المسموح."},415);
+  const id=crypto.randomUUID(),key="media/"+id,rawTitle=String(form.get("title")||"").trim(),title=(rawTitle||String(file.name||"وسائط دليلك الديني")).slice(0,120);
+  try{
+   await env.MEDIA.put(key,file.stream(),{httpMetadata:{contentType:type,cacheControl:"public, max-age=31536000, immutable"},customMetadata:{mediaId:id,uploadedBy:u.id}});
+   await env.DB.prepare("INSERT INTO site_media(id,object_key,title,content_type,size_bytes,media_kind,created_by) VALUES(?,?,?,?,?,?,?)").bind(id,key,title,type,file.size,isVideo?"video":"image",u.id).run();
+   await audit(env,u.id,"media.upload",id,ip);
+   return json({ok:true,id,url:"/api/media/file/"+id},201);
+  }catch(error){await env.MEDIA.delete(key).catch(()=>{});console.error("MEDIA_UPLOAD_FAILED",error?.name||"Error");return json({error:"تعذر حفظ الملف في التخزين. تحقق من ربط R2 وحاول مجدداً."},500)}
+ }
+ if(path.startsWith("/api/admin/media/")&&path.endsWith("/activate")&&request.method==="POST"){
+  const u=await admin(request,env);if(!u)return json({error:"غير مصرح"},401);
+  const id=path.slice("/api/admin/media/".length,-"/activate".length);
+  if(!/^[0-9a-f-]{36}$/i.test(id))return json({error:"معرّف الملف غير صالح"},400);
+  const item=await env.DB.prepare("SELECT id FROM site_media WHERE id=?").bind(id).first();if(!item)return json({error:"الملف غير موجود"},404);
+  const d=await request.json().catch(()=>null),target=String(d?.target||"site");
+  if(!["site","prayer","intro","gallery"].includes(target))return json({error:"مكان العرض غير صالح"},400);
+  if(target==="gallery")await env.DB.prepare("DELETE FROM site_settings WHERE setting_key='active_background'").run();
+  else await env.DB.prepare("INSERT INTO site_settings(setting_key,setting_value,updated_by,updated_at) VALUES('active_background',?,?,datetime('now')) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_by=excluded.updated_by,updated_at=datetime('now')").bind(JSON.stringify({id,target}),u.id).run();
+  await audit(env,u.id,"media.activate",id,ip);return json({ok:true,target});
+ }
+ if(path.startsWith("/api/admin/media/")&&request.method==="DELETE"){
+  const u=await admin(request,env);if(!u)return json({error:"غير مصرح"},401);
+  const id=path.slice("/api/admin/media/".length);if(!/^[0-9a-f-]{36}$/i.test(id))return json({error:"معرّف الملف غير صالح"},400);
+  const item=await env.DB.prepare("SELECT object_key FROM site_media WHERE id=?").bind(id).first();if(!item)return json({error:"الملف غير موجود"},404);
+  const setting=await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key='active_background'").first();
+  if(setting){try{if(JSON.parse(setting.setting_value).id===id)await env.DB.prepare("DELETE FROM site_settings WHERE setting_key='active_background'").run()}catch{}}
+  if(env.MEDIA)await env.MEDIA.delete(item.object_key);
+  await env.DB.prepare("DELETE FROM site_media WHERE id=?").bind(id).run();
+  await audit(env,u.id,"media.delete",id,ip);return json({ok:true});
+ }
+
  return json({error:"المسار غير موجود"},404);
 }
