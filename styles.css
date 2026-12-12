@@ -102,7 +102,7 @@ body.media-bg-active{background:linear-gradient(135deg,#071e2ed9,#092d46c9)}
 .media-background-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .media-background-layer img,.media-background-layer video{width:100%;height:100%;object-fit:cover;opacity:.25}
 .prayer-panel,.intro{position:relative;overflow:hidden}
-.prayer-panel>*:not(.media-background-layer),.intro-copy,.intro-shade{position:relative;z-index:1}
+.prayer-panel>*:not(.media-background-layer),.intro-copy{position:relative;z-index:2}.intro-shade{position:absolute;inset:0;z-index:1}
 .intro{background:radial-gradient(circle at 50% 30%,#1a5a70 0,#092b41 48%,#041725 100%)}
 .intro:before,.intro:after{content:"";position:absolute;width:55vw;height:55vw;max-width:520px;max-height:520px;border:1px solid #d8b66a55;border-radius:50%;animation:introOrbit 24s linear infinite;pointer-events:none}
 .intro:after{width:72vw;height:72vw;max-width:680px;max-height:680px;border-style:dashed;animation-direction:reverse;animation-duration:36s}
