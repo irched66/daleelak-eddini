@@ -1,10 +1,11 @@
 const encoder = new TextEncoder();
 const SESSION_SECONDS = 43200;
-const ITERATIONS = 310000;
+const ITERATIONS = 100000;
+const HASH_PASSES = 4;
 const json = (data,status=200,headers={}) => new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}});
 const randomHex = (n=32) => [...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function digest(value){const b=await crypto.subtle.digest("SHA-256",encoder.encode(value));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-async function passwordHash(password,salt,onStage=()=>{}){onStage("password-hash-import");const key=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveBits"]);onStage("password-hash-derive");const b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:encoder.encode(salt),iterations:ITERATIONS,hash:"SHA-256"},key,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function passwordHash(password,salt,onStage=()=>{}){let material=encoder.encode(password);for(let pass=0;pass<HASH_PASSES;pass++){onStage(pass===0?"password-hash-import":"password-hash-derive");const key=await crypto.subtle.importKey("raw",material,"PBKDF2",false,["deriveBits"]);material=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:encoder.encode(`${salt}:${pass}`),iterations:ITERATIONS,hash:"SHA-256"},key,256));}return [...material].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function safeEqual(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0}
 function cookie(value,maxAge){return `daleel_session=${value}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`}
 function rawCookie(req){return (req.headers.get("Cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("daleel_session="))?.slice(15)||""}
