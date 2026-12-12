@@ -29,7 +29,7 @@
 .rituals-guide{line-height:1.95}.rituals-guide h3{color:#f2d99d;margin:18px 0 8px}.rituals-guide .button{display:inline-block;text-decoration:none;margin:8px 0;padding:10px 15px}.rituals-guide ol,.rituals-guide ul{padding-inline-start:24px}.rituals-guide li{margin:5px 0}.rituals-guide hr{border:0;border-top:1px solid #d8b66a55;margin:20px 0}
 
 /* Prayer section background: Djamaâ El Djazaïr, Algiers (photo: BullyanDZ, CC BY 4.0) */
-.prayer-panel{background:linear-gradient(110deg,rgba(5,35,66,.90),rgba(8,53,88,.82)),url('https://upload.wikimedia.org/wikipedia/commons/6/6b/Great_mosque_of_algeria_algiers.png') center 48%/cover no-repeat;border-color:#8dbfe0}
+.prayer-panel{background:linear-gradient(110deg,rgba(5,35,66,.38),rgba(8,53,88,.24)),url('https://upload.wikimedia.org/wikipedia/commons/6/6b/Great_mosque_of_algeria_algiers.png') center 48%/cover no-repeat!important;border-color:#8dbfe0}
 .prayer-panel .prayer-item{background:rgba(4,31,57,.72);border-color:#c7e4f055}
 .prayer-panel .prayer-strip span{background:rgba(4,31,57,.72)}
 .prayer-panel .next-prayer{background:rgba(4,31,57,.68)}
