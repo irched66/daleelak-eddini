@@ -284,3 +284,5 @@ body{
 .adhan-quick-toggle input{width:19px;height:19px;accent-color:var(--gold)}
 #adhanQuickStatus{margin:0;color:var(--cream)}
 @media(min-width:650px){.adhan-quick-access{grid-template-columns:auto minmax(180px,1fr);align-items:center}.adhan-quick-access>strong{grid-column:1/-1}.adhan-quick-label{grid-column:1}.adhan-quick-access select{grid-column:2;grid-row:2}.adhan-quick-actions,.adhan-quick-access #adhanQuickStatus{grid-column:1/-1}}
+
+.mosque-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:14px 0}.mosque-tools label{flex:1 1 150px;min-width:130px}.mosque-tools input,.mosque-tools select{width:100%;min-height:44px}.rituals-guide form#religiousBotForm{display:grid;gap:10px;margin:16px 0}.rituals-guide #religiousBotQuestion{width:100%;box-sizing:border-box;min-height:90px;border:1px solid var(--line,#d9e2ec);border-radius:12px;padding:12px;font:inherit}.rituals-guide #religiousBotAnswer{padding:14px;border-radius:12px;background:var(--soft,#f3f6fa);line-height:1.9;white-space:pre-wrap}
