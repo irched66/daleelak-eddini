@@ -33,3 +33,6 @@
 .prayer-panel .prayer-item{background:rgba(0,0,0,.48);border-color:rgba(255,255,255,.38)}
 .prayer-panel .prayer-strip span{background:rgba(0,0,0,.48)}
 .prayer-panel .next-prayer{background:rgba(0,0,0,.52)}
+
+/* GPS nearby mosque finder */
+.mosque-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.mosque-tools select{background:#06273b;color:var(--cream);border:1px solid var(--line);border-radius:9px;padding:10px}.mosque-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;margin:9px 0;border:1px solid var(--line);border-radius:12px;background:#061f30a8}.mosque-result strong,.mosque-result small{display:block}.mosque-result small{margin-top:5px;color:var(--muted);font-size:12px}.mosque-result a{white-space:nowrap;text-decoration:none}
