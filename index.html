@@ -65,9 +65,22 @@
         <div><p class="eyebrow">على موعد مع الصلاة</p><h2 id="prayerTitle">مواقيت الصلاة</h2></div>
         <span id="nextPrayer" class="next-prayer">جارٍ تحديد الصلاة القادمة…</span>
       </div>
-      <div class="adhan-quick-access">
-        <span>🔊 اختر صوت المؤذن وجرّب الأذان</span>
-        <button id="adhanQuickOpen" class="button primary" type="button">اختيار صوت الأذان</button>
+      <div class="adhan-quick-access" aria-label="التحكم السريع في الأذان">
+        <strong>🔊 الأذان — اختر صوت المؤذن</strong>
+        <label class="adhan-quick-label" for="adhanQuickVoice">صوت الأذان</label>
+        <select id="adhanQuickVoice" aria-label="اختيار صوت الأذان">
+          <option value="classic">أذان كلاسيكي</option>
+          <option value="aqib">Aaqib Azeez</option>
+          <option value="medina">أذان المسجد النبوي</option>
+          <option value="muslim">أذان بصوت مؤذن</option>
+          <option value="sabah">صباح فخري</option>
+          <option value="short">نداء الأذان القصير</option>
+        </select>
+        <div class="adhan-quick-actions">
+          <button id="adhanQuickTest" class="button primary" type="button">▶ تجربة الصوت</button>
+          <label class="adhan-quick-toggle"><input id="adhanQuickEnabled" type="checkbox"> تفعيل الأذان</label>
+        </div>
+        <p id="adhanQuickStatus" class="small-note" aria-live="polite">اختر الصوت ثم جرّبه. يُحفظ اختيارك تلقائياً.</p>
       </div>
       <div class="location-row">
         <label for="city">المدينة</label>
