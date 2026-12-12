@@ -297,3 +297,13 @@ body{
 /* Keep app installation action prominent in the top header. */
 .install-top{white-space:nowrap;box-shadow:0 3px 12px #d8b66a35}
 @media(max-width:520px){.header-tools{width:auto!important;order:0!important;justify-content:flex-end!important}.install-top{font-size:12px;padding:8px 10px}}
+
+/* Upcoming Islamic occasions cards */
+.islamic-occasions-list{display:grid;gap:12px;margin:16px 0}
+.islamic-occasion-card{display:grid;grid-template-columns:minmax(145px,.8fr) 1.5fr;gap:14px;align-items:center;padding:14px;border:1px solid #c49a5066;border-radius:14px;background:linear-gradient(135deg,#ffffff0d,#d8b66a0b)}
+.occasion-date{display:grid;gap:6px;padding:10px;border-radius:10px;background:#d8b66a14}
+.occasion-date strong{color:#f4d995;font-size:13px;line-height:1.7}
+.occasion-date span{color:var(--muted);font-size:12px}
+.occasion-info h4{margin:0 0 6px;color:#f4d995;font-size:16px}
+.occasion-info p{margin:0;line-height:1.7;font-size:13px;color:var(--cream)}
+@media(max-width:520px){.islamic-occasion-card{grid-template-columns:1fr;gap:9px}}
