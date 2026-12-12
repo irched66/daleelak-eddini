@@ -53,7 +53,7 @@ async function findNearbyMosques(lat,lon,radius){
   const places=(data.elements||[]).map(el=>{
    const p=el.center||el,t=el.tags||{};
    return {name:t["name:ar"]||t.name||t["name:fr"]||"مسجد دون اسم مسجل",lat:p.lat,lon:p.lon,d:distanceKm(lat,lon,p.lat,p.lon),type:t.amenity==="place_of_worship"?"مكان عبادة مسجل":"مسجد مسجل"};
-  }).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.lat>=-90&&p.lat<=90&&p.lon>=-180&&p.lon<=180).sort((a,b)=>a.d-b.d);
+  }).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.lat>=-90&&p.lat<=90&&p.lon>=-180&&p.lon<=180&&p.d<=radius/1000).sort((a,b)=>a.d-b.d);
   const unique=places.filter((p,i)=>places.findIndex(x=>Math.abs(x.lat-p.lat)<0.00001&&Math.abs(x.lon-p.lon)<0.00001)===i);
   if(!unique.length){status.textContent="لم تُسجّل خريطة OpenStreetMap مساجد ضمن "+(radius/1000)+" كم من موقعك. جرّب توسيع النطاق؛ وقد تكون بعض المساجد غير مضافة إلى الخريطة.";return}
   status.textContent="عُثر على "+unique.length+" مسجد/مكان عبادة ضمن "+(radius/1000)+" كم، مرتبة من الأقرب.";
@@ -107,7 +107,8 @@ async function loadActiveBackground(){
   const r=await fetch("./api/media/active",{headers:{"Accept":"application/json"}});
   if(!r.ok)return;const data=await r.json();
   for(const target of ["site","prayer","intro"])mountMediaBackground(target,null);
-  if(data.active&&data.active.target!=="gallery")mountMediaBackground(data.active.target,data.active);
+  const backgrounds=Array.isArray(data.backgrounds)?data.backgrounds:(data.active?[data.active]:[]);
+  backgrounds.forEach(item=>{if(["site","prayer","intro"].includes(item.target))mountMediaBackground(item.target,item)});
  }catch{}
 }
 async function mediaApi(path,options={}){
@@ -140,8 +141,8 @@ async function loadAdminMedia(){
    const meta=document.createElement("small");meta.textContent=(item.media_kind==="video"?"فيديو":"صورة")+" · "+(item.size_bytes/1048576).toFixed(1)+" MB";
    details.append(title,meta);
    const actions=document.createElement("div");actions.className="admin-media-actions";
-   const activate=document.createElement("button");activate.type="button";activate.className="button primary small";activate.textContent=item.active?"الخلفية المعتمدة": "اعتماد كخلفية";
-   activate.disabled=!!item.active;
+   const activate=document.createElement("button");activate.type="button";activate.className="button primary small";const activeTargets=item.activeTargets||[];activate.textContent=activeTargets.length?"معتمدة: "+activeTargets.join("، "):"اعتماد كخلفية";
+   activate.disabled=activeTargets.includes($("#mediaTarget").value);
    activate.addEventListener("click",async()=>{
     const target=$("#mediaTarget").value;try{await mediaApi("media/"+encodeURIComponent(item.id)+"/activate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({target})});await loadAdminMedia();await loadActiveBackground();$("#adminMessage").textContent=target==="gallery"?"أضيف الملف إلى المعرض دون تغيير الخلفية.":"تم اعتماد الخلفية الجديدة للزوار."}catch(e){$("#adminMessage").textContent=e.message}
    });
