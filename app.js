@@ -73,10 +73,96 @@ let gpsWatchId=null;let lastGpsPrayerUpdate=0;function applyGpsPosition(p){const
 
 async function loadPublicArchive(){const box=$("#publicArchive");if(!box)return;try{const r=await fetch("./api/content",{headers:{"Accept":"application/json"}});if(!r.ok)throw Error();const j=await r.json();box.replaceChildren();if(!j.items?.length){box.textContent="لا توجد مواد منشورة في الأرشيف حالياً.";return}j.items.forEach(item=>{const article=document.createElement("article");article.className="archive-item";const title=document.createElement("h3");title.textContent=item.title;const body=document.createElement("p");body.textContent=item.body;article.append(title,body);box.append(article)})}catch{box.textContent="تعذر تحميل الأرشيف حالياً."}}
 async function adminRequest(path,options={}){const r=await fetch("./api/admin/"+path,{credentials:"same-origin",headers:{"Accept":"application/json","Content-Type":"application/json",...(options.headers||{})},...options});const raw=await r.text();let data;try{data=raw?JSON.parse(raw):{}}catch{data={error:"استجابة الخادم ليست JSON صالحاً"}}if(!r.ok){const message=data.error||("تعذر تنفيذ الطلب (HTTP "+r.status+"). "+(r.status>=500?"الخدمة تواجه خطأً داخلياً؛ تحقق من إعدادات قاعدة البيانات وربط سر التهيئة.":"راجع البيانات وحاول مجدداً."));throw Error(message)}if(!data||typeof data!=="object")throw Error("استجابة الخادم غير صالحة.");return data}
+
+function mediaElement(item){
+ const el=document.createElement(item.media_kind==="video"?"video":"img");
+ el.src=item.url;el.alt=item.title||"خلفية دليلك الديني";
+ if(item.media_kind==="video"){el.autoplay=true;el.muted=true;el.loop=true;el.playsInline=true;el.setAttribute("playsinline","");el.addEventListener("error",()=>{el.replaceWith(document.createTextNode("تعذر تشغيل الفيديو الخلفي."))},{once:true});}
+ else {el.loading="eager";el.decoding="async";}
+ return el;
+}
+function mountMediaBackground(target,item){
+ const ids={site:"siteBackground",prayer:"prayerPanelBackground",intro:"introBackground"};
+ const host=document.getElementById(ids[target]);if(!host)return;
+ host.replaceChildren();
+ if(!item){host.hidden=true;return}
+ host.hidden=false;host.append(mediaElement(item));
+ if(target==="site")document.body.classList.add("media-bg-active");
+}
+async function loadActiveBackground(){
+ try{
+  const r=await fetch("./api/media/active",{headers:{"Accept":"application/json"}});
+  if(!r.ok)return;const data=await r.json();
+  for(const target of ["site","prayer","intro"])mountMediaBackground(target,null);
+  if(data.active&&data.active.target!=="gallery")mountMediaBackground(data.active.target,data.active);
+ }catch{}
+}
+async function mediaApi(path,options={}){
+ const r=await fetch("./api/admin/"+path,{credentials:"same-origin",...options});
+ const raw=await r.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{}
+ if(!r.ok)throw Error(data.error||("تعذر تنفيذ العملية (HTTP "+r.status+")."));
+ return data;
+}
+function mediaPreview(file){
+ const box=$("#mediaPreview");if(!box)return;box.replaceChildren();
+ if(!file){box.textContent="ستظهر المعاينة هنا بعد اختيار الملف.";return}
+ const url=URL.createObjectURL(file),el=document.createElement(file.type.startsWith("video/")?"video":"img");
+ el.src=url;el.className="media-preview-content";
+ if(el.tagName==="VIDEO"){el.controls=true;el.muted=true;el.playsInline=true}
+ else el.alt="معاينة الملف المحدد";
+ box.append(el);
+}
+async function loadAdminMedia(){
+ const box=$("#adminMediaList");if(!box)return;box.textContent="جارٍ تحميل الملفات…";
+ try{
+  const data=await mediaApi("media",{method:"GET"});box.replaceChildren();
+  if(!data.items?.length){box.textContent="لم ترفع أي صور أو فيديوهات بعد.";return}
+  data.items.forEach(item=>{
+   const card=document.createElement("article");card.className="admin-media-item";
+   const thumb=document.createElement(item.media_kind==="video"?"video":"img");thumb.src=item.url;thumb.className="admin-media-thumb";
+   if(item.media_kind==="video"){thumb.muted=true;thumb.playsInline=true}
+   else thumb.alt=item.title;
+   const details=document.createElement("div");details.className="admin-media-details";
+   const title=document.createElement("strong");title.textContent=item.title;
+   const meta=document.createElement("small");meta.textContent=(item.media_kind==="video"?"فيديو":"صورة")+" · "+(item.size_bytes/1048576).toFixed(1)+" MB";
+   details.append(title,meta);
+   const actions=document.createElement("div");actions.className="admin-media-actions";
+   const activate=document.createElement("button");activate.type="button";activate.className="button primary small";activate.textContent=item.active?"الخلفية المعتمدة": "اعتماد كخلفية";
+   activate.disabled=!!item.active;
+   activate.addEventListener("click",async()=>{
+    const target=$("#mediaTarget").value;try{await mediaApi("media/"+encodeURIComponent(item.id)+"/activate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({target})});await loadAdminMedia();await loadActiveBackground();$("#adminMessage").textContent=target==="gallery"?"أضيف الملف إلى المعرض دون تغيير الخلفية.":"تم اعتماد الخلفية الجديدة للزوار."}catch(e){$("#adminMessage").textContent=e.message}
+   });
+   const del=document.createElement("button");del.type="button";del.className="button outline small";del.textContent="حذف";
+   del.addEventListener("click",async()=>{if(!confirm("هل تريد حذف هذا الملف نهائياً؟"))return;try{await mediaApi("media/"+encodeURIComponent(item.id),{method:"DELETE"});await loadAdminMedia();await loadActiveBackground();$("#adminMessage").textContent="تم حذف الملف."}catch(e){$("#adminMessage").textContent=e.message}});
+   actions.append(activate,del);card.append(thumb,details,actions);box.append(card);
+  });
+ }catch(e){box.textContent=e.message}
+}
+function initMediaAdmin(){
+ const form=$("#mediaUploadForm"),file=$("#mediaFile"),refresh=$("#mediaRefresh");
+ if(!form||form.dataset.ready)return;form.dataset.ready="1";
+ file.addEventListener("change",()=>mediaPreview(file.files?.[0]));
+ refresh.addEventListener("click",loadAdminMedia);
+ form.addEventListener("submit",async e=>{
+  e.preventDefault();const chosen=file.files?.[0];if(!chosen)return;
+  const max=chosen.type.startsWith("video/")?120*1024*1024:15*1024*1024;
+  if(chosen.size>max){$("#adminMessage").textContent="حجم الملف أكبر من الحد المسموح.";return}
+  const button=form.querySelector('button[type="submit"]');button.disabled=true;$("#adminMessage").textContent="جارٍ رفع الملف…";
+  try{
+   const body=new FormData();body.append("file",chosen);body.append("title",$("#mediaTitle").value.trim());
+   const data=await mediaApi("media",{method:"POST",body});
+   $("#adminMessage").textContent="تم رفع الملف. اختر «اعتماد كخلفية» لتطبيقه.";
+   form.reset();mediaPreview(null);await loadAdminMedia();
+  }catch(err){$("#adminMessage").textContent=err.message}
+  finally{button.disabled=false}
+ });
+ loadAdminMedia();
+}
+
 function initAdmin(){
  const area=$("#adminArea"),msg=$("#adminMessage"),setup=$("#adminSetup"),login=$("#adminLogin"),editor=$("#adminEditor");
  const say=t=>{msg.textContent=t||""};
- const show=(u,setupAvailable=false)=>{if(u)setup.hidden=true;login.hidden=!!u||setupAvailable;editor.hidden=!u;if(u)$("#adminIdentity").textContent="تم تسجيل الدخول: "+u.email+" · صلاحية "+u.role};
+ const show=(u,setupAvailable=false)=>{if(u)setup.hidden=true;login.hidden=!!u||setupAvailable;editor.hidden=!u;if(u){$("#adminIdentity").textContent="تم تسجيل الدخول: "+u.email+" · صلاحية "+u.role;initMediaAdmin()}};
  $("#adminOpen").addEventListener("click",async()=>{area.hidden=false;area.scrollIntoView({behavior:"smooth"});say("");try{const status=await fetch("./api/admin/status").then(r=>r.json());setup.hidden=!status.setupAvailable;const me=await adminRequest("me",{method:"GET"}).catch(()=>null);if(me?.admin)show(me.admin,false);else show(null,status.setupAvailable)}catch{setup.hidden=true;show(null);say("خدمة الإدارة غير متاحة حالياً. يرجى المحاولة لاحقاً.")}});
  $("#adminClose").addEventListener("click",()=>area.hidden=true);
  $("#adminSetupForm").addEventListener("submit",async e=>{e.preventDefault();say("جارٍ إنشاء حساب المشرف…");try{const data=await adminRequest("setup",{method:"POST",body:JSON.stringify({secret:$("#bootstrapSecret").value,email:$("#setupEmail").value,password:$("#setupPassword").value})});$("#bootstrapSecret").value="";$("#setupPassword").value="";setup.hidden=true;show(null,false);say(data.message+" يمكنك الآن تسجيل الدخول.");}catch(err){say(err.message)}});
@@ -93,4 +179,4 @@ function initIntro(){const intro=$("#intro"),video=$("#introVideo"),close=()=>{i
 function populateWilayas(){const select=$("#city");select.innerHTML=WILAYAS.map(w=>'<option value="'+w[0]+'" '+(w[0]==="25"?"selected":"")+'>('+w[0]+') '+w[1]+'</option>').join("");}
 function initDaily(){const checks=$$(".daily-check");checks.forEach((c,i)=>{c.checked=localStorage.getItem("daleel-daily-"+new Date().toDateString()+"-"+i)==="1";c.addEventListener("change",()=>{localStorage.setItem("daleel-daily-"+new Date().toDateString()+"-"+i,c.checked?"1":"0");progress()})});function progress(){$("#dailyProgress").textContent=checks.filter(c=>c.checked).length+" / "+checks.length}progress()}
 function initInstall(){let promptEvent;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;$("#installBtn").hidden=false});async function install(){if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null}else alert("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية أو تثبيت التطبيق.")}$("#installBtn").addEventListener("click",install);$("#dockInstall").addEventListener("click",install)}
-document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(checkAdhan,15000);populateWilayas();$("#city").addEventListener("change",e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";loadPrayer()});$("#gpsBtn").addEventListener("click",locate);$("#refreshPrayer").addEventListener("click",loadPrayer);$$("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadPrayer();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=10").catch(()=>{}))});
+document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(checkAdhan,15000);populateWilayas();$("#city").addEventListener("change",e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";loadPrayer()});$("#gpsBtn").addEventListener("click",locate);$("#refreshPrayer").addEventListener("click",loadPrayer);$$("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=10").catch(()=>{}))});
