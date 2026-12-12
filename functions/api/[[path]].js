@@ -74,7 +74,7 @@ export async function onRequest(context){
   let lastStatus=0;
   for(const endpoint of mirrors){
    try{
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000);
     let response;
     try{response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8","Accept":"application/json","User-Agent":"DaleelakEddini/1.1 (mosque locator; https://dalilek-anrsh.pages.dev)"},body:"data="+encodeURIComponent(query),signal:controller.signal})}finally{clearTimeout(timer)}
     lastStatus=response.status;
@@ -91,7 +91,7 @@ export async function onRequest(context){
    const rowsAll=[];
    for(const term of ["mosque","masjid","مسجد"]){
     const endpoint="https://nominatim.openstreetmap.org/search?format=jsonv2&q="+encodeURIComponent(term)+"&bounded=1&viewbox="+encodeURIComponent(viewbox)+"&limit=30&addressdetails=1";
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2000);
     let response;try{response=await fetch(endpoint,{headers:{"Accept":"application/json","User-Agent":"DaleelakEddini/1.1 (mosque locator; https://dalilek-anrsh.pages.dev)"},signal:controller.signal})}finally{clearTimeout(timer)}
     if(response.ok){const rows=await response.json();if(Array.isArray(rows))rowsAll.push(...rows)}
     if(rowsAll.length>=30)break;
