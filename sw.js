@@ -1,4 +1,4 @@
-const CACHE="daleelak-shell-v2";
+const CACHE="daleelak-shell-v3";
 const CORE=["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
