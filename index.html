@@ -8,7 +8,7 @@
   <title>دليلك الديني</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=23">
+  <link rel="stylesheet" href="./styles.css?v=24">
 </head>
 <body>
   <div id="siteBackground" class="media-background-layer" aria-hidden="true"></div>
@@ -93,7 +93,7 @@
       <button class="service-card" data-panel="travelDua"><span>✈</span><strong>دعاء السفر</strong><small>أدعية مأثورة</small></button>
       <button class="service-card" data-panel="archive"><span>▤</span><strong>الأرشيف</strong><small>المكتبة الدينية</small></button>
       <button class="service-card" data-panel="settings"><span>⚙️</span><strong>الإعدادات</strong><small>الأذان والمظهر والموقع</small></button>
-      <a class="service-card" href="https://radioplus.sba.sa/ar/live/4" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><span>📻</span><strong>إذاعة القرآن الكريم السعودية</strong><small>بث مباشر رسمي · بدون إعلانات مضافة من منصتنا</small></a>
+      <div class="service-card radio-card" style="grid-column:1/-1"><span>📻</span><strong>إذاعة القرآن الكريم السعودية</strong><small>بث مباشر · اضغط تشغيل للاستماع</small><audio id="quranRadioPlayer" controls preload="none" playsinline aria-label="مشغل إذاعة القرآن الكريم السعودية"><source src="https://m.live.net.sa:1935/live/quransa/playlist.m3u8" type="application/vnd.apple.mpegurl">متصفحك لا يدعم مشغل البث المباشر.</audio><p id="quranRadioStatus" class="radio-status" aria-live="polite">اضغط زر التشغيل. قد يستغرق الاتصال بالبث بضع ثوانٍ.</p><a class="radio-official-link" href="https://radioplus.sba.sa/ar/live/4" target="_blank" rel="noopener noreferrer">فتح البث عبر منصة الإذاعات السعودية الرسمية</a></div>
     </section>
 
     <section id="contentPanel" class="panel content-panel" hidden aria-live="polite">
@@ -152,6 +152,6 @@
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
     <button id="dockInstall" type="button">↓<span>تثبيت</span></button>
   </nav>
-  <script src="./app.js?v=23" defer></script>
+  <script src="./app.js?v=24" defer></script>
 </body>
 </html>
