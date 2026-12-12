@@ -72,25 +72,21 @@ export async function onRequest(context){
   const query='[out:json][timeout:20];(nwr(around:'+radius+','+lat+','+lon+')[\\"amenity\\"=\\"place_of_worship\\"][\\"religion\\"~\\"^(muslim|islam)$\\",i];nwr(around:'+radius+','+lat+','+lon+')[\\"building\\"=\\"mosque\\"];nwr(around:'+radius+','+lat+','+lon+')[\\"name\\"~\\"مسجد|mosque|masjid\\",i];);out center tags;';
   const mirrors=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
   const askOverpass=async endpoint=>{
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8500);
    try{
-    const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8","Accept":"application/json","User-Agent":"DaleelakEddini/1.2 (mosque locator; https://dalilek-anrsh.pages.dev)"},body:"data="+encodeURIComponent(query),signal:controller.signal});
+    const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8","Accept":"application/json"},body:"data="+encodeURIComponent(query),signal:controller.signal});
     if(!response.ok)throw new Error("HTTP "+response.status);
     const data=await response.json();
     if(!Array.isArray(data.elements))throw new Error("Invalid Overpass response");
+    if(!data.elements.length)throw new Error("No mapped mosques from this mirror");
     return data.elements;
    }finally{clearTimeout(timer)}
   };
-  // Try two independent Overpass mirrors together; a slow mirror no longer blocks the other.
-  const firstPair=await Promise.allSettled(mirrors.slice(0,2).map(askOverpass));
-  for(const result of firstPair){
-   if(result.status==="fulfilled"&&result.value.length)return json({elements:result.value,source:"OpenStreetMap Overpass"},200,{"cache-control":"public, max-age=300"});
-  }
-  // Try the third mirror only if both primary mirrors failed or returned no data.
+  // Race all independent mirrors; return as soon as one has actual results.
   try{
-   const elements=await askOverpass(mirrors[2]);
-   if(elements.length)return json({elements,source:"OpenStreetMap Overpass"},200,{"cache-control":"public, max-age=300"});
-  }catch(error){console.warn("MOSQUE_OVERPASS_FALLBACK_FAILED",error?.name||"Error")}
+   const elements=await Promise.any(mirrors.map(askOverpass));
+   return json({elements,source:"OpenStreetMap Overpass"},200,{"cache-control":"public, max-age=300, stale-while-revalidate=600"});
+  }catch(error){console.warn("MOSQUE_OVERPASS_MIRRORS_FAILED",error?.name||"Error")}
   // Nominatim fallback: allow realistic response time instead of the previous 2-second timeout.
   try{
    const dLat=radius/111320,dLon=radius/(111320*Math.max(.15,Math.cos(lat*Math.PI/180)));
