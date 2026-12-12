@@ -88,16 +88,18 @@ export async function onRequest(context){
   try{
    const dLat=radius/111320,dLon=radius/(111320*Math.max(.15,Math.cos(lat*Math.PI/180)));
    const viewbox=[lon-dLon,lat+dLat,lon+dLon,lat-dLat].join(",");
-   const endpoint="https://nominatim.openstreetmap.org/search?format=jsonv2&q="+encodeURIComponent("mosque OR masjid OR مسجد")+"&bounded=1&viewbox="+encodeURIComponent(viewbox)+"&limit=50&addressdetails=1";
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
-   let response;try{response=await fetch(endpoint,{headers:{"Accept":"application/json","User-Agent":"DaleelakEddini/1.1 (mosque locator; https://dalilek-anrsh.pages.dev)"},signal:controller.signal})}finally{clearTimeout(timer)}
-   if(response.ok){
-    const rows=await response.json();
-    if(Array.isArray(rows)){
-     const elements=rows.map((p,i)=>({type:"nominatim",id:p.place_id,lat:Number(p.lat),lon:Number(p.lon),tags:{name:p.name||p.display_name?.split(",")[0]||"مسجد مسجل",amenity:"place_of_worship",religion:"muslim",source:"Nominatim / OpenStreetMap"}})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon));
-     return json({elements,source:"Nominatim / OpenStreetMap"},200,{"cache-control":"public, max-age=300"});
-    }
+   const rowsAll=[];
+   for(const term of ["mosque","masjid","مسجد"]){
+    const endpoint="https://nominatim.openstreetmap.org/search?format=jsonv2&q="+encodeURIComponent(term)+"&bounded=1&viewbox="+encodeURIComponent(viewbox)+"&limit=30&addressdetails=1";
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);
+    let response;try{response=await fetch(endpoint,{headers:{"Accept":"application/json","User-Agent":"DaleelakEddini/1.1 (mosque locator; https://dalilek-anrsh.pages.dev)"},signal:controller.signal})}finally{clearTimeout(timer)}
+    if(response.ok){const rows=await response.json();if(Array.isArray(rows))rowsAll.push(...rows)}
+    if(rowsAll.length>=30)break;
+    await new Promise(resolve=>setTimeout(resolve,1100));
    }
+   const seen=new Set();
+   const elements=rowsAll.map(p=>({type:"nominatim",id:p.place_id,lat:Number(p.lat),lon:Number(p.lon),tags:{name:p.name||p.display_name?.split(",")[0]||"مسجد مسجل",amenity:"place_of_worship",religion:"muslim",source:"Nominatim / OpenStreetMap"}})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&!seen.has(p.id)&&(seen.add(p.id),true));
+   if(elements.length)return json({elements,source:"Nominatim / OpenStreetMap"},200,{"cache-control":"public, max-age=300"});
   }catch(error){console.warn("MOSQUE_NOMINATIM_FAILED",error?.name||"Error")}
   return json({error:"تعذر الوصول إلى مصادر خرائط المساجد حالياً. أعد المحاولة لاحقاً أو وسّع نطاق البحث."},503);
  }
@@ -139,6 +141,12 @@ export async function onRequest(context){
    await audit(env,u.id,"media.upload",id,ip);
    return json({ok:true,id,url:"/api/media/file/"+id},201);
   }catch(error){await env.MEDIA.delete(key).catch(()=>{});console.error("MEDIA_UPLOAD_FAILED",error?.name||"Error");return json({error:"تعذر حفظ الملف في التخزين. تحقق من ربط R2 وحاول مجدداً."},500)}
+ }
+ if(path==="/api/admin/media/reset"&&request.method==="POST"){
+  const u=await admin(request,env);if(!u)return json({error:"غير مصرح"},401);
+  await env.DB.prepare("DELETE FROM site_settings WHERE setting_key='active_background'").run();
+  await audit(env,u.id,"media.background.reset","active_background",ip);
+  return json({ok:true,message:"تمت استعادة الخلفية الافتراضية."});
  }
  if(path.startsWith("/api/admin/media/")&&path.endsWith("/activate")&&request.method==="POST"){
   const u=await admin(request,env);if(!u)return json({error:"غير مصرح"},401);
