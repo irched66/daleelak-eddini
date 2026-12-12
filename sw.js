@@ -1,5 +1,5 @@
-const CACHE="daleelak-shell-v13";
-const CORE=["./","./index.html","./styles.css?v=13","./app.js?v=13","./manifest.webmanifest","./icon.svg"];
+const CACHE="daleelak-shell-v14";
+const CORE=["./","./index.html","./styles.css?v=14","./app.js?v=14","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
@@ -23,13 +23,29 @@ self.addEventListener("fetch",event=>{
   const req=event.request;
   if(req.method!=="GET")return;
   const url=new URL(req.url);
-  if(url.origin!==self.location.origin)return;
+  const sameOrigin=url.origin===self.location.origin;
+  const remoteCacheable=!sameOrigin&&["api.alquran.cloud","cdn.islamic.network","api.aladhan.com","upload.wikimedia.org","commons.wikimedia.org"].includes(url.hostname);
+  if(!sameOrigin&&!remoteCacheable)return;
 
-  const isDocument=req.mode==="navigate"||url.pathname.endsWith(".html")||
+  const isDocument=sameOrigin&&(req.mode==="navigate"||url.pathname.endsWith(".html")||
     url.pathname.endsWith(".js")||url.pathname.endsWith(".css")||
-    url.pathname.endsWith(".webmanifest");
+    url.pathname.endsWith(".webmanifest"));
 
   event.respondWith((async()=>{
+    if(remoteCacheable){
+      try{
+        const response=await fetch(req);
+        if(response.ok||response.type==="opaque"){
+          const copy=response.clone();
+          caches.open(CACHE).then(cache=>cache.put(req,copy));
+        }
+        return response;
+      }catch(error){
+        const cached=await caches.match(req);
+        if(cached)return cached;
+        return Response.error();
+      }
+    }
     if(isDocument){
       try{
         const response=await fetch(req,{cache:"no-store"});
