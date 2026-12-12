@@ -75,10 +75,11 @@
           <option value="medina">أذان المسجد النبوي</option>
           <option value="muslim">أذان بصوت مؤذن</option>
           <option value="sabah">صباح فخري</option>
-          <option value="short">نداء الأذان القصير</option>
+          <option value="short">نداء الأذان القصير</option><option value="azanFull">أذان كامل · تسجيل مستقل (3 دقائق)</option>
         </select>
         <div class="adhan-quick-actions">
           <button id="adhanQuickTest" class="button primary" type="button">▶ تجربة الصوت</button>
+          <button id="downloadQuickAdhanOffline" class="button outline" type="button">⬇ تنزيل الأذان دون إنترنت</button>
           <label class="adhan-quick-toggle"><input id="adhanQuickEnabled" type="checkbox"> تفعيل الأذان</label>
         </div>
         <p id="adhanQuickStatus" class="small-note" aria-live="polite">اختر الصوت ثم جرّبه. يُحفظ اختيارك تلقائياً.</p>
@@ -178,6 +179,6 @@
     <button data-panel="quran" type="button">★<span>القرآن</span></button>
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
   </nav>
-  <script src="./app.js?v=40" defer></script>
+  <script src="./app.js?v=41" defer></script>
 </body>
 </html>
