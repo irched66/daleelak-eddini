@@ -28,7 +28,7 @@ const ADHAN_VOICES={
  classic:{label:"أذان كلاسيكي · أداء مستقل",url:"https://upload.wikimedia.org/wikipedia/commons/b/b0/Beautiful_adhan.ogg",credit:"Beautiful adhan · أداء Adam-synagda · Wikimedia Commons · CC0 1.0 · https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg"},
  muslim:{label:"أذان بصوت مؤذن · أداء مستقل",url:"https://upload.wikimedia.org/wikipedia/commons/a/a9/Muslim_calling_to_prayer.ogg",credit:"Muslim calling to prayer · أداء Aishatu98 · Wikimedia Commons · CC0 1.0 · https://commons.wikimedia.org/wiki/File:Muslim_calling_to_prayer.ogg"},
  short:{label:"نداء الأذان · تسجيل قصير",url:"https://upload.wikimedia.org/wikipedia/commons/e/e7/Adhan.ogg",credit:"Adhan.ogg · أداء Aishatu98 · Wikimedia Commons · CC0 1.0 · تسجيل قصير مدته نحو 42 ثانية وليس أذاناً كاملاً. https://commons.wikimedia.org/wiki/File:Adhan.ogg"},
- azanFull:{label:"أذان كامل · تسجيل مستقل (3 دقائق)",url:"https://upload.wikimedia.org/wikipedia/commons/5/5e/Azan.ogg",credit:"Azan.ogg · أداء Andrewler · Wikimedia Commons · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · https://commons.wikimedia.org/wiki/File:Azan.ogg"}
+ azanFull:{label:"أذان كامل · تسجيل مستقل (3 دقائق)",url:"https://upload.wikimedia.org/wikipedia/commons/8/86/Azan.ogg",credit:"Azan.ogg · أداء Andrewler · Wikimedia Commons · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/ · https://commons.wikimedia.org/wiki/File:Azan.ogg"}
 };
 let selectedAdhanVoice=localStorage.getItem("daleel-adhan-voice")||"sabah";
 if(!ADHAN_VOICES[selectedAdhanVoice])selectedAdhanVoice="classic";
@@ -103,7 +103,47 @@ function updateClock(){const now=new Date();$("#clockBar").textContent=new Intl.
 function cleanTime(v){return (v||"").split(" ")[0]}
 function minutes(v){const [h,m]=cleanTime(v).split(":").map(Number);return h*60+m}
 function renderPrayer(data){state.times=data;const now=new Date(),current=now.getHours()*60+now.getMinutes();let next=PRAYERS.filter(([n,k])=>k!=="Sunrise").find(([n,k])=>minutes(data.timings[k])>current);if(!next)next=["الفجر","Fajr"];$("#nextPrayer").textContent="الصلاة القادمة: "+next[0]+" · "+cleanTime(data.timings[next[1]]);$("#prayerGrid").innerHTML=PRAYERS.map(([name,key])=>{const active=key===next[1];const symbols={Fajr:'🌅',Sunrise:'☀️',Dhuhr:'🌞',Asr:'🌤️',Maghrib:'🌇',Isha:'🌙'};return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+name+'</strong><span>'+cleanTime(data.timings[key])+'</span></div>'}).join("");$("#prayerStrip").innerHTML=PRAYERS.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+name+' '+cleanTime(data.timings[key])+'</span>').join("");$("#prayerNote").textContent="مواقيت "+(data.date?.readable||"اليوم")+" · طريقة الحساب: "+state.method+" · يرجى مطابقتها مع الرزنامة الرسمية المحلية."}
-async function loadPrayer(){const grid=$("#prayerGrid");grid.innerHTML='<p class="muted">جارٍ تحميل المواقيت…</p>';const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const url=new URL(state.locationMode==="gps"?"https://api.aladhan.com/v1/timings":"https://api.aladhan.com/v1/timingsByCity");if(state.locationMode==="gps"){url.searchParams.set("latitude",state.lat);url.searchParams.set("longitude",state.lon)}else{url.searchParams.set("city",state.cityLatin);url.searchParams.set("country","Algeria")}url.searchParams.set("method",state.method);url.searchParams.set("school",state.school);const r=await fetch(url,{signal:controller.signal,cache:"no-store"});if(!r.ok)throw Error("تعذر الاتصال بمصدر المواقيت");const j=await r.json();if(j.code!==200||!j.data?.timings)throw Error("لم تصل بيانات المواقيت");renderPrayer(j.data);try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:new Date().toISOString().slice(0,10),data:j.data,city:state.city,mode:state.locationMode}))}catch{}}catch(e){const cached=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-cache")||"null")}catch{return null}})();if(cached?.date===new Date().toISOString().slice(0,10)&&cached.data?.timings){renderPrayer(cached.data);$("#prayerNote").textContent+=" · بيانات محفوظة دون اتصال"}else grid.innerHTML='<p class="muted">'+(e.name==="AbortError"?"انتهت مهلة تحميل المواقيت. تحقق من الإنترنت ثم اضغط تحديث.":'تعذر تحميل المواقيت لهذه المدينة حالياً. جرّب GPS أو مدينة أخرى.')+'</p>';$("#nextPrayer").textContent="المواقيت غير متاحة"}finally{clearTimeout(timer)}}
+async function downloadPrayerWeekOffline(){
+ const status=$("#locationStatus"),button=$("#downloadPrayerWeek");
+ if(button)button.disabled=true;
+ try{
+  const today=new Date(),months=[new Date(today.getFullYear(),today.getMonth(),1)];
+  const end=new Date(today);end.setDate(end.getDate()+6);
+  if(end.getMonth()!==today.getMonth())months.push(new Date(end.getFullYear(),end.getMonth(),1));
+  const all=[];
+  for(const month of months){
+   const year=month.getFullYear(),m=month.getMonth()+1;
+   let url;
+   if(state.locationMode==="gps"){
+    url=new URL("https://api.aladhan.com/v1/calendar/"+year+"/"+m);
+    url.searchParams.set("latitude",state.lat);url.searchParams.set("longitude",state.lon);
+   }else{
+    url=new URL("https://api.aladhan.com/v1/calendarByCity/"+year+"/"+m);
+    url.searchParams.set("city",state.cityLatin);url.searchParams.set("country","Algeria");
+   }
+   url.searchParams.set("method",state.method);url.searchParams.set("school",state.school);
+   const response=await fetch(url.toString(),{cache:"no-store"});
+   if(!response.ok)throw Error("تعذر جلب تقويم المواقيت.");
+   const json=await response.json();if(json.code!==200||!Array.isArray(json.data))throw Error("لم تصل بيانات التقويم.");
+   all.push(...json.data);
+  }
+  const start=new Date(today);start.setHours(0,0,0,0);
+  const saved={location:state.locationMode==="gps"?{mode:"gps",lat:state.lat,lon:state.lon}:{mode:"city",city:state.city,cityLatin:state.cityLatin},method:state.method,school:state.school,days:{}};
+  for(const day of all){
+   const parts=String(day.date?.gregorian?.date||"").split("-");
+   if(parts.length!==3)continue;
+   const key=parts[2]+"-"+parts[1]+"-"+parts[0];
+   const date=new Date(Number(parts[2]),Number(parts[1])-1,Number(parts[0]));
+   const delta=Math.floor((date-start)/86400000);
+   if(delta>=0&&delta<7)saved.days[key]=day;
+  }
+  if(Object.keys(saved.days).length<6)throw Error("لم تكتمل بيانات الأيام السبعة.");
+  localStorage.setItem("daleel-prayer-week-v1",JSON.stringify(saved));
+  if(status)status.textContent="تم حفظ مواقيت الأيام السبعة القادمة لهذا الموقع على جهازك للاستعمال دون إنترنت.";
+ }catch(e){if(status)status.textContent=e.message||"تعذر حفظ مواقيت الأسبوع. تحقق من الإنترنت ثم أعد المحاولة."}
+ finally{if(button)button.disabled=false}
+}
+async function loadPrayer(){const grid=$("#prayerGrid");grid.innerHTML='<p class="muted">جارٍ تحميل المواقيت…</p>';const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const url=new URL(state.locationMode==="gps"?"https://api.aladhan.com/v1/timings":"https://api.aladhan.com/v1/timingsByCity");if(state.locationMode==="gps"){url.searchParams.set("latitude",state.lat);url.searchParams.set("longitude",state.lon)}else{url.searchParams.set("city",state.cityLatin);url.searchParams.set("country","Algeria")}url.searchParams.set("method",state.method);url.searchParams.set("school",state.school);const r=await fetch(url,{signal:controller.signal,cache:"no-store"});if(!r.ok)throw Error("تعذر الاتصال بمصدر المواقيت");const j=await r.json();if(j.code!==200||!j.data?.timings)throw Error("لم تصل بيانات المواقيت");renderPrayer(j.data);try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:new Date().toISOString().slice(0,10),data:j.data,city:state.city,mode:state.locationMode}))}catch{}}catch(e){const todayKey=(()=>{const d=new Date();return String(d.getFullYear())+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();const cached=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-cache")||"null")}catch{return null}})();const week=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-week-v1")||"null")}catch{return null}})();const weeklyData=week?.days?.[todayKey];if(weeklyData?.timings){renderPrayer(weeklyData);$("#prayerNote").textContent+=" · مواقيت محفوظة دون اتصال"}else if(cached?.date===new Date().toISOString().slice(0,10)&&cached.data?.timings){renderPrayer(cached.data);$("#prayerNote").textContent+=" · بيانات محفوظة دون اتصال"}else grid.innerHTML='<p class="muted">'+(e.name==="AbortError"?"انتهت مهلة تحميل المواقيت. تحقق من الإنترنت ثم اضغط تحديث.":'تعذر تحميل المواقيت لهذه المدينة حالياً. جرّب GPS أو مدينة أخرى.')+'</p>';$("#nextPrayer").textContent="المواقيت غير متاحة"}finally{clearTimeout(timer)}}
 function applyGpsPosition(p){state.lat=p.coords.latitude;state.lon=p.coords.longitude;state.city="موقعي الحالي";state.locationMode="gps";const status=$("#locationStatus");if(status)status.textContent="تم تحديث موقعك بنجاح؛ جارٍ تحديث مواقيت الصلاة حسب إحداثيات GPS.";loadPrayer().then(()=>{if(status)status.textContent="تم تحديث الموقع ومواقيت الصلاة حسب مكانك الحالي. لن يتم تتبع موقعك في الخلفية."})}function locate(){const status=$("#locationStatus");if(!navigator.geolocation){if(status)status.textContent="الموقع الجغرافي غير مدعوم في هذا الجهاز.";return}if(status)status.textContent="جارٍ تحديد موقعك؛ يرجى السماح للمتصفح باستخدام GPS.";navigator.geolocation.getCurrentPosition(applyGpsPosition,error=>{if(status)status.textContent=error.code===1?"لم تسمح بإذن الموقع. يمكنك اختيار الولاية يدوياً.":"تعذر تحديد الموقع حالياً. تحقق من GPS والصلاحيات ثم أعد المحاولة.";},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
 
 const LOCAL_ARCHIVE=[
@@ -270,7 +310,7 @@ function initIntro(){const intro=$("#intro"),video=$("#introVideo"),close=()=>{i
 function populateWilayas(){const select=$("#city");select.innerHTML=WILAYAS.map(w=>'<option value="'+w[0]+'" '+(w[0]==="25"?"selected":"")+'>('+w[0]+') '+w[1]+'</option>').join("");}
 function initDaily(){const checks=$$(".daily-check");checks.forEach((c,i)=>{c.checked=localStorage.getItem("daleel-daily-"+new Date().toDateString()+"-"+i)==="1";c.addEventListener("change",()=>{localStorage.setItem("daleel-daily-"+new Date().toDateString()+"-"+i,c.checked?"1":"0");progress()})});function progress(){$("#dailyProgress").textContent=checks.filter(c=>c.checked).length+" / "+checks.length}progress()}
 function initInstall(){let promptEvent;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;$("#installBtn").hidden=false});async function install(){if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null}else alert("من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية أو تثبيت التطبيق.")}$("#installBtn").addEventListener("click",install);$("#dockInstall").addEventListener("click",install)}
-document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(checkAdhan,15000);populateWilayas();$("#city").addEventListener("change",e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";loadPrayer()});$("#gpsBtn").addEventListener("click",locate);$("#refreshPrayer").addEventListener("click",loadPrayer);$("#adhanQuickOpen")?.addEventListener("click",()=>openPanel("settings"));
+document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(checkAdhan,15000);populateWilayas();$("#city").addEventListener("change",e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";loadPrayer()});$("#gpsBtn").addEventListener("click",locate);$("#refreshPrayer").addEventListener("click",loadPrayer);$("#downloadPrayerWeek")?.addEventListener("click",downloadPrayerWeekOffline);$("#adhanQuickOpen")?.addEventListener("click",()=>openPanel("settings"));
  const quickVoice=$("#adhanQuickVoice"),quickTest=$("#adhanQuickTest"),quickToggle=$("#adhanQuickEnabled"),quickStatus=$("#adhanQuickStatus");
  if(quickVoice){quickVoice.value=selectedAdhanVoice;quickVoice.addEventListener("change",e=>{setAdhanVoice(e.target.value);if(quickStatus)quickStatus.textContent=ADHAN_VOICES[e.target.value].label+" — تم حفظ اختيارك."})}
  const settingsVoice=$("#adhanVoiceSelect");
