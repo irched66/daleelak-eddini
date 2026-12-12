@@ -1,5 +1,5 @@
-const CACHE="daleelak-shell-v46";
-const CORE=["./","./index.html","./styles.css?v=34","./app.js?v=46","./manifest.webmanifest","./icon.svg"];
+const CACHE="daleelak-shell-v47";
+const CORE=["./","./index.html","./styles.css?v=34","./app.js?v=46","./manifest.webmanifest","./icon.svg","./assets/backgrounds/images/daleelak-mosque-background%282%29.webp","./assets/backgrounds/images/daleelak-intro-silent.mp4"];
 
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
