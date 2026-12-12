@@ -26,41 +26,28 @@ function distanceKm(a,b,c,d){const r=Math.PI/180,da=(c-a)*r,dl=(d-b)*r,x=Math.si
 function mapLink(lat,lon){return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(lat+","+lon)}
 async function findNearbyMosques(lat,lon,radius){
  const status=$("#mosqueStatus"),out=$("#mosqueResults");
- status.textContent="جارٍ البحث عن المساجد حول موقعك…";out.replaceChildren();
- const query='[out:json][timeout:35];('+
- 'nwr(around:'+radius+','+lat+','+lon+')["amenity"="place_of_worship"]["religion"~"^(muslim|islam)$",i];'+
- 'nwr(around:'+radius+','+lat+','+lon+')["building"="mosque"];'+
- 'nwr(around:'+radius+','+lat+','+lon+')["name"~"مسجد|mosque|masjid",i];'+
- ');out center tags;';
- const endpoints=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
- let data=null,lastError=null;
- for(const endpoint of endpoints){
-  for(const method of ["POST","GET"]){
-   try{
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
-    let response;
-    try{
-     const options=method==="POST"?{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8","Accept":"application/json"},body:"data="+encodeURIComponent(query),signal:controller.signal,cache:"no-store"}:{method:"GET",headers:{"Accept":"application/json"},signal:controller.signal,cache:"no-store"};
-     response=await fetch(method==="GET"?endpoint+"?data="+encodeURIComponent(query):endpoint,options);
-    }finally{clearTimeout(timer)}
-    if(!response.ok)throw Error("HTTP "+response.status);
-    data=await response.json();
-    if(!Array.isArray(data.elements))throw Error("استجابة خريطة غير صالحة");
-    break;
-   }catch(e){lastError=e;data=null}
-  }
-  if(data)break;
- }
- if(!data){status.textContent="تعذر الاتصال بخدمة خرائط المساجد بعد تجربة أكثر من خادم. تحقق من الإنترنت وحاول مجدداً."+(lastError?.name==="AbortError"?" انتهت مهلة الاتصال.":"");return}
- const places=(data.elements||[]).map(el=>{
-  const p=el.center||el,t=el.tags||{};
-  return {name:t["name:ar"]||t.name||t["name:fr"]||"مسجد دون اسم مسجل",lat:p.lat,lon:p.lon,d:distanceKm(lat,lon,p.lat,p.lon),type:t.amenity==="place_of_worship"?"مكان عبادة مسجل":"مسجد مسجل"};
- }).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.lat>=-90&&p.lat<=90&&p.lon>=-180&&p.lon<=180)
- .sort((a,b)=>a.d-b.d);
- const unique=places.filter((p,i)=>places.findIndex(x=>Math.abs(x.lat-p.lat)<0.00001&&Math.abs(x.lon-p.lon)<0.00001)===i);
- if(!unique.length){status.textContent="لم تُسجّل خريطة OpenStreetMap مساجد ضمن "+(radius/1000)+" كم من موقعك. جرّب 10 كم؛ وقد تكون بعض المساجد غير مضافة إلى الخريطة.";return}
- status.textContent="عُثر على "+unique.length+" مسجد/مكان عبادة ضمن "+(radius/1000)+" كم، مرتبة من الأقرب.";
- out.innerHTML=unique.slice(0,40).map(p=>'<article class="mosque-result"><div><strong>'+escapeHtml(p.name)+'</strong><small>'+p.d.toFixed(2)+' كم تقريباً · '+p.type+'</small></div><a class="button outline small" href="'+mapLink(p.lat,p.lon)+'" target="_blank" rel="noopener">الاتجاهات</a></article>').join("");
+ status.textContent="جارٍ البحث عن المساجد حول موقعك عبر خدمة الخرائط…";out.replaceChildren();
+ try{
+  const params=new URLSearchParams({lat:String(lat),lon:String(lon),radius:String(radius)});
+  const response=await fetch("./api/mosques?"+params.toString(),{headers:{"Accept":"application/json"},cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw Error(data.error||("HTTP "+response.status));
+  const places=(data.elements||[]).map(el=>{
+   const p=el.center||el,t=el.tags||{};
+   return {name:t["name:ar"]||t.name||t["name:fr"]||"مسجد دون اسم مسجل",lat:p.lat,lon:p.lon,d:distanceKm(lat,lon,p.lat,p.lon),type:t.amenity==="place_of_worship"?"مكان عبادة مسجل":"مسجد مسجل"};
+  }).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.lat>=-90&&p.lat<=90&&p.lon>=-180&&p.lon<=180).sort((a,b)=>a.d-b.d);
+  const unique=places.filter((p,i)=>places.findIndex(x=>Math.abs(x.lat-p.lat)<0.00001&&Math.abs(x.lon-p.lon)<0.00001)===i);
+  if(!unique.length){status.textContent="لم تُسجّل خريطة OpenStreetMap مساجد ضمن "+(radius/1000)+" كم من موقعك. جرّب توسيع النطاق؛ وقد تكون بعض المساجد غير مضافة إلى الخريطة.";return}
+  status.textContent="عُثر على "+unique.length+" مسجد/مكان عبادة ضمن "+(radius/1000)+" كم، مرتبة من الأقرب.";
+  out.replaceChildren();
+  unique.slice(0,40).forEach(p=>{
+   const card=document.createElement("article");card.className="mosque-result";
+   const info=document.createElement("div"),name=document.createElement("strong"),meta=document.createElement("small");
+   name.textContent=p.name;meta.textContent=p.d.toFixed(2)+" كم تقريباً · "+p.type;info.append(name,meta);
+   const link=document.createElement("a");link.className="button outline small";link.href=mapLink(p.lat,p.lon);link.target="_blank";link.rel="noopener";link.textContent="الاتجاهات";
+   card.append(info,link);out.append(card);
+  });
+ }catch(error){status.textContent="تعذر جلب بيانات المساجد من خدمة الخرائط حالياً. "+(error.message||"أعد المحاولة بعد قليل.");}
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 window.addEventListener("orientationchange",()=>{adhanAudio.pause();adhanAudio.currentTime=0});
