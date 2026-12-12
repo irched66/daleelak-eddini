@@ -1,5 +1,5 @@
-const CACHE="daleelak-shell-v40";
-const CORE=["./","./index.html","./styles.css?v=29","./app.js?v=40","./manifest.webmanifest","./icon.svg"];
+const CACHE="daleelak-shell-v41";
+const CORE=["./","./index.html","./styles.css?v=29","./app.js?v=41","./manifest.webmanifest","./icon.svg"];
 
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
@@ -14,7 +14,7 @@ self.addEventListener("install",event=>{
 self.addEventListener("activate",event=>{
   event.waitUntil((async()=>{
     const keys=await caches.keys();
-    await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));
+    await Promise.all(keys.filter(key=>key!==CACHE&&key!=="daleel-quran-audio-v1"&&key!=="daleel-adhan-audio-v1").map(key=>caches.delete(key)));
     await self.clients.claim();
   })());
 });
