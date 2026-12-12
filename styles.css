@@ -71,3 +71,13 @@ body.media-bg-active{background:linear-gradient(135deg,#071e2ed9,#092d46c9)}
 .adhan-settings select#adhanVoiceSelect{display:block;width:100%;min-height:50px;padding:12px;border:2px solid var(--gold);border-radius:11px;background:#fff;color:#102b3a;font-size:16px;font-weight:700}
 .adhan-enable-label{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:10px}
 .adhan-enable-label input{width:20px;height:20px;accent-color:var(--gold)}
+
+/* Brand identity and prayer-time visual refinements */
+.platform-dedication{color:#f2d99d!important;font-weight:700;line-height:1.9;margin-top:12px}
+.brand-mark{font-size:25px;background:radial-gradient(circle,#174e68,#071f31);box-shadow:0 0 18px #d8b66a30}
+.prayer-panel{position:relative;isolation:isolate;overflow:hidden;background-image:linear-gradient(135deg,rgba(4,26,43,.93),rgba(7,49,75,.86)),url('https://upload.wikimedia.org/wikipedia/commons/6/6b/Great_mosque_of_algeria_at_night.jpg');background-size:cover;background-position:center}
+.prayer-panel>*:not(.media-background-layer){position:relative;z-index:1}
+.prayer-item{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:112px;justify-content:center}
+.prayer-icon{font-size:21px;line-height:1.1}
+.prayer-item strong{margin:0}
+@media(max-width:760px){.prayer-item{min-height:100px}.prayer-item span:last-child{font-size:17px}}
