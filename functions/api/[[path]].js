@@ -66,6 +66,26 @@ export async function onRequest(context){
   await audit(env,u.id,"content.upsert",slug,ip);return json({ok:true,slug})
  }
 
+ if(path==="/api/mosques"&&request.method==="GET"){
+  const lat=Number(url.searchParams.get("lat")),lon=Number(url.searchParams.get("lon")),radius=Number(url.searchParams.get("radius")||5000);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180||![1000,3000,5000,10000].includes(radius))return json({error:"إحداثيات الموقع أو نطاق البحث غير صالح."},400);
+  const query='[out:json][timeout:18];(nwr(around:'+radius+','+lat+','+lon+')[\"amenity\"=\"place_of_worship\"][\"religion\"~\"^(muslim|islam)$\",i];nwr(around:'+radius+','+lat+','+lon+')[\"building\"=\"mosque\"];nwr(around:'+radius+','+lat+','+lon+')[\"name\"~\"مسجد|mosque|masjid\",i];);out center tags;';
+  const mirrors=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
+  let lastStatus=0;
+  for(const endpoint of mirrors){
+   try{
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    let response;
+    try{response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8","Accept":"application/json","User-Agent":"DaleelakEddini/1.0 (mosque locator)"},body:"data="+encodeURIComponent(query),signal:controller.signal})}finally{clearTimeout(timer)}
+    lastStatus=response.status;
+    if(!response.ok)continue;
+    const data=await response.json();
+    if(!Array.isArray(data.elements))continue;
+    return json({elements:data.elements},200,{"cache-control":"public, max-age=60"});
+   }catch(error){console.warn("MOSQUE_PROVIDER_FAILED",new URL(endpoint).hostname,error?.name||"Error")}
+  }
+  return json({error:"لم تستجب خوادم خرائط OpenStreetMap حالياً. أعد المحاولة بعد قليل."},503);
+ }
  if(path==="/api/media/active"&&request.method==="GET"){
   const setting=await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key='active_background'").first();
   if(!setting)return json({active:null},200,{"cache-control":"public, max-age=30"});
