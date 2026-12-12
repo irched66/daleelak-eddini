@@ -105,11 +105,16 @@ export async function onRequest(context){
  }
  if(path==="/api/media/active"&&request.method==="GET"){
   const setting=await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key='active_background'").first();
-  if(!setting)return json({active:null},200,{"cache-control":"public, max-age=30"});
-  let selected;try{selected=JSON.parse(setting.setting_value)}catch{return json({active:null})}
-  if(!selected?.id||!["site","prayer","intro"].includes(selected.target))return json({active:null});
-  const item=await env.DB.prepare("SELECT id,title,content_type,size_bytes,media_kind FROM site_media WHERE id=?").bind(selected.id).first();
-  return json({active:item?{...item,target:selected.target,url:"/api/media/file/"+encodeURIComponent(item.id)}:null},200,{"cache-control":"public, max-age=30"});
+  if(!setting)return json({active:null,backgrounds:[]},200,{"cache-control":"public, max-age=30"});
+  let selected;try{selected=JSON.parse(setting.setting_value)}catch{return json({active:null,backgrounds:[]})}
+  const backgrounds=selected?.backgrounds&&typeof selected.backgrounds==="object"?selected.backgrounds:(selected?.id&&["site","prayer","intro"].includes(selected.target)?{[selected.target]:selected.id}:{});
+  const items=[];
+  for(const target of ["site","prayer","intro"]){
+   const id=backgrounds[target];if(!id)continue;
+   const item=await env.DB.prepare("SELECT id,title,content_type,size_bytes,media_kind FROM site_media WHERE id=?").bind(id).first();
+   if(item)items.push({...item,target,url:"/api/media/file/"+encodeURIComponent(item.id)});
+  }
+  return json({active:items[0]||null,backgrounds:items},200,{"cache-control":"public, max-age=30"});
  }
  if(path.startsWith("/api/media/file/")&&request.method==="GET"){
   const id=path.slice("/api/media/file/".length);
@@ -122,8 +127,11 @@ export async function onRequest(context){
  }
  if(path==="/api/admin/media"&&request.method==="GET"){
   const u=await admin(request,env);if(!u)return json({error:"غير مصرح"},401);
-  const {results}=await env.DB.prepare("SELECT m.id,m.title,m.content_type,m.size_bytes,m.media_kind,m.created_at,CASE WHEN json_extract(s.setting_value,'$.id')=m.id THEN 1 ELSE 0 END AS active FROM site_media m LEFT JOIN site_settings s ON s.setting_key='active_background' ORDER BY m.created_at DESC").all();
-  return json({items:(results||[]).map(x=>({...x,url:"/api/media/file/"+encodeURIComponent(x.id),active:!!x.active}))});
+  const {results}=await env.DB.prepare("SELECT id,title,content_type,size_bytes,media_kind,created_at FROM site_media ORDER BY created_at DESC").all();
+  const setting=await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key='active_background'").first();
+  let selected={};try{selected=setting?JSON.parse(setting.setting_value):{}}catch{}
+  const backgrounds=selected?.backgrounds&&typeof selected.backgrounds==="object"?selected.backgrounds:(selected?.id&&selected.target?{[selected.target]:selected.id}:{});
+  return json({items:(results||[]).map(x=>({...x,url:"/api/media/file/"+encodeURIComponent(x.id),activeTargets:Object.keys(backgrounds).filter(k=>backgrounds[k]===x.id)}))});
  }
  if(path==="/api/admin/media"&&request.method==="POST"){
   const u=await admin(request,env);if(!u)return json({error:"غير مصرح"},401);
@@ -155,8 +163,14 @@ export async function onRequest(context){
   const item=await env.DB.prepare("SELECT id FROM site_media WHERE id=?").bind(id).first();if(!item)return json({error:"الملف غير موجود"},404);
   const d=await request.json().catch(()=>null),target=String(d?.target||"site");
   if(!["site","prayer","intro","gallery"].includes(target))return json({error:"مكان العرض غير صالح"},400);
-  if(target==="gallery")await env.DB.prepare("DELETE FROM site_settings WHERE setting_key='active_background'").run();
-  else await env.DB.prepare("INSERT INTO site_settings(setting_key,setting_value,updated_by,updated_at) VALUES('active_background',?,?,datetime('now')) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_by=excluded.updated_by,updated_at=datetime('now')").bind(JSON.stringify({id,target}),u.id).run();
+  const existing=await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key='active_background'").first();
+  let current={};try{current=existing?JSON.parse(existing.setting_value):{}}catch{}
+  const backgrounds=current?.backgrounds&&typeof current.backgrounds==="object"?{...current.backgrounds}:(current?.id&&current.target?{[current.target]:current.id}:{});
+  if(target==="gallery"){}
+  else backgrounds[target]=id;
+  const value=JSON.stringify({backgrounds});
+  if(Object.keys(backgrounds).length)await env.DB.prepare("INSERT INTO site_settings(setting_key,setting_value,updated_by,updated_at) VALUES('active_background',?,?,datetime('now')) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_by=excluded.updated_by,updated_at=datetime('now')").bind(value,u.id).run();
+  else await env.DB.prepare("DELETE FROM site_settings WHERE setting_key='active_background'").run();
   await audit(env,u.id,"media.activate",id,ip);return json({ok:true,target});
  }
  if(path.startsWith("/api/admin/media/")&&request.method==="DELETE"){
@@ -164,7 +178,7 @@ export async function onRequest(context){
   const id=path.slice("/api/admin/media/".length);if(!/^[0-9a-f-]{36}$/i.test(id))return json({error:"معرّف الملف غير صالح"},400);
   const item=await env.DB.prepare("SELECT object_key FROM site_media WHERE id=?").bind(id).first();if(!item)return json({error:"الملف غير موجود"},404);
   const setting=await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key='active_background'").first();
-  if(setting){try{if(JSON.parse(setting.setting_value).id===id)await env.DB.prepare("DELETE FROM site_settings WHERE setting_key='active_background'").run()}catch{}}
+  if(setting){try{const current=JSON.parse(setting.setting_value),backgrounds=current?.backgrounds&&typeof current.backgrounds==="object"?{...current.backgrounds}:(current?.id&&current.target?{[current.target]:current.id}:{});for(const target of Object.keys(backgrounds))if(backgrounds[target]===id)delete backgrounds[target];if(Object.keys(backgrounds).length)await env.DB.prepare("UPDATE site_settings SET setting_value=?,updated_by=?,updated_at=datetime('now') WHERE setting_key='active_background'").bind(JSON.stringify({backgrounds}),u.id).run();else await env.DB.prepare("DELETE FROM site_settings WHERE setting_key='active_background'").run()}catch{}}
   if(env.MEDIA)await env.MEDIA.delete(item.object_key);
   await env.DB.prepare("DELETE FROM site_media WHERE id=?").bind(id).run();
   await audit(env,u.id,"media.delete",id,ip);return json({ok:true});
