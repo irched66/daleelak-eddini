@@ -116,3 +116,5 @@ body.media-bg-active{background:linear-gradient(135deg,#071e2ed9,#092d46c9)}
 
 /* Pilgrim guide: GPS destinations and nearby services */
 .rituals-guide h3{margin:22px 0 10px;color:var(--accent,#176b57)}.rituals-guide h4{margin:18px 0 8px}.rituals-guide .button{margin:6px 4px}.ritual-gps-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}.ritual-gps-card{padding:13px;border:1px solid var(--line,#d8e2dc);border-radius:14px;background:var(--card-bg,rgba(255,255,255,.72));line-height:1.8}.ritual-gps-card strong{display:inline}.ritual-nearby-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.ritual-nearby-actions .button{margin:0}
+
+html[dir='ltr'] body{text-align:left}html[dir='ltr'] .site-header,html[dir='ltr'] .section-heading{direction:ltr}html[dir='ltr'] .service-card{text-align:left}html[dir='ltr'] .panel{direction:ltr}
