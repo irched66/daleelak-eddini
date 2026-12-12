@@ -307,3 +307,14 @@ body{
 .occasion-info h4{margin:0 0 6px;color:#f4d995;font-size:16px}
 .occasion-info p{margin:0;line-height:1.7;font-size:13px;color:var(--cream)}
 @media(max-width:520px){.islamic-occasion-card{grid-template-columns:1fr;gap:9px}}
+
+/* Compact collapsible quick adhan controls above prayer times. */
+.adhan-quick-access{margin:12px 0 16px;padding:12px 15px;border:1px solid #d8b66a66;border-radius:14px;background:linear-gradient(120deg,#0c354b,#08283e)}
+.adhan-quick-access>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#f4d995;font-weight:800;font-size:15px}
+.adhan-quick-access>summary::-webkit-details-marker{display:none}
+.adhan-quick-access>summary:after{content:'＋';font-size:20px}
+.adhan-quick-access[open]>summary:after{content:'−'}
+.adhan-quick-access>summary span{margin-inline-start:auto;color:#c6d4d8;font-size:11px;font-weight:500}
+.adhan-quick-content{padding-top:13px}
+.adhan-quick-access:not([open]){padding-block:13px}
+@media(max-width:520px){.adhan-quick-access{margin:9px 0 12px}.adhan-quick-access>summary{font-size:14px}}
