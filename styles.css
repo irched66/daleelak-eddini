@@ -36,3 +36,29 @@
 
 /* GPS nearby mosque finder */
 .mosque-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.mosque-tools select{background:#06273b;color:var(--cream);border:1px solid var(--line);border-radius:9px;padding:10px}.mosque-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;margin:9px 0;border:1px solid var(--line);border-radius:12px;background:#061f30a8}.mosque-result strong,.mosque-result small{display:block}.mosque-result small{margin-top:5px;color:var(--muted);font-size:12px}.mosque-result a{white-space:nowrap;text-decoration:none}
+
+/* Admin-managed image and video backgrounds */
+.media-background-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.media-background-layer[hidden]{display:none!important}
+.media-background-layer img,.media-background-layer video{width:100%;height:100%;object-fit:cover;display:block}
+#siteBackground{position:fixed;inset:0;z-index:0;opacity:.34}
+body.media-bg-active{background:linear-gradient(135deg,#071e2ed9,#092d46c9)}
+.site-header,.container,.site-footer,.admin-area,.mobile-dock{position:relative;z-index:1}
+.prayer-panel{position:relative;isolation:isolate;overflow:hidden}
+#prayerPanelBackground{z-index:-1;opacity:.32}
+#intro{isolation:isolate}
+#introBackground{z-index:0;opacity:.75}
+.intro-shade{z-index:1}
+.intro-copy{z-index:2}
+.admin-media-section{border:1px solid var(--line);border-radius:14px;padding:15px;margin:18px 0;background:#061f3077}
+.admin-media-section h3,.admin-media-section h4{color:var(--gold)}
+.media-preview{min-height:100px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:12px;padding:8px;color:var(--muted);overflow:hidden}
+.media-preview-content{display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:8px}
+.admin-media-list{display:grid;gap:10px}
+.admin-media-item{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.admin-media-thumb{width:88px;height:68px;object-fit:cover;border-radius:8px;background:#061d2d}
+.admin-media-details{display:grid;gap:5px;min-width:0}
+.admin-media-details strong{overflow-wrap:anywhere}
+.admin-media-details small{color:var(--muted)}
+.admin-media-actions{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:600px){.admin-media-item{grid-template-columns:70px minmax(0,1fr)}.admin-media-thumb{width:70px;height:62px}.admin-media-actions{grid-column:1/-1}.admin-media-actions .button{flex:1}}
