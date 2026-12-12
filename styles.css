@@ -332,3 +332,56 @@ body{
 .ritual-nearby-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:520px){.hajj-action-links{display:grid;grid-template-columns:1fr}.hajj-action-links .button{width:100%;text-align:center}.hajj-platform h3{font-size:16px}}
 \n/* Hajj media gallery: accessible collapsible modal with explicit close control */\n.hajj-media-launch{margin:22px 0;padding:16px;border:1px solid #d8b66a88;border-radius:16px;background:linear-gradient(130deg,#123e4c,#092b40);text-align:center}.hajj-media-launch .button{width:100%;max-width:520px;white-space:normal}.hajj-media-overlay[hidden]{display:none!important}.hajj-media-overlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:14px;background:rgba(1,12,20,.82);backdrop-filter:blur(7px)}.hajj-media-dialog{width:min(960px,100%);max-height:min(90vh,900px);overflow:auto;border:1px solid #d8b66a;border-radius:18px;background:#092b40;color:#f7f2e7;box-shadow:0 20px 70px #0009}.hajj-media-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:#10394c;border-bottom:1px solid #d8b66a66}.hajj-media-head h3{margin:0;color:#f4d995;font-size:18px}.hajj-media-head p{margin:4px 0 0;font-size:12px;color:#d4e0e4}.hajj-media-close{flex:0 0 44px;width:44px;height:44px;border:1px solid #f4d995;border-radius:50%;background:#8c2730;color:white;font-size:30px;line-height:1;cursor:pointer}.hajj-media-content{padding:16px}.hajj-media-video{margin-bottom:18px}.hajj-media-video h4{color:#f4d995}.hajj-media-video video{display:block;width:100%;max-height:430px;border-radius:12px;background:#000}.hajj-media-content a{color:#f4d995}.hajj-media-video p,.hajj-media-credit{font-size:12px;line-height:1.7;color:#d2dce0}.hajj-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.hajj-media-grid figure{margin:0;min-width:0;border:1px solid #d8b66a55;border-radius:12px;overflow:hidden;background:#12394a}.hajj-media-grid img{display:block;width:100%;height:170px;object-fit:cover}.hajj-media-grid figcaption{padding:9px;font-size:11px;line-height:1.7}.hajj-media-credit{margin-top:16px}@media(max-width:650px){.hajj-media-overlay{padding:7px}.hajj-media-dialog{max-height:94vh}.hajj-media-grid{grid-template-columns:1fr 1fr}.hajj-media-grid img{height:130px}.hajj-media-head h3{font-size:15px}}@media(max-width:390px){.hajj-media-grid{grid-template-columns:1fr}.hajj-media-grid img{height:180px}}\n
+
+/* واجهة دليلك الديني الجديدة: طابع المسجد الأزرق والذهبي */
+:root{--gold:#f1cf72;--cream:#fff8e8;--navy:#061d38;--navy2:#073b65}
+body{background:linear-gradient(180deg,rgba(3,24,47,.58),rgba(2,37,66,.72)),url('./assets/backgrounds/images/daleelak-mosque-background%282%29.webp') center top/cover fixed!important;background-color:#062b4a}
+.site-header{background:linear-gradient(100deg,rgba(3,23,49,.94),rgba(6,53,87,.9));border-bottom:2px solid #d9b45d;box-shadow:0 5px 24px #00172b88}
+.brand strong{color:#ffe39a;text-shadow:0 2px 8px #00172b}
+.brand small{color:#e8e1d2}
+.container{margin-top:20px}
+.panel{border:2px solid #d5ad55;border-radius:22px;background:linear-gradient(145deg,rgba(4,39,78,.94),rgba(2,25,54,.93));box-shadow:0 12px 35px rgba(0,12,35,.42),inset 0 0 0 1px rgba(255,238,179,.18)}
+.hero{min-height:205px;background:linear-gradient(105deg,rgba(4,27,58,.88),rgba(5,55,91,.8)),url('./assets/backgrounds/images/daleelak-mosque-background%282%29.webp') center 43%/cover!important}
+.hero h1,.section-heading h2{color:#ffe29a;text-shadow:0 2px 9px #001a38}
+.clock-wrap{border:2px solid #d9b45d;border-radius:20px;background:rgba(2,25,52,.82);box-shadow:inset 0 0 18px #e7c46a20}
+.clock{color:#ffdf69}
+.prayer-panel{background:linear-gradient(145deg,rgba(3,39,78,.94),rgba(1,22,49,.95))!important;border:3px solid #e3c16a}
+.prayer-panel:before{content:"";position:absolute;inset:7px;border:1px solid rgba(255,220,130,.42);border-radius:15px;pointer-events:none}
+.prayer-item{border:1px solid #d9b45d;border-radius:15px;background:linear-gradient(160deg,#0a477c,#06274e);box-shadow:inset 0 0 14px #8ac7ff22,0 4px 12px #00142c66}
+.prayer-item strong{color:#ffe178;font-size:14px}
+.prayer-item span{color:#fff8e8;font-weight:800}
+.prayer-item.active{background:linear-gradient(145deg,#d91f32,#8b1025);border:2px solid #ffe28a;box-shadow:0 0 22px #ff344c99,inset 0 0 15px #ffe5a333}
+.prayer-strip span{border:1px solid #d4b15e;background:#092e56;color:#fff2c8}
+.prayer-strip .active{background:#e5bd55;color:#082747}
+.next-prayer{border:1px solid #e3c16a;background:#082c50;color:#ffe8a7}
+.quick-grid{gap:13px}
+.service-card{position:relative;overflow:hidden;border:2px solid #d9b45d;border-radius:20px;background:linear-gradient(150deg,#1374b4 0%,#07518a 38%,#052a58 100%);box-shadow:inset 0 2px 12px #d8efff36,0 7px 16px #00162c77;min-height:132px}
+.service-card:after{content:"";position:absolute;inset:5px;border:1px solid #fff0b64a;border-radius:14px;pointer-events:none}
+.service-card>span{color:#ffe079;text-shadow:0 2px 5px #001a3b;font-size:30px}
+.service-card strong{color:#fff8e7;font-size:15px;text-shadow:0 2px 5px #001a3b}
+.service-card small{color:#d8eaff}
+.service-card:hover{transform:translateY(-3px);border-color:#fff0a0;box-shadow:0 0 20px #f5d16a66}
+.button.primary{background:linear-gradient(135deg,#ffe69a,#c99b3e);border:1px solid #fff0b6;color:#082b4a}
+.button.outline,.button.ghost{border-color:#d7b45e;color:#ffedc1;background:#082d50}
+.date-chip{border:1px solid #d7b45e;background:#082b4c;color:#ffe5a1}
+.intro{background:#041b35}
+.intro-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.92}
+.intro-shade{z-index:1;background:linear-gradient(180deg,rgba(2,20,44,.22),rgba(2,18,40,.84))}
+.intro-copy{z-index:2;padding:28px 24px;border:1px solid #f0d17a88;border-radius:24px;background:rgba(3,26,53,.42);backdrop-filter:blur(3px);text-shadow:0 2px 8px #001329}
+.intro-copy h1{color:#ffe29a}
+.intro-actions .button{min-width:190px}
+.site-footer{color:#ffebba}
+.mobile-dock{background:rgba(3,24,49,.96);border-top:2px solid #d7b45e}
+@media(max-width:760px){
+ body{background-attachment:scroll!important}
+ .container{width:calc(100% - 18px);margin-top:12px}
+ .hero{min-height:unset}
+ .prayer-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .prayer-item{min-height:92px;padding:10px 5px}
+ .quick-grid{gap:8px}
+ .service-card{min-height:116px;padding:12px 7px}
+ .service-card strong{font-size:13px}
+ .service-card small{font-size:10px}
+ .intro-film{object-position:center}
+}
+@media(prefers-reduced-motion:reduce){.service-card{transition:none}}
