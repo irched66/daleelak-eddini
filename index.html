@@ -8,10 +8,12 @@
   <title>دليلك الديني</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=10">
+  <link rel="stylesheet" href="./styles.css?v=11">
 </head>
 <body>
+  <div id="siteBackground" class="media-background-layer" aria-hidden="true"></div>
   <div class="intro" id="intro" aria-label="مقدمة دليلك الديني">
+    <div id="introBackground" class="media-background-layer" aria-hidden="true"></div>
     <div class="intro-shade"></div>
     <div class="intro-copy">
       <p class="bismillah">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيم</p>
@@ -51,7 +53,8 @@
       </div>
     </section>
 
-    <section class="panel prayer-panel" aria-labelledby="prayerTitle">
+    <section class="panel prayer-panel" id="prayerPanel" aria-labelledby="prayerTitle">
+      <div id="prayerPanelBackground" class="media-background-layer" aria-hidden="true"></div>
       <div class="section-heading">
         <div><p class="eyebrow">على موعد مع الصلاة</p><h2 id="prayerTitle">مواقيت الصلاة</h2></div>
         <span id="nextPrayer" class="next-prayer">جارٍ تحديد الصلاة القادمة…</span>
@@ -104,7 +107,28 @@
     <div class="section-heading"><h2>إدارة المنصة</h2><button id="adminClose" class="button outline small" type="button">إغلاق</button></div>
     <div id="adminSetup" hidden><h3>إنشاء حساب المشرف الأول</h3><p class="small-note">أدخل سر التهيئة الذي سُلّم لك، ثم اختر كلمة مرور قوية لا تقل عن 14 حرفاً. لا تشاركها مع أي شخص.</p><form id="adminSetupForm"><label>سر التهيئة <input id="bootstrapSecret" type="password" required autocomplete="off"></label><label>البريد الإلكتروني <input id="setupEmail" type="email" required autocomplete="email"></label><label>كلمة مرور جديدة <input id="setupPassword" type="password" minlength="14" required autocomplete="new-password"></label><button class="button primary" type="submit">إنشاء حساب المشرف</button></form></div>
     <div id="adminLogin"><h3>دخول المشرف</h3><form id="adminLoginForm"><label>البريد الإلكتروني <input id="adminEmail" type="email" required autocomplete="username"></label><label>كلمة المرور <input id="adminPassword" type="password" required autocomplete="current-password"></label><button class="button primary" type="submit">تسجيل الدخول</button></form></div>
-    <div id="adminEditor" hidden><p id="adminIdentity" class="small-note"></p><form id="adminContentForm"><label>معرّف المحتوى (بالإنجليزية) <input id="contentSlug" pattern="[a-z0-9-]+" required placeholder="article-title"></label><label>العنوان <input id="contentTitleInput" maxlength="180" required></label><label>النص <textarea id="contentBodyInput" rows="7" maxlength="100000" required></textarea></label><label>الحالة <select id="contentStatus"><option value="published">منشور</option><option value="draft">مسودة</option></select></label><button class="button primary" type="submit">حفظ المحتوى</button></form><button id="adminLogout" class="button outline" type="button">تسجيل الخروج</button></div>
+    <div id="adminEditor" hidden><p id="adminIdentity" class="small-note"></p><form id="adminContentForm"><label>معرّف المحتوى (بالإنجليزية) <input id="contentSlug" pattern="[a-z0-9-]+" required placeholder="article-title"></label><label>العنوان <input id="contentTitleInput" maxlength="180" required></label><label>النص <textarea id="contentBodyInput" rows="7" maxlength="100000" required></textarea></label><label>الحالة <select id="contentStatus"><option value="published">منشور</option><option value="draft">مسودة</option></select></label><button class="button primary" type="submit">حفظ المحتوى</button></form><section class="admin-media-section" aria-labelledby="adminMediaTitle">
+      <h3 id="adminMediaTitle">إدارة خلفية المنصة والصور والفيديوهات</h3>
+      <p class="small-note">اختر ملفاً من هاتفك، عاينه، ثم ارفعه وحدد أين تريد عرضه. لا يستطيع الزوار رفع الملفات أو تغيير الخلفية.</p>
+      <form id="mediaUploadForm">
+        <label>عنوان الصورة أو الفيديو <input id="mediaTitle" maxlength="120" placeholder="مثال: خلفية زليج أزرق وأبيض"></label>
+        <label>اختيار صورة أو فيديو <input id="mediaFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm" required></label>
+        <div id="mediaPreview" class="media-preview" aria-live="polite">ستظهر المعاينة هنا بعد اختيار الملف.</div>
+        <label>مكان العرض
+          <select id="mediaTarget">
+            <option value="site">خلفية المنصة كاملة</option>
+            <option value="prayer">قسم مواقيت الصلاة</option>
+            <option value="intro">الشاشة الافتتاحية</option>
+            <option value="gallery">المعرض فقط دون تغيير الخلفية</option>
+          </select>
+        </label>
+        <button class="button primary" type="submit">رفع الملف إلى المنصة</button>
+      </form>
+      <div class="section-heading"><h4>الملفات المرفوعة</h4><button id="mediaRefresh" class="button outline small" type="button">تحديث القائمة</button></div>
+      <div id="adminMediaList" class="admin-media-list" aria-live="polite">جارٍ تحميل الملفات…</div>
+      <p class="small-note">الصور: JPEG وPNG وWebP وAVIF. الفيديوهات: MP4 وWebM. الحد الأقصى للصورة 15 ميغابايت وللفيديو 120 ميغابايت.</p>
+    </section>
+    <button id="adminLogout" class="button outline" type="button">تسجيل الخروج</button></div>
     <p id="adminMessage" class="small-note" aria-live="polite"></p>
   </section>
 
@@ -119,6 +143,6 @@
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
     <button id="dockInstall" type="button">↓<span>تثبيت</span></button>
   </nav>
-  <script src="./app.js?v=10" defer></script>
+  <script src="./app.js?v=11" defer></script>
 </body>
 </html>
