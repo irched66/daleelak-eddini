@@ -40,3 +40,20 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
   ip_hash TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS site_media (
+  id TEXT PRIMARY KEY,
+  object_key TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  media_kind TEXT NOT NULL CHECK(media_kind IN ('image','video')),
+  created_by TEXT NOT NULL REFERENCES admin_users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_site_media_created ON site_media(created_at DESC);
+CREATE TABLE IF NOT EXISTS site_settings (
+  setting_key TEXT PRIMARY KEY,
+  setting_value TEXT NOT NULL,
+  updated_by TEXT REFERENCES admin_users(id),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
