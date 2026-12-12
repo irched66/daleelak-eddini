@@ -293,3 +293,7 @@ body{
 .adhan-settings>summary::after{content:'＋';font-size:20px;line-height:1}
 .adhan-settings[open]>summary::after{content:'−'}
 .adhan-settings:not([open]){gap:0;padding:14px 16px;margin:12px 0}
+
+/* Keep app installation action prominent in the top header. */
+.install-top{white-space:nowrap;box-shadow:0 3px 12px #d8b66a35}
+@media(max-width:520px){.header-tools{width:auto!important;order:0!important;justify-content:flex-end!important}.install-top{font-size:12px;padding:8px 10px}}
