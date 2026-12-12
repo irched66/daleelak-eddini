@@ -318,3 +318,16 @@ body{
 .adhan-quick-content{padding-top:13px}
 .adhan-quick-access:not([open]){padding-block:13px}
 @media(max-width:520px){.adhan-quick-access{margin:9px 0 12px}.adhan-quick-access>summary{font-size:14px}}
+
+/* Expanded Hajj, Umrah and Haramain service hub */
+.hajj-featured{border-color:#d8b66a!important;background:linear-gradient(135deg,#174e58,#0b344b)!important;box-shadow:0 8px 28px #d8b66a22}
+.hajj-featured>span{font-size:30px}
+.hajj-platform h3{margin:24px 0 10px;color:#f4d995;font-size:18px}
+.hajj-platform h4{margin:14px 0 8px;color:#e8d8ac}
+.hajj-welcome{padding:18px;border:1px solid #d8b66a66;border-radius:16px;background:linear-gradient(135deg,#154b50,#0b3046)}
+.hajj-welcome h3{margin-top:0}
+.hajj-action-links{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 20px}
+.hajj-platform ol{padding-inline-start:24px;line-height:1.9}
+.hajj-safety-note{margin-top:22px;padding:14px;border:1px solid #d8b66a66;border-radius:12px;background:#d8b66a12;line-height:1.8}
+.ritual-nearby-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){.hajj-action-links{display:grid;grid-template-columns:1fr}.hajj-action-links .button{width:100%;text-align:center}.hajj-platform h3{font-size:16px}}
