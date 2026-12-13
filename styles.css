@@ -776,3 +776,18 @@ body.media-bg-active{
 @media(prefers-reduced-motion:reduce){
   body::after,.prayer-display-orbit{animation:none!important}
 }
+
+/* Religious AI assistant: high-contrast readable input and answers */
+.religious-assistant form#religiousBotForm label{color:#111!important;font-weight:800}
+.religious-assistant #religiousBotQuestion{
+ background:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;
+ border:1px solid #b8c2cc!important;border-radius:12px;padding:13px;font:inherit;line-height:1.7;
+}
+.religious-assistant #religiousBotQuestion::placeholder{color:#5f6872!important;-webkit-text-fill-color:#5f6872!important;opacity:1}
+.religious-assistant #religiousBotAnswer{
+ display:block;min-height:58px;padding:15px;border:1px solid #cbd5df;border-radius:12px;
+ background:#fff!important;color:#111!important;-webkit-text-fill-color:#111!important;
+ font-size:15px;font-weight:600;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.religious-assistant #religiousBotAnswer.error{color:#111!important;-webkit-text-fill-color:#111!important}
+.religious-assistant #religiousBotForm button:disabled{opacity:.65;cursor:wait}
