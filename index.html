@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=50">
+  <link rel="stylesheet" href="./styles.css?v=51">
 </head>
 <body>
   <div id="siteBackground" class="media-background-layer" aria-hidden="true"></div>
@@ -167,6 +167,39 @@
       <div id="contentBody"></div>
     </section>
 
+
+    <section class="panel parent-dua-card" aria-labelledby="parentDuaHeading">
+      <div class="parent-dua-card-copy">
+        <p class="eyebrow">ذكرى ودعاء</p>
+        <h2 id="parentDuaHeading">دعاء للوالدين</h2>
+        <p>صدقة جارية عن والدينا رحمهما الله</p>
+        <button id="openParentDua" class="button primary" type="button" aria-haspopup="dialog">▶ مشاهدة الفيديو وقراءة الدعاء</button>
+      </div>
+      <button id="parentDuaPreview" class="parent-dua-preview" type="button" aria-label="فتح فيديو الدعاء وقراءة الدعاء">
+        <video muted autoplay loop playsinline preload="metadata" aria-hidden="true">
+          <source src="https://raw.githubusercontent.com/irched66/daleelak-eddini/main/662583582_1797190071853244.mp4" type="video/mp4">
+        </video>
+        <span>▶</span>
+      </button>
+    </section>
+    <div id="parentDuaModal" class="parent-dua-modal" hidden>
+      <section class="parent-dua-dialog" role="dialog" aria-modal="true" aria-labelledby="parentDuaModalTitle">
+        <header class="parent-dua-modal-head">
+          <div><h2 id="parentDuaModalTitle">دعاء للوالدين</h2><p>صدقة جارية عن والدينا رحمهما الله</p></div>
+          <button id="closeParentDua" class="button outline small" type="button" aria-label="إغلاق">×</button>
+        </header>
+        <video id="parentDuaVideo" controls playsinline preload="none">
+          <source src="https://raw.githubusercontent.com/irched66/daleelak-eddini/main/662583582_1797190071853244.mp4" type="video/mp4">
+          متصفحك لا يدعم تشغيل الفيديو.
+        </video>
+        <div class="parent-dua-text">
+          <p class="eyebrow">دعاء من القرآن الكريم · سورة إبراهيم، الآية 41</p>
+          <p class="parent-dua-verse">رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ</p>
+          <p class="parent-dua-translation">ربنا اغفر لي ولوالدي وللمؤمنين يوم يقوم الحساب.</p>
+        </div>
+      </section>
+    </div>
+
     <section class="panel daily-panel">
       <div class="section-heading"><div><p class="eyebrow">خطوة كل يوم</p><h2>وردك اليومي</h2></div><span id="dailyProgress">0 / 4</span></div>
       <div class="daily-list">
@@ -217,6 +250,6 @@
     <button data-panel="quran" type="button">★<span>القرآن</span></button>
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
   </nav>
-  <script src="./app.js?v=52" defer></script>
+  <script src="./app.js?v=54" defer></script>
 </body>
 </html>
