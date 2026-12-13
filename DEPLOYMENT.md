@@ -29,3 +29,17 @@ The automated test is in `scripts/verify-prayer-cities.mjs`; it uses the local A
 
 ## الوسائط
 The original intro video, original logo, background images and adhan audio are still not confirmed in the deployed repository. Do not replace the approved logo with a generated substitute.
+
+## المساعد الديني الذكي — مفاتيح مزوّدي الذكاء الاصطناعي
+
+يستقبل الموقع الأسئلة عبر Pages Function على المسار `/api/assistant`. لا تُحفظ مفاتيح المزوّدين في ملفات الواجهة أو GitHub؛ أضفها كـ **Secrets** في إعدادات مشروع Cloudflare Pages:
+
+- `OPENAI_API_KEY` — مفتاح OpenAI لتشغيل ChatGPT.
+- `ANTHROPIC_API_KEY` — مفتاح Anthropic لتشغيل Claude.
+- `GEMINI_API_KEY` — مفتاح Google AI لتشغيل Gemini.
+
+من Cloudflare Dashboard افتح مشروع Pages `daleelak-anrsh` ثم **Settings → Variables and Secrets**، وأضف كل مفتاح تحتاجه كـ Secret لبيئتي Production وPreview، ثم أعد نشر آخر إصدار. لا تضع المفاتيح في المحادثات أو في ملفات JavaScript.
+
+يمكن تشغيل مزوّد واحد أو أكثر. اختيار **تلقائي** يستخدم أول مزوّد مهيأ ويجرّب التالي عند فشل الاتصال؛ ويمكن للزائر اختيار ChatGPT أو Claude أو Gemini يدوياً. لا يلزم ربط Google Chrome بمفتاح API؛ Chrome هو المتصفح الذي يفتح المنصة. تذكّر أن كل مزوّد قد يفرض رسوماً حسب الاستعمال، لذلك فعّل حدود الإنفاق والتنبيهات في حساب المزوّد. يوجد حد أولي لعدد الأسئلة لكل عنوان IP لحماية الحصة.
+
+لا تعتبر الميزة مفعّلة فعلياً قبل إضافة مفتاح واحد على الأقل ونشر Pages Function والتحقق من إجابة اختبارية.
