@@ -2,6 +2,95 @@ const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s
 const PRAYERS=[["الفجر","Fajr"],["الشروق","Sunrise"],["الظهر","Dhuhr"],["العصر","Asr"],["المغرب","Maghrib"],["العشاء","Isha"]];
 const WILAYAS=[["01","أدرار","Adrar"],["02","الشلف","Chlef"],["03","الأغواط","Laghouat"],["04","أم البواقي","Oum El Bouaghi"],["05","باتنة","Batna"],["06","بجاية","Bejaia"],["07","بسكرة","Biskra"],["08","بشار","Bechar"],["09","البليدة","Blida"],["10","البويرة","Bouira"],["11","تمنراست","Tamanrasset"],["12","تبسة","Tebessa"],["13","تلمسان","Tlemcen"],["14","تيارت","Tiaret"],["15","تيزي وزو","Tizi Ouzou"],["16","الجزائر","Algiers"],["17","الجلفة","Djelfa"],["18","جيجل","Jijel"],["19","سطيف","Setif"],["20","سعيدة","Saida"],["21","سكيكدة","Skikda"],["22","سيدي بلعباس","Sidi Bel Abbes"],["23","عنابة","Annaba"],["24","قالمة","Guelma"],["25","قسنطينة","Constantine"],["26","المدية","Medea"],["27","مستغانم","Mostaganem"],["28","المسيلة","M'Sila"],["29","معسكر","Mascara"],["30","ورقلة","Ouargla"],["31","وهران","Oran"],["32","البيض","El Bayadh"],["33","إليزي","Illizi"],["34","برج بوعريريج","Bordj Bou Arreridj"],["35","بومرداس","Boumerdes"],["36","الطارف","El Tarf"],["37","تندوف","Tindouf"],["38","تيسمسيلت","Tissemsilt"],["39","الوادي","El Oued"],["40","خنشلة","Khenchela"],["41","سوق أهراس","Souk Ahras"],["42","تيبازة","Tipaza"],["43","ميلة","Mila"],["44","عين الدفلى","Ain Defla"],["45","النعامة","Naama"],["46","عين تموشنت","Ain Temouchent"],["47","غرداية","Ghardaia"],["48","غليزان","Relizane"],["49","تيميمون","Timimoun"],["50","برج باجي مختار","Bordj Badji Mokhtar"],["51","أولاد جلال","Ouled Djellal"],["52","بني عباس","Beni Abbes"],["53","عين صالح","In Salah"],["54","عين قزام","In Guezzam"],["55","تقرت","Touggourt"],["56","جانت","Djanet"],["57","المغير","El M'Ghair"],["58","المنيعة","El Meniaa"],["59","أفلو","Aflou"],["60","بريكة","Barika"],["61","القنطرة","El Kantara"],["62","بئر العاتر","Bir El Ater"],["63","العريشة","El Aricha"],["64","قصر الشلالة","Ksar Chellala"],["65","عين وسارة","Ain Oussera"],["66","مسعد","Messaad"],["67","قصر البخاري","Ksar El Boukhari"],["68","بوسعادة","Bou Saada"],["69","الأبيض سيدي الشيخ","El Abiodh Sidi Cheikh"]];
 const state={lat:36.365,lon:6.6147,city:"قسنطينة",cityLatin:"Constantine",wilayaCode:"25",locationMode:"city",method:19,school:0,times:null};
+
+/* Independent prayer-time and city recovery.
+   This safety net runs even if a later optional UI initializer fails. */
+(()=>{
+ let recoveryBusy=false;
+ const rows=[["الفجر","Fajr","🌅"],["الشروق","Sunrise","☀️"],["الظهر","Dhuhr","🌞"],["العصر","Asr","🌤️"],["المغرب","Maghrib","🌇"],["العشاء","Isha","🌙"]];
+ const hasTimes=()=>!!document.querySelector("#prayerGrid .prayer-item");
+ async function recover(force=false){
+  const grid=document.querySelector("#prayerGrid");
+  if(!grid||recoveryBusy||(!force&&hasTimes()))return;
+  recoveryBusy=true;
+  let timer;
+  try{
+   const url=new URL(state.locationMode==="gps"?"https://api.aladhan.com/v1/timings":"https://api.aladhan.com/v1/timingsByCity");
+   if(state.locationMode==="gps"){
+    url.searchParams.set("latitude",String(state.lat));
+    url.searchParams.set("longitude",String(state.lon));
+   }else{
+    url.searchParams.set("city",state.cityLatin||"Constantine");
+    url.searchParams.set("country","Algeria");
+   }
+   url.searchParams.set("method",String(state.method||19));
+   url.searchParams.set("school",String(state.school||0));
+   const controller=new AbortController();
+   timer=setTimeout(()=>controller.abort(),12000);
+   const response=await fetch(url.toString(),{cache:"no-store",signal:controller.signal});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const payload=await response.json();
+   const timings=payload?.data?.timings;
+   if(payload?.code!==200||!timings||!["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(k=>/^\\d{2}:\\d{2}/.test(String(timings[k]||""))))throw new Error("Invalid prayer-time data");
+   state.times=payload.data;
+   try{if(typeof renderPrayer==="function")renderPrayer(payload.data)}catch(error){console.warn("Prayer renderer fallback:",error)}
+   if(!hasTimes()){
+    const now=new Date(),current=now.getHours()*60+now.getMinutes();
+    const clean=v=>String(v||"—").split(" ")[0];
+    const next=rows.filter(x=>x[1]!=="Sunrise").find(x=>{const [h,m]=clean(timings[x[1]]).split(":").map(Number);return h*60+m>current})||rows[0];
+    grid.innerHTML=rows.map(([name,key,icon])=>'<div class="prayer-item '+(key===next[1]?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+icon+'</span><strong>'+name+'</strong><span>'+clean(timings[key])+'</span></div>').join("");
+    const strip=document.querySelector("#prayerStrip");
+    if(strip)strip.innerHTML=rows.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+name+" "+clean(timings[key])+"</span>").join("");
+    const nextLabel=document.querySelector("#nextPrayer");
+    if(nextLabel)nextLabel.textContent="الصلاة القادمة: "+next[0]+" · "+clean(timings[next[1]]);
+    const heroName=document.querySelector("#prayerHeroName");
+    if(heroName)heroName.textContent=next[0];
+    const heroNext=document.querySelector("#prayerHeroNext");
+    if(heroNext)heroNext.textContent="الصلاة القادمة: "+next[0]+" · "+clean(timings[next[1]]);
+    const heroCity=document.querySelector("#prayerHeroCity");
+    if(heroCity)heroCity.textContent=state.locationMode==="gps"?"موقعي الحالي":state.city;
+   }
+   try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:new Date().toISOString().slice(0,10),data:payload.data,city:state.city,mode:state.locationMode}))}catch{}
+   const status=document.querySelector("#locationStatus");
+   if(status)status.textContent="تم تحديث مواقيت الصلاة بنجاح.";
+  }catch(error){
+   console.error("Independent prayer recovery failed:",error);
+   if(!hasTimes()){
+    grid.textContent="تعذر تحميل المواقيت حالياً. تحقق من الاتصال ثم اضغط «تحديث المواقيت».";
+    const nextLabel=document.querySelector("#nextPrayer");
+    if(nextLabel)nextLabel.textContent="المواقيت غير متاحة مؤقتاً";
+   }
+  }finally{
+   if(timer)clearTimeout(timer);
+   recoveryBusy=false;
+  }
+ }
+ const schedule=()=>setTimeout(()=>recover(false),3500);
+ if(document.readyState==="complete")schedule();
+ else window.addEventListener("load",schedule,{once:true});
+ document.addEventListener("DOMContentLoaded",()=>{
+  const city=document.querySelector("#city");
+  city?.addEventListener("change",()=>{
+   const previous=state.times;
+   const selected=WILAYAS.find(w=>w[0]===city.value);
+   if(selected){
+    state.wilayaCode=selected[0];state.city=selected[1];state.cityLatin=selected[2];state.locationMode="city";
+   }
+   setTimeout(()=>{if(state.times===previous||!hasTimes())recover(true)},2200);
+  });
+  const refresh=document.querySelector("#refreshPrayer");
+  refresh?.addEventListener("click",()=>{
+   const previous=state.times;
+   setTimeout(()=>{if(state.times===previous||!hasTimes())recover(true)},2500);
+  });
+  const gps=document.querySelector("#gpsBtn");
+  gps?.addEventListener("click",()=>{
+   const previous=state.times;
+   setTimeout(()=>{if(state.times===previous||!hasTimes())recover(true)},18000);
+  });
+ });
+ window.addEventListener("online",()=>setTimeout(()=>recover(false),1200));
+})();
 const panels={
 quran:["القرآن الكريم",'<div class="quran-tools"><label>اختر السورة <select id="surahSelect"><option>جارٍ تحميل السور…</option></select></label><label>القارئ <select id="quranReciter"><option value="ar.alafasy">مشاري العفاسي</option><option value="ar.abdurrahmaansudais">عبد الرحمن السديس</option><option value="ar.mahermuaiqly">ماهر المعيقلي</option><option value="ar.minshawi">محمد صديق المنشاوي</option><option value="ar.abdulbasitmurattal">عبد الباسط عبد الصمد – مرتل</option><option value="ar.abdulbasitmujawwad">عبد الباسط عبد الصمد – مجود</option><option value="ar.husary">محمود خليل الحصري</option><option value="ar.ghamdi">سعد الغامدي</option><option value="ar.ahmedajamy">أحمد العجمي</option><option value="ar.muhammadayyoub">محمد أيوب</option><option value="ar.shaatree">أبو بكر الشاطري</option><option value="ar.saoodshuraym">سعود الشريم</option></select></label><button class="button primary" id="loadSurah" type="button">عرض السورة</button></div><div class="quran-audio-tools"><button class="button primary" id="playSurah" type="button" disabled>▶ الاستماع إلى السورة</button><button class="button outline" id="pauseSurah" type="button" disabled>إيقاف مؤقت</button><button class="button outline" id="downloadSurah" type="button" disabled>⬇ تنزيل السورة دون إنترنت</button><span id="quranAudioStatus" class="small-note" aria-live="polite">اختر سورة لتحميل النص والتلاوة.</span></div><audio id="quranAudio" preload="none"></audio><div id="surahText" aria-live="polite"><p>اختر سورة لعرض آياتها والاستماع إليها.</p></div><p class="small-note">التلاوات تُحمّل عند الطلب من واجهة AlQuran Cloud؛ يلزم الإنترنت للاستماع الأول، ويمكن للتطبيق تخزين ما تم تحميله مؤقتاً.</p>'],
 adhkar:["الأذكار",'<div class="rituals-guide"><h3>أذكار الصباح والمساء</h3><p>أذكار ثابتة مختارة، ويُستحسن الرجوع إلى كتاب «حصن المسلم» ومصادر التخريج عند التوسع.</p><article class="dhikr-item"><p>﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ﴾ — آية الكرسي، البقرة: 255.</p><small>المصدر: القرآن الكريم.</small></article><article class="dhikr-item"><p>﴿قُلْ هُوَ اللَّهُ أَحَدٌ﴾ و﴿قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ﴾ و﴿قُلْ أَعُوذُ بِرَبِّ النَّاسِ﴾.</p><small>تُقرأ ثلاث مرات صباحاً ومساءً. المصدر: سنن أبي داود والترمذي.</small></article><article class="dhikr-item"><p>أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.</p><small>المصدر: صحيح مسلم، كتاب الذكر والدعاء.</small></article><article class="dhikr-item"><p>اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور.</p><small>المصدر: سنن أبي داود والترمذي.</small></article><article class="dhikr-item"><p>رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً.</p><small>ثلاث مرات. المصدر: سنن أبي داود والترمذي.</small></article><article class="dhikr-item"><p>سبحان الله وبحمده.</p><small>مئة مرة. المصدر: صحيح البخاري وصحيح مسلم.</small></article><h3>عداد التسبيح</h3><div class="tasbeeh"><strong id="tasbeehCount">0</strong><button class="button primary" id="tasbeehTap" type="button">تسبيح</button><button class="button outline" id="tasbeehReset" type="button">تصفير</button></div><p class="small-note">تنبيه: أذكار الصباح والمساء لها ألفاظ وأعداد متعددة في الروايات؛ راجع المصدر عند الحفظ والتعليم.</p></div>'],
@@ -577,7 +666,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
  $("#closeParentDua")?.addEventListener("click",closeParentDua);
  parentDuaModal?.addEventListener("click",e=>{if(e.target===parentDuaModal)closeParentDua()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&parentDuaModal&&!parentDuaModal.hidden)closeParentDua()});
- $("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();const requestedPanel=new URLSearchParams(location.search).get("panel");if(requestedPanel&&panels[requestedPanel])openPanel(requestedPanel);if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=41").catch(()=>{}))});
+ $("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();const requestedPanel=new URLSearchParams(location.search).get("panel");if(requestedPanel&&panels[requestedPanel])openPanel(requestedPanel);if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=42").catch(()=>{}))});
 
 /* Real UI language switch: translate visible and dynamically-created text nodes. */
 (()=> {
