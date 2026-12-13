@@ -602,3 +602,8 @@ body{
   background:#f2cf68!important;
   border:1px solid #b68a2c!important;
 }
+
+
+/* منع تكرار مواقيت الصلاة: نحتفظ ببطاقة الصلاة القادمة وبجدول واحد فقط */
+.prayer-strip{display:none!important}
+#nextPrayer{display:none!important}
