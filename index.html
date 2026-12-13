@@ -8,7 +8,7 @@
   <title>دليلك الديني</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=39">
+  <link rel="stylesheet" href="./styles.css?v=42">
 </head>
 <body>
   <div id="siteBackground" class="media-background-layer" aria-hidden="true"></div>
@@ -113,7 +113,8 @@
           <select id="iqamaDelay" aria-label="مدة الانتظار قبل الإقامة">
             <option value="5">5 دقائق</option><option value="10" selected>10 دقائق</option><option value="15">15 دقيقة</option><option value="20">20 دقيقة</option><option value="30">30 دقيقة</option>
           </select>
-          <p id="iqamaStatus" class="small-note" aria-live="polite">تنبيه الإقامة مفعّل؛ يبدأ العدّاد بعد دخول وقت الصلاة.</p>
+          <div id="prayerAlertRows" class="prayer-alert-list" aria-label="إعدادات الأذان والإقامة لكل صلاة"></div>
+          <p id="iqamaStatus" class="small-note" aria-live="polite">إعداد مستقل للأذان والإقامة لكل صلاة.</p>
           <p class="small-note">عند انتهاء العدّاد يظهر إشعار وينطق الهاتف «حان وقت إقامة الصلاة» إذا كان الصوت العربي مدعوماً. هذا تنبيه للإقامة وليس تسجيلاً شرعياً لصيغة الإقامة.</p>
         </div>
         </div>
@@ -213,6 +214,6 @@
     <button data-panel="quran" type="button">★<span>القرآن</span></button>
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
   </nav>
-  <script src="./app.js?v=51" defer></script>
+  <script src="./app.js?v=52" defer></script>
 </body>
 </html>
