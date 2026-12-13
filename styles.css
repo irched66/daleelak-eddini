@@ -776,3 +776,36 @@ body.media-bg-active{
 @media(prefers-reduced-motion:reduce){
   body::after,.prayer-display-orbit{animation:none!important}
 }
+
+
+/* Readable religious assistant output: dark text on a clean white answer surface */
+.rituals-guide #religiousBotAnswer{
+  color:#111!important;
+  background:#fff!important;
+  border:1px solid #d5dbe3!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  -webkit-text-fill-color:#111!important;
+}
+.rituals-guide #religiousBotAnswer *{
+  color:#111!important;
+  -webkit-text-fill-color:#111!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+.rituals-guide #religiousBotAnswer a{
+  color:#0645ad!important;
+  -webkit-text-fill-color:#0645ad!important;
+  text-decoration:underline!important;
+}
+.rituals-guide #religiousBotQuestion{
+  color:#111!important;
+  background:#fff!important;
+  -webkit-text-fill-color:#111!important;
+  caret-color:#111!important;
+}
+.rituals-guide #religiousBotQuestion::placeholder{
+  color:#666!important;
+  -webkit-text-fill-color:#666!important;
+  opacity:1!important;
+}
