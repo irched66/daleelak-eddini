@@ -455,3 +455,49 @@ body{background:linear-gradient(180deg,rgba(3,24,47,.58),rgba(2,37,66,.72)),url(
 .prayer-alert-row input{accent-color:#e9c34b;width:17px;height:17px}
 .prayer-alert-row select{min-height:34px;padding:4px 6px;border:1px solid #d7b84c;border-radius:8px;background:#082c43;color:#fff;font:inherit}
 @media(max-width:420px){.prayer-alert-row{grid-template-columns:1fr 1fr;gap:7px}.prayer-alert-row>strong{grid-column:1/-1}.prayer-alert-row .prayer-delay{justify-content:flex-start}}
+
+
+/* 2027 readability pass: high-contrast white text throughout the interface */
+:root{color-scheme:dark;--cream:#fff;--muted:#fff}
+body,body *:not(svg):not(svg *):not(.brand-mark),
+body *::before,body *::after{
+  text-decoration-color:#fff;
+}
+body,body *{
+  color:#fff!important;
+}
+body input,body select,body textarea,body option{
+  color:#fff!important;
+  background-color:#08283e!important;
+  border-color:#d8b66a!important;
+}
+body input::placeholder,body textarea::placeholder{
+  color:#e6edf2!important;
+  opacity:1!important;
+}
+body a,body a:visited,body button,body .button,body summary,
+body label,body small,body .small-note,body .muted,
+body .hero h1,body .hero p,body .section-heading h2,
+body .prayer-item *,body .service-card *,
+body .site-footer *,body .mobile-dock *{
+  color:#fff!important;
+}
+body .brand-mark,body .eyebrow,body .date-chip,
+body .prayer-display-status,body .prayer-display-city,
+body .prayer-display-date strong,body .prayer-display-date span,
+body .prayer-display-next{
+  color:#fff!important;
+}
+body .button.primary,body .prayer-display-main-button{
+  background:#174a68!important;
+  color:#fff!important;
+  border:1px solid #e2c36f!important;
+}
+body .button.outline,body button{
+  color:#fff!important;
+}
+body .panel,body .service-card,body .prayer-item,
+body .modal,body dialog,body .settings-card{
+  color:#fff!important;
+}
+body [disabled],body .disabled{color:#e5e5e5!important;opacity:.78}
