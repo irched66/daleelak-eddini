@@ -29,3 +29,9 @@ The automated test is in `scripts/verify-prayer-cities.mjs`; it uses the local A
 
 ## الوسائط
 The original intro video, original logo, background images and adhan audio are still not confirmed in the deployed repository. Do not replace the approved logo with a generated substitute.
+
+
+## المساعد الديني الذكي
+- The assistant uses Cloudflare Workers AI through the Pages Function route `POST /api/religious-assistant`.
+- In Cloudflare Dashboard, open Workers & Pages → Pages → `dalilek-anrsh` → Settings → Functions → Production → Bindings → Add → Workers AI. Set the variable name to `AI`, save, and redeploy. Repeat for Preview if preview deployments are used.
+- No provider API key is placed in the browser or repository. The model is `@cf/meta/llama-3.1-8b-instruct-fast`; usage is subject to Cloudflare Workers AI account limits and pricing. The endpoint has a per-IP request limit and hashes IPs before storing rate-limit records.
