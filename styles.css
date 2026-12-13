@@ -607,3 +607,21 @@ body{
 /* منع تكرار مواقيت الصلاة: نحتفظ ببطاقة الصلاة القادمة وبجدول واحد فقط */
 .prayer-strip{display:none!important}
 #nextPrayer{display:none!important}
+
+
+/* أعلى أولوية لضمان ظهور AR / FR / EN بالأسود في جميع حالات التحديد */
+.site-header .language-switch button[data-language],
+.site-header .language-switch button[data-language].active,
+.site-header .language-switch button[data-language][aria-pressed="true"]{
+  color:#000000!important;
+  -webkit-text-fill-color:#000000!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  font-weight:900!important;
+  background:#ffffff!important;
+  border:1px solid #b88a3b!important;
+}
+.site-header .language-switch button[data-language].active,
+.site-header .language-switch button[data-language][aria-pressed="true"]{
+  background:#f2cf68!important;
+}
