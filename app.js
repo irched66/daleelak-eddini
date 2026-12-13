@@ -653,6 +653,50 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
 })();
 
 
+/* Prayer-time recovery: retry independently if the main initializer stalls. */
+(()=>{
+ const loadFallback=async()=>{
+  const grid=document.getElementById("prayerGrid");
+  if(!grid)return;
+  const text=(grid.textContent||"").trim();
+  if(!/جارٍ تحميل|Loading prayer/i.test(text))return;
+  try{
+   if(typeof loadPrayer==="function"){
+    await Promise.race([loadPrayer(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("prayer timeout")),11000))]);
+    if(!/جارٍ تحميل|Loading prayer/i.test(grid.textContent||""))return;
+   }
+  }catch(error){console.warn("Prayer loader retry:",error?.message||"failed")}
+  try{
+   const city=(typeof state!=="undefined"&&state.cityLatin)||"Constantine";
+   const method=(typeof state!=="undefined"&&state.method)||19;
+   const school=(typeof state!=="undefined"&&state.school)||0;
+   const url=new URL("https://api.aladhan.com/v1/timingsByCity");
+   url.searchParams.set("city",city);url.searchParams.set("country","Algeria");
+   url.searchParams.set("method",String(method));url.searchParams.set("school",String(school));
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+   let response;
+   try{response=await fetch(url,{cache:"no-store",signal:controller.signal})}finally{clearTimeout(timer)}
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const payload=await response.json();
+   if(payload.code!==200||!payload.data?.timings)throw new Error("Invalid prayer-time response");
+   if(typeof renderPrayer==="function")renderPrayer(payload.data);
+   else{
+    const prayers=[["الفجر","Fajr","🌅"],["الشروق","Sunrise","☀️"],["الظهر","Dhuhr","🌞"],["العصر","Asr","🌤️"],["المغرب","Maghrib","🌇"],["العشاء","Isha","🌙"]];
+    grid.innerHTML=prayers.map(([name,key,icon])=>'<div class="prayer-item"><span class="prayer-icon" aria-hidden="true">'+icon+'</span><strong>'+name+'</strong><span>'+String(payload.data.timings[key]||"—").replace(/\s*\([^)]*\)/g,"")+'</span></div>').join("");
+    const strip=document.getElementById("prayerStrip");
+    if(strip)strip.innerHTML=prayers.map(([name,key])=>'<span>'+name+' '+String(payload.data.timings[key]||"—")+'</span>').join("");
+    const next=document.getElementById("nextPrayer");if(next)next.textContent="تم تحديث مواقيت الصلاة";
+   }
+   try{localStorage.setItem("dalee-prayer-cache",JSON.stringify({date:new Date().toISOString().slice(0,10),data:payload.data,city:"قسنطينة",mode:"city"}))}catch{}
+  }catch(error){
+   console.error("Prayer-time recovery failed:",error?.message||error);
+   if(/جارٍ تحميل|Loading prayer/i.test(grid.textContent||""))grid.textContent="تعذر تحميل المواقيت الآن. تحقق من الاتصال ثم اضغط «تحديث المواقيت».";
+  }
+ };
+ const schedule=()=>{setTimeout(loadFallback,9000);window.addEventListener("online",()=>setTimeout(loadFallback,800));};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule,{once:true});else schedule();
+})();
+
 /* Recovery layer: delegated navigation and reliable intro exit. */
 (()=>{
   const install=()=>{
