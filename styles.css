@@ -971,3 +971,8 @@ body{
 #prayerPanel .prayer-display{
   background-image:linear-gradient(180deg,rgba(3,20,30,.64),rgba(3,23,32,.40) 46%,rgba(2,18,24,.82))!important;
 }
+
+
+/* Remove the combined current-prayer caption ("وقت صلاة العشاء") from the Kaaba hero; keep the Kaaba and adhan controls visible. */
+#prayerPanel .prayer-display-status,
+#prayerPanel #prayerHeroName{display:none!important}
