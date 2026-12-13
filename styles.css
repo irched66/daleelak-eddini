@@ -852,3 +852,7 @@ body.media-bg-active{
  .religious-ai-actions{align-items:stretch}
  .religious-ai-actions .button{width:100%}
 }
+
+/* Guaranteed intro exit fallback: the entry link works even if app.js fails */
+body:has(#mainContent:target) .intro{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#introSkip{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
