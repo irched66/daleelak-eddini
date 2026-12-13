@@ -494,3 +494,30 @@ body .button.outline,body button{color:#fff!important}
 body .panel,body .service-card,body .prayer-item,
 body .modal,body dialog,body .settings-card{color:#fff!important}
 body [disabled],body .disabled{color:#e5e5e5!important;opacity:.78}
+
+
+/* Extra-bright Hajj and Umrah introduction for clear reading on phones */
+.hajj-platform .hajj-welcome{
+  background:linear-gradient(135deg,rgba(2,20,39,.97),rgba(4,37,59,.97))!important;
+  border:2px solid #e5c66f!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.32);
+}
+.hajj-platform .hajj-welcome .hajj-intro-copy,
+.hajj-platform .hajj-welcome .hajj-official-note{
+  display:block;
+  color:#fff!important;
+  opacity:1!important;
+  font-size:clamp(15px,2.4vw,18px);
+  font-weight:700;
+  line-height:2;
+  text-shadow:0 1px 3px rgba(0,0,0,.95);
+}
+.hajj-platform .hajj-welcome .hajj-official-note{
+  margin:14px 0 0;
+  padding:12px 14px;
+  border-inline-start:4px solid #f1d36e;
+  border-radius:8px;
+  background:rgba(0,0,0,.38);
+  font-size:clamp(14px,2.2vw,16px);
+}
+.hajj-platform .hajj-welcome h3{color:#fff!important;text-shadow:0 2px 5px #000}
