@@ -944,3 +944,10 @@ body:has(#mainContent:target) .intro{opacity:0!important;visibility:hidden!impor
 .content-panel .religious-bot-message p{
   color:#18384d!important;
 }
+
+
+/* Final override: keep the Kaaba photograph visible beneath the live prayer controls. */
+.prayer-panel{
+  background:linear-gradient(180deg,rgba(3,20,31,.42),rgba(3,20,31,.62)),url('https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Kaaba-Masjid_al-Haram.JPG/1280px-Kaaba-Masjid_al-Haram.JPG') center 48%/cover no-repeat!important;
+  border-color:#d8b66a!important;
+}
