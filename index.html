@@ -8,7 +8,7 @@
   <title>دليلك الديني</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=35">
+  <link rel="stylesheet" href="./styles.css?v=36">
 </head>
 <body>
   <div id="siteBackground" class="media-background-layer" aria-hidden="true"></div>
@@ -64,6 +64,26 @@
 
     <section class="panel prayer-panel" id="prayerPanel" aria-labelledby="prayerTitle">
       <div id="prayerPanelBackground" class="media-background-layer" aria-hidden="true"></div>
+      <div class="prayer-display" id="prayerDisplay">
+        <div class="prayer-display-date">
+          <strong id="prayerHeroClock" dir="ltr">--:--</strong>
+          <span id="prayerHeroGregorian">--</span>
+          <span id="prayerHeroHijri">--</span>
+        </div>
+        <div class="prayer-display-center">
+          <div class="prayer-display-orbit" aria-hidden="true"><div class="prayer-display-icon">☀</div></div>
+          <p id="prayerHeroStatus" class="prayer-display-status">جارٍ تحميل مواقيت الصلاة</p>
+          <h2 id="prayerHeroName">الصلاة القادمة</h2>
+          <div class="prayer-display-city"><span aria-hidden="true">📍</span><span id="prayerHeroCity">قسنطينة</span></div>
+        </div>
+        <div class="prayer-display-next" id="prayerHeroNext">الصلاة القادمة: --:--</div>
+        <div class="prayer-display-controls">
+          <button id="prayerHeroAdhanToggle" class="prayer-display-main-button" type="button" aria-pressed="true">إيقاف الأذان</button>
+          <button id="prayerHeroMute" class="prayer-display-mute" type="button" aria-pressed="false"><span id="prayerHeroMuteIcon" aria-hidden="true">🔊</span><span id="prayerHeroMuteText">كتم الصوت</span></button>
+          <label class="prayer-display-volume" for="prayerHeroVolume"><span>مستوى الصوت</span><input id="prayerHeroVolume" type="range" min="0" max="100" value="100" step="5"></label>
+        </div>
+        <p class="prayer-display-note">يعمل التنبيه عند بقاء المنصة مفتوحة؛ قد تمنع إعدادات الهاتف أو المتصفح التشغيل في الخلفية.</p>
+      </div>
       <div class="section-heading">
         <div><p class="eyebrow">على موعد مع الصلاة</p><h2 id="prayerTitle">مواقيت الصلاة</h2></div>
         <span id="nextPrayer" class="next-prayer">جارٍ تحديد الصلاة القادمة…</span>
@@ -183,6 +203,6 @@
     <button data-panel="quran" type="button">★<span>القرآن</span></button>
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
   </nav>
-  <script src="./app.js?v=48" defer></script>
+  <script src="./app.js?v=49" defer></script>
 </body>
 </html>
