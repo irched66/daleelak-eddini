@@ -61,8 +61,10 @@
 /* Hajj and Umrah booking guidance */
 .rituals-guide{line-height:1.95}.rituals-guide h3{color:#f2d99d;margin:18px 0 8px}.rituals-guide .button{display:inline-block;text-decoration:none;margin:8px 0;padding:10px 15px}.rituals-guide ol,.rituals-guide ul{padding-inline-start:24px}.rituals-guide li{margin:5px 0}.rituals-guide hr{border:0;border-top:1px solid #d8b66a55;margin:20px 0}
 
-/* Prayer section background: Djamaâ El Djazaïr, Algiers (photo: BullyanDZ, CC BY 4.0) */
-.prayer-panel{background:url('https://upload.wikimedia.org/wikipedia/commons/6/6b/Great_mosque_of_algeria_algiers.png') center 48%/cover no-repeat!important;border-color:#8dbfe0}
+/* Prayer section: Kaaba at Masjid al-Haram, Mecca. Photo: Shahin Olakara, CC BY 2.0 (Wikimedia Commons). */
+.prayer-panel{background-image:linear-gradient(180deg,rgba(3,20,31,.48),rgba(3,20,31,.64)),url('https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Kaaba-Masjid_al-Haram.JPG/1280px-Kaaba-Masjid_al-Haram.JPG')!important;background-position:center 48%!important;background-size:cover!important;background-repeat:no-repeat!important;border-color:#d8b66a!important}
+.prayer-panel::after{content:"صورة الكعبة المشرفة · Shahin Olakara · CC BY 2.0";position:absolute;bottom:7px;inset-inline-end:12px;z-index:2;padding:4px 8px;border-radius:7px;background:rgba(0,0,0,.62);color:#fff;font-size:10px;pointer-events:none}
+.prayer-panel .prayer-display,.prayer-panel .prayer-grid,.prayer-panel .prayer-strip,.prayer-panel .section-heading,.prayer-panel .location-row{position:relative;z-index:1}
 .prayer-panel .prayer-item{background:rgba(0,0,0,.48);border-color:rgba(255,255,255,.38)}
 .prayer-panel .prayer-strip span{background:rgba(0,0,0,.48)}
 .prayer-panel .next-prayer{background:rgba(0,0,0,.52)}
