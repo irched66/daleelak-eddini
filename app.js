@@ -32,7 +32,7 @@ const state={lat:36.365,lon:6.6147,city:"قسنطينة",cityLatin:"Constantine"
    if(!response.ok)throw new Error("HTTP "+response.status);
    const payload=await response.json();
    const timings=payload?.data?.timings;
-   if(payload?.code!==200||!timings||!["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(k=>/^\\d{2}:\\d{2}/.test(String(timings[k]||""))))throw new Error("Invalid prayer-time data");
+   if(payload?.code!==200||!timings||!["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(k=>String(timings[k]||"").length>=5))throw new Error("Invalid prayer-time data");
    state.times=payload.data;
    try{if(typeof renderPrayer==="function")renderPrayer(payload.data)}catch(error){console.warn("Prayer renderer fallback:",error)}
    if(!hasTimes()){
@@ -669,7 +669,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
  $("#closeParentDua")?.addEventListener("click",closeParentDua);
  parentDuaModal?.addEventListener("click",e=>{if(e.target===parentDuaModal)closeParentDua()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&parentDuaModal&&!parentDuaModal.hidden)closeParentDua()});
- $("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();const requestedPanel=new URLSearchParams(location.search).get("panel");if(requestedPanel&&panels[requestedPanel])openPanel(requestedPanel);if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=43").catch(()=>{}))});
+ $("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();const requestedPanel=new URLSearchParams(location.search).get("panel");if(requestedPanel&&panels[requestedPanel])openPanel(requestedPanel);if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=44").catch(()=>{}))});
 
 /* Real UI language switch: translate visible and dynamically-created text nodes. */
 (()=> {
