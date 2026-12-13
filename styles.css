@@ -447,3 +447,11 @@ body{background:linear-gradient(180deg,rgba(3,24,47,.58),rgba(2,37,66,.72)),url(
 .iqama-settings .adhan-quick-toggle{display:flex;align-items:center;gap:9px;color:#fff;font-weight:700}
 .iqama-settings input[type=checkbox]{width:20px;height:20px;accent-color:#e9c34b}
 .iqama-settings .small-note{margin:0;line-height:1.7;color:#edf3f6}
+
+.prayer-alert-list{display:grid;gap:8px;margin:12px 0}
+.prayer-alert-row{display:grid;grid-template-columns:minmax(58px,1fr) auto auto auto;align-items:center;gap:9px;padding:10px;border:1px solid rgba(237,198,77,.35);border-radius:12px;background:rgba(255,255,255,.06);color:#fff}
+.prayer-alert-row>strong{color:#f3d36b}
+.prayer-alert-row label{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:13px}
+.prayer-alert-row input{accent-color:#e9c34b;width:17px;height:17px}
+.prayer-alert-row select{min-height:34px;padding:4px 6px;border:1px solid #d7b84c;border-radius:8px;background:#082c43;color:#fff;font:inherit}
+@media(max-width:420px){.prayer-alert-row{grid-template-columns:1fr 1fr;gap:7px}.prayer-alert-row>strong{grid-column:1/-1}.prayer-alert-row .prayer-delay{justify-content:flex-start}}
