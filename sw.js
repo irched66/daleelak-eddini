@@ -1,5 +1,5 @@
-const CACHE="daleelak-shell-v52";
-const CORE=["./","./index.html","./styles.css?v=38","./app.js?v=50","./manifest.webmanifest","./icon.svg","./assets/backgrounds/images/images%20(2).jpg","./assets/backgrounds/videos/daleelak-intro-silent.mp4"];
+const CACHE="daleelak-shell-v53";
+const CORE=["./","./index.html","./styles.css?v=38","./app.js?v=50","./manifest.webmanifest","./icon.svg","./assets/backgrounds/images/images%20(2).jpg","./assets/backgrounds/images/daleelak-intro-silent.mp4"];
 
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
@@ -24,7 +24,7 @@ self.addEventListener("fetch",event=>{
   if(req.method!=="GET")return;
   const url=new URL(req.url);
   const sameOrigin=url.origin===self.location.origin;
-  const remoteCacheable=!sameOrigin&&["api.alquran.cloud","cdn.islamic.network","api.aladhan.com","upload.wikimedia.org","commons.wikimedia.org"].includes(url.hostname);
+  const remoteCacheable=!sameOrigin&&["api.alquran.cloud","cdn.islamic.network","api.aladhan.com","upload.wikimedia.org","commons.wikimedia.org","raw.githubusercontent.com"].includes(url.hostname);
   if(!sameOrigin&&!remoteCacheable)return;
 
   const isDocument=sameOrigin&&(req.mode==="navigate"||url.pathname.endsWith(".html")||
