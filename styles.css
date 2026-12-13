@@ -911,3 +911,34 @@ body:has(#mainContent:target) .intro{opacity:0!important;visibility:hidden!impor
 .content-panel .religious-bot-messages{background:#edf4f8!important}
 .content-panel .religious-bot-message{background:#fff!important}
 .content-panel .religious-bot-message.is-user{background:#e0eef5!important}
+
+
+/* Global readability fix: dark text throughout every light service panel. */
+.content-panel,
+.content-panel :is(h1,h2,h3,h4,h5,h6,p,span,li,label,small,strong,em,b,i,dt,dd,summary,blockquote,figcaption,legend,output){
+  color:#111827!important;
+  text-shadow:none!important;
+  opacity:1;
+}
+.content-panel :is(input,textarea,select){
+  color:#111827!important;
+  background-color:#fff!important;
+  caret-color:#111827!important;
+}
+.content-panel :is(input,textarea,select)::placeholder{
+  color:#64748b!important;
+  opacity:1!important;
+}
+.content-panel :is(a:not(.button),.text-link){color:#123f67!important}
+.content-panel :is(button,.button,[role="button"]){
+  text-shadow:none!important;
+}
+.content-panel :is(button,.button,.religious-ai #religiousBotSubmit){
+  color:#fff!important;
+}
+.content-panel .religious-ai,
+.content-panel .religious-ai :is(p,label,.small-note,.religious-ai-disclaimer),
+.content-panel .religious-bot-message,
+.content-panel .religious-bot-message p{
+  color:#18384d!important;
+}
