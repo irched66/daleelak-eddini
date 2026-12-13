@@ -385,3 +385,13 @@ body{background:linear-gradient(180deg,rgba(3,24,47,.58),rgba(2,37,66,.72)),url(
  .intro-film{object-position:center}
 }
 @media(prefers-reduced-motion:reduce){.service-card{transition:none}}
+
+
+/* وضوح نص الواجهة الرئيسية: من عنوان دليلك الديني حتى اسم المؤسس */
+.hero h1,
+.hero p,
+.hero .platform-dedication,
+.hero .clock-label,
+.hero #todayLabel {
+  color: #ffffff !important;
+}
