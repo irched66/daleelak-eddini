@@ -222,22 +222,6 @@ function checkAdhan(){
   }).finally(()=>{adhanPlayPending=false});
  }
  return;
- if(adhanAudio.muted||adhanAudio.volume<=0){
-  const status=$("#adhanStatus")||$("#adhanQuickStatus");
-  if(status)status.textContent="دخل وقت "+match[0]+"، لكن صوت الأذان مكتوم أو مستوى الصوت صفر. ألغِ الكتم ليتاح التشغيل.";
-  return;
- }
- adhanPlayPending=true;
- adhanAudio.currentTime=0;
- adhanAudio.play().then(()=>{
-  localStorage.setItem("daleel-last-adhan",eventKey);
-  const status=$("#adhanStatus")||$("#adhanQuickStatus");
-  if(status)status.textContent="بدأ الأذان عند دخول وقت "+match[0]+".";
- }).catch(()=>{
-  const status=$("#adhanStatus")||$("#adhanQuickStatus");
-  if(status)status.textContent="حان وقت "+match[0]+". يسمح المتصفح بالتشغيل بعد تجربة الصوت يدوياً؛ اضغط تجربة الأذان.";
-  showPrayerNotification(match[0],eventKey);
- }).finally(()=>{adhanPlayPending=false});
 }
 
 function distanceKm(a,b,c,d){const r=Math.PI/180,da=(c-a)*r,dl=(d-b)*r,x=Math.sin(da/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dl/2)**2;return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))}
