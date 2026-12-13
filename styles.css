@@ -955,3 +955,13 @@ body:has(#mainContent:target) .intro{opacity:0!important;visibility:hidden!impor
 
 /* Hide the separate media artwork over the prayer panel; retain the Kaaba CSS background and all live prayer information. */
 #prayerPanelBackground{display:none!important}
+
+
+/* Remove the separate homepage artwork carrying the phrase; preserve the Kaaba photo in the prayer panel. */
+body{
+  background-image:
+    radial-gradient(ellipse at 18% 18%,rgba(20,100,125,.28),transparent 42%),
+    radial-gradient(ellipse at 82% 72%,rgba(20,85,105,.22),transparent 44%),
+    linear-gradient(145deg,#061b2c 0%,#0a3449 52%,#071f32 100%)!important;
+  background-color:#071f32!important;
+}
