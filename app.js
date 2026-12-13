@@ -792,9 +792,23 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
 /* Recovery layer: delegated navigation and reliable intro exit. */
 (()=>{
   const install=()=>{
+    document.addEventListener("keydown",event=>{
+      if(event.key==="Escape"){
+        const panel=document.getElementById("contentPanel");
+        if(panel&&!panel.hidden){panel.hidden=true;}
+      }
+    });
     document.addEventListener("click",event=>{
       const target=event.target instanceof Element?event.target:null;
       if(!target)return;
+      const closePanel=target.closest("#closePanel");
+      if(closePanel){
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const panel=document.getElementById("contentPanel");
+        if(panel)panel.hidden=true;
+        return;
+      }
       const skip=target.closest("#introSkip");
       if(skip){
         event.preventDefault();
