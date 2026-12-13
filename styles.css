@@ -631,3 +631,9 @@ body{
 .prayer-display-date{display:none!important}
 /* جدول مواقيت واحد فقط: تبقى البطاقات الست ويُخفى الشريط والملخص المكرر */
 .prayer-strip,#nextPrayer{display:none!important}
+
+
+/* إزالة التكرار البصري: ساعة واحدة وتاريخ واحد وجدول واحد لمواقيت الصلاة */
+.prayer-display-date{display:none!important}
+.prayer-strip{display:none!important}
+#nextPrayer{display:none!important}
