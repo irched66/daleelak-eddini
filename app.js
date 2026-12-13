@@ -40,7 +40,7 @@ const ADHAN_VOICES={
 };
 let selectedAdhanVoice=localStorage.getItem("daleel-adhan-voice")||"sabah";
 if(!ADHAN_VOICES[selectedAdhanVoice])selectedAdhanVoice="classic";
-const adhanAudio=new Audio(ADHAN_VOICES[selectedAdhanVoice].url);adhanAudio.preload="auto";adhanAudio.volume=1;
+const adhanAudio=new Audio(ADHAN_VOICES[selectedAdhanVoice].url);adhanAudio.preload="auto";adhanAudio.volume=Math.min(1,Math.max(0,Number(localStorage.getItem("daleel-adhan-volume")??100)/100));adhanAudio.muted=localStorage.getItem("daleel-adhan-muted")==="1";
 // Silence the adhan when the handset is turned face-down; never resume it automatically.
 let phoneFaceDown=false;
 window.addEventListener("deviceorientation",event=>{
@@ -110,10 +110,40 @@ async function findNearbyMosques(lat,lon,radius){
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 // لا توقف صوت الأذان عند تدوير الهاتف؛ تغيير اتجاه الشاشة لا يعني طلب إيقاف الصوت.
-function updateClock(){const now=new Date(),language=document.documentElement.lang||"ar",locale=language==="fr"?"fr-FR":language==="en"?"en-GB":"ar-DZ";$("#clockBar").textContent=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",numberingSystem:"latn"}).format(now);$("#gregBar").textContent=new Intl.DateTimeFormat(locale+"-u-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric",numberingSystem:"latn"}).format(now);try{const hijriLocale=language==="fr"?"fr-FR-u-ca-islamic-nu-latn":language==="en"?"en-US-u-ca-islamic-nu-latn":"ar-SA-u-ca-islamic-nu-latn";$("#hijriBar").textContent=new Intl.DateTimeFormat(hijriLocale,{day:"numeric",month:"long",year:"numeric",numberingSystem:"latn"}).format(now)}catch{$("#hijriBar").textContent="—"}$("#todayLabel").textContent=new Intl.DateTimeFormat(locale,{weekday:"long"}).format(now)}
+function updateClock(){const now=new Date(),language=document.documentElement.lang||"ar",locale=language==="fr"?"fr-FR":language==="en"?"en-GB":"ar-DZ";$("#clockBar").textContent=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",numberingSystem:"latn"}).format(now);$("#gregBar").textContent=new Intl.DateTimeFormat(locale+"-u-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric",numberingSystem:"latn"}).format(now);try{const hijriLocale=language==="fr"?"fr-FR-u-ca-islamic-nu-latn":language==="en"?"en-US-u-ca-islamic-nu-latn":"ar-SA-u-ca-islamic-nu-latn";$("#hijriBar").textContent=new Intl.DateTimeFormat(hijriLocale,{day:"numeric",month:"long",year:"numeric",numberingSystem:"latn"}).format(now)}catch{$("#hijriBar").textContent="—"}$("#todayLabel").textContent=new Intl.DateTimeFormat(locale,{weekday:"long"}).format(now);updatePrayerDisplay()}
+function updatePrayerDisplay(){
+ const clock=$("#prayerHeroClock");if(!clock)return;
+ const now=new Date(),language=document.documentElement.lang||"ar",locale=language==="fr"?"fr-FR":language==="en"?"en-GB":"ar-DZ";
+ clock.textContent=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",numberingSystem:"latn"}).format(now);
+ const greg=$("#gregBar"),hijri=$("#hijriBar");
+ $("#prayerHeroGregorian").textContent=greg?.textContent||"—";
+ $("#prayerHeroHijri").textContent=hijri?.textContent||"—";
+ $("#prayerHeroCity").textContent=state.city||"—";
+ if(state.times?.timings){
+  const current=now.getHours()*60+now.getMinutes();
+  const next=PRAYERS.filter(([,key])=>key!=="Sunrise").find(([,key])=>minutes(state.times.timings[key])>current)||["الفجر","Fajr"];
+  const exact=PRAYERS.filter(([,key])=>key!=="Sunrise").find(([,key])=>minutes(state.times.timings[key])===current);
+  $("#prayerHeroStatus").textContent=exact?"حان الآن وقت صلاة": "الصلاة القادمة";
+  $("#prayerHeroName").textContent=(exact||next)[0];
+  $("#prayerHeroNext").textContent="موعد الصلاة القادمة: "+next[0]+" · "+cleanTime(state.times.timings[next[1]]);
+ }else{
+  $("#prayerHeroStatus").textContent="جارٍ تحميل مواقيت الصلاة";
+  $("#prayerHeroName").textContent="دليلك الديني";
+  $("#prayerHeroNext").textContent="ستظهر الصلاة القادمة بعد تحميل المواقيت";
+ }
+ updatePrayerHeroControls();
+}
+function updatePrayerHeroControls(){
+ const toggle=$("#prayerHeroAdhanToggle"),mute=$("#prayerHeroMute"),volume=$("#prayerHeroVolume");
+ if(toggle){toggle.textContent=adhanEnabled?"إيقاف الأذان":"تفعيل الأذان";toggle.setAttribute("aria-pressed",String(adhanEnabled))}
+ if(mute){mute.setAttribute("aria-pressed",String(adhanAudio.muted));$("#prayerHeroMuteIcon").textContent=adhanAudio.muted?"🔇":"🔊";$("#prayerHeroMuteText").textContent=adhanAudio.muted?"إلغاء كتم الصوت":"كتم الصوت"}
+ if(volume&&document.activeElement!==volume)volume.value=String(Math.round(adhanAudio.volume*100));
+ const quick=$("#adhanQuickEnabled");if(quick)quick.checked=adhanEnabled;
+ const settings=$("#adhanEnabled");if(settings)settings.checked=adhanEnabled;
+}
 function cleanTime(v){return (v||"").split(" ")[0]}
 function minutes(v){const [h,m]=cleanTime(v).split(":").map(Number);return h*60+m}
-function renderPrayer(data){state.times=data;const now=new Date(),current=now.getHours()*60+now.getMinutes();let next=PRAYERS.filter(([n,k])=>k!=="Sunrise").find(([n,k])=>minutes(data.timings[k])>current);if(!next)next=["الفجر","Fajr"];$("#nextPrayer").textContent="الصلاة القادمة: "+next[0]+" · "+cleanTime(data.timings[next[1]]);$("#prayerGrid").innerHTML=PRAYERS.map(([name,key])=>{const active=key===next[1];const symbols={Fajr:'🌅',Sunrise:'☀️',Dhuhr:'🌞',Asr:'🌤️',Maghrib:'🌇',Isha:'🌙'};return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+name+'</strong><span>'+cleanTime(data.timings[key])+'</span></div>'}).join("");$("#prayerStrip").innerHTML=PRAYERS.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+name+' '+cleanTime(data.timings[key])+'</span>').join("");$("#prayerNote").textContent="مواقيت "+(data.date?.readable||"اليوم")+" · طريقة الحساب: "+state.method+" · يرجى مطابقتها مع الرزنامة الرسمية المحلية."}
+function renderPrayer(data){state.times=data;const now=new Date(),current=now.getHours()*60+now.getMinutes();let next=PRAYERS.filter(([n,k])=>k!=="Sunrise").find(([n,k])=>minutes(data.timings[k])>current);if(!next)next=["الفجر","Fajr"];$("#nextPrayer").textContent="الصلاة القادمة: "+next[0]+" · "+cleanTime(data.timings[next[1]]);$("#prayerGrid").innerHTML=PRAYERS.map(([name,key])=>{const active=key===next[1];const symbols={Fajr:'🌅',Sunrise:'☀️',Dhuhr:'🌞',Asr:'🌤️',Maghrib:'🌇',Isha:'🌙'};return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+name+'</strong><span>'+cleanTime(data.timings[key])+'</span></div>'}).join("");$("#prayerStrip").innerHTML=PRAYERS.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+name+' '+cleanTime(data.timings[key])+'</span>').join("");$("#prayerNote").textContent="مواقيت "+(data.date?.readable||"اليوم")+" · طريقة الحساب: "+state.method+" · يرجى مطابقتها مع الرزنامة الرسمية المحلية.";updatePrayerDisplay()}
 async function downloadPrayerWeekOffline(){
  const status=$("#locationStatus"),button=$("#downloadPrayerWeek");
  if(button)button.disabled=true;
@@ -322,13 +352,18 @@ function populateWilayas(){const select=$("#city");select.innerHTML=WILAYAS.map(
 function initDaily(){const checks=$$(".daily-check");checks.forEach((c,i)=>{c.checked=localStorage.getItem("daleel-daily-"+new Date().toDateString()+"-"+i)==="1";c.addEventListener("change",()=>{localStorage.setItem("daleel-daily-"+new Date().toDateString()+"-"+i,c.checked?"1":"0");progress()})});function progress(){$("#dailyProgress").textContent=checks.filter(c=>c.checked).length+" / "+checks.length}progress()}
 function initInstall(){let promptEvent;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;$("#installBtn").hidden=false});async function install(){if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null}else alert(document.documentElement.lang==="fr"?"Dans le menu du navigateur, choisissez Ajouter à l’écran d’accueil ou Installer l’application.":document.documentElement.lang==="en"?"From your browser menu, choose Add to Home screen or Install app.":"من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية أو تثبيت التطبيق.")}$("#installBtn").addEventListener("click",install);$("#dockInstall")?.addEventListener("click",install)}
 document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(checkAdhan,15000);populateWilayas();$("#city").addEventListener("change",e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";loadPrayer()});$("#gpsBtn").addEventListener("click",locate);$("#refreshPrayer").addEventListener("click",loadPrayer);$("#downloadPrayerWeek")?.addEventListener("click",downloadPrayerWeekOffline);$("#adhanQuickOpen")?.addEventListener("click",()=>openPanel("settings"));
+ const heroAdhan=$("#prayerHeroAdhanToggle"),heroMute=$("#prayerHeroMute"),heroVolume=$("#prayerHeroVolume");
+ if(heroAdhan)heroAdhan.addEventListener("click",()=>{adhanEnabled=!adhanEnabled;localStorage.setItem("daleel-adhan",adhanEnabled?"1":"0");if(!adhanEnabled){adhanAudio.pause();adhanAudio.currentTime=0}const status=$("#adhanQuickStatus")||$("#adhanStatus");if(status)status.textContent=adhanEnabled?"تم تفعيل الأذان. اترك المنصة مفتوحة وجرّب الصوت مرة واحدة للسماح بالتشغيل.":"تم إيقاف الأذان التلقائي.";updatePrayerHeroControls()});
+ if(heroMute)heroMute.addEventListener("click",()=>{adhanAudio.muted=!adhanAudio.muted;localStorage.setItem("daleel-adhan-muted",adhanAudio.muted?"1":"0");updatePrayerHeroControls()});
+ if(heroVolume)heroVolume.addEventListener("input",()=>{adhanAudio.volume=Number(heroVolume.value)/100;localStorage.setItem("daleel-adhan-volume",heroVolume.value);if(adhanAudio.volume>0&&adhanAudio.muted){adhanAudio.muted=false;localStorage.setItem("daleel-adhan-muted","0")}updatePrayerHeroControls()});
+ adhanAudio.addEventListener("play",updatePrayerHeroControls);adhanAudio.addEventListener("pause",updatePrayerHeroControls);updatePrayerHeroControls();
  const quickVoice=$("#adhanQuickVoice"),quickTest=$("#adhanQuickTest"),quickToggle=$("#adhanQuickEnabled"),quickStatus=$("#adhanQuickStatus");
  if(quickVoice){quickVoice.value=selectedAdhanVoice;quickVoice.addEventListener("change",e=>{setAdhanVoice(e.target.value);if(quickStatus)quickStatus.textContent=ADHAN_VOICES[e.target.value].label+" — تم حفظ اختيارك."})}
  const settingsVoice=$("#adhanVoiceSelect");
  if(settingsVoice){settingsVoice.value=selectedAdhanVoice;settingsVoice.addEventListener("change",e=>{setAdhanVoice(e.target.value);if(quickVoice)quickVoice.value=e.target.value})}
  $("#downloadAdhanOffline")?.addEventListener("click",downloadSelectedAdhan);
  $("#downloadQuickAdhanOffline")?.addEventListener("click",downloadSelectedAdhan);
- if(quickToggle){quickToggle.checked=adhanEnabled;quickToggle.addEventListener("change",()=>{adhanEnabled=quickToggle.checked;localStorage.setItem("daleel-adhan",adhanEnabled?"1":"0");if(!adhanEnabled){adhanAudio.pause();adhanAudio.currentTime=0;if(quickStatus)quickStatus.textContent="تم إيقاف الأذان التلقائي."}else if(quickStatus)quickStatus.textContent="تم تفعيل الأذان. قد يمنع المتصفح التشغيل التلقائي؛ جرّب الصوت مرة واحدة للسماح بالتشغيل."})}
+ if(quickToggle){quickToggle.checked=adhanEnabled;quickToggle.addEventListener("change",()=>{adhanEnabled=quickToggle.checked;localStorage.setItem("daleel-adhan",adhanEnabled?"1":"0");if(!adhanEnabled){adhanAudio.pause();adhanAudio.currentTime=0;if(quickStatus)quickStatus.textContent="تم إيقاف الأذان التلقائي."}else if(quickStatus)quickStatus.textContent="تم تفعيل الأذان. قد يمنع المتصفح التشغيل التلقائي؛ جرّب الصوت مرة واحدة للسماح بالتشغيل.";updatePrayerHeroControls()})}
  if(quickTest){quickTest.addEventListener("click",async()=>{if(!adhanAudio.paused){adhanAudio.pause();adhanAudio.currentTime=0;quickTest.textContent="▶ تجربة الصوت";if(quickStatus)quickStatus.textContent="تم إيقاف الأذان.";return}quickTest.disabled=true;if(quickStatus)quickStatus.textContent="جارٍ تحميل التسجيل…";try{await adhanAudio.play();quickTest.textContent="■ إيقاف الصوت";if(quickStatus)quickStatus.textContent="يعمل صوت الأذان الآن. اضغط لإيقافه."}catch(e){if(quickStatus)quickStatus.textContent="تعذر التشغيل. تحقق من الإنترنت وصوت الهاتف ثم أعد المحاولة."}finally{quickTest.disabled=false}})}$$("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();const requestedPanel=new URLSearchParams(location.search).get("panel");if(requestedPanel&&panels[requestedPanel])openPanel(requestedPanel);if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=32").catch(()=>{}))});
 
 /* Real UI language switch: translate visible and dynamically-created text nodes. */
