@@ -36,7 +36,7 @@ const state={lat:36.365,lon:6.6147,city:"قسنطينة",cityLatin:"Constantine"
    state.times=payload.data;
    try{if(typeof renderPrayer==="function")renderPrayer(payload.data)}catch(error){console.warn("Prayer renderer fallback:",error)}
    if(!hasTimes()){
-    const now=new Date(),current=now.getHours()*60+now.getMinutes();
+    const now=new Date(),current=algeriaMinutesNow();
     const clean=v=>String(v||"—").split(" ")[0];
     const next=rows.filter(x=>x[1]!=="Sunrise").find(x=>{const [h,m]=clean(timings[x[1]]).split(":").map(Number);return h*60+m>current})||rows[0];
     grid.innerHTML=rows.map(([name,key,icon])=>'<div class="prayer-item '+(key===next[1]?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+icon+'</span><strong>'+name+'</strong><span>'+clean(timings[key])+'</span></div>').join("");
@@ -343,7 +343,11 @@ async function findNearbyMosques(lat,lon,radius){
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 // لا توقف صوت الأذان عند تدوير الهاتف؛ تغيير اتجاه الشاشة لا يعني طلب إيقاف الصوت.
-function updateClock(){const now=new Date(),language=document.documentElement.lang||"ar",locale=language==="fr"?"fr-FR":language==="en"?"en-GB":"ar-DZ";$("#clockBar").textContent=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",numberingSystem:"latn"}).format(now);$("#gregBar").textContent=new Intl.DateTimeFormat(locale+"-u-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric",numberingSystem:"latn"}).format(now);try{const hijriLocale=language==="fr"?"fr-FR-u-ca-islamic-nu-latn":language==="en"?"en-US-u-ca-islamic-nu-latn":"ar-SA-u-ca-islamic-nu-latn";$("#hijriBar").textContent=new Intl.DateTimeFormat(hijriLocale,{day:"numeric",month:"long",year:"numeric",numberingSystem:"latn"}).format(now)}catch{$("#hijriBar").textContent="—"}$("#todayLabel").textContent=new Intl.DateTimeFormat(locale,{weekday:"long"}).format(now);updatePrayerDisplay()}
+const ALGERIA_TIME_ZONE="Africa/Algiers";
+function algeriaTimeParts(date=new Date()){const p=new Intl.DateTimeFormat("en-GB",{timeZone:ALGERIA_TIME_ZONE,hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);return Object.fromEntries(p.map(x=>[x.type,x.value]))}
+function algeriaMinutesNow(){const p=algeriaTimeParts();return Number(p.hour)*60+Number(p.minute)}
+function algeriaDateKey(date=new Date()){const p=new Intl.DateTimeFormat("en-CA",{timeZone:ALGERIA_TIME_ZONE,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const v=Object.fromEntries(p.map(x=>[x.type,x.value]));return v.year+"-"+v.month+"-"+v.day}
+function updateClock(){const now=new Date(),language=document.documentElement.lang||"ar",locale=language==="fr"?"fr-FR":language==="en"?"en-GB":"ar-DZ",dateOptions={timeZone:ALGERIA_TIME_ZONE,weekday:"long",day:"numeric",month:"long",year:"numeric",numberingSystem:"latn"};$("#clockBar").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:ALGERIA_TIME_ZONE,hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23",numberingSystem:"latn"}).format(now);$("#gregBar").textContent=new Intl.DateTimeFormat(locale+"-u-nu-latn",dateOptions).format(now);try{const hijriLocale=language==="fr"?"fr-FR-u-ca-islamic-nu-latn":language==="en"?"en-US-u-ca-islamic-nu-latn":"ar-SA-u-ca-islamic-nu-latn";$("#hijriBar").textContent=new Intl.DateTimeFormat(hijriLocale,dateOptions).format(now)}catch{$("#hijriBar").textContent="—"}$("#todayLabel").textContent=new Intl.DateTimeFormat(locale,{timeZone:ALGERIA_TIME_ZONE,weekday:"long"}).format(now);updatePrayerDisplay()}
 function updatePrayerDisplay(){
  const clock=$("#prayerHeroClock");if(!clock)return;
  const now=new Date(),language=document.documentElement.lang||"ar",locale=language==="fr"?"fr-FR":language==="en"?"en-GB":"ar-DZ";
@@ -353,7 +357,7 @@ function updatePrayerDisplay(){
  $("#prayerHeroHijri").textContent=hijri?.textContent||"—";
  $("#prayerHeroCity").textContent=language==="ar"?(state.city||"—"):(state.locationMode==="gps"?(language==="fr"?"Ma position actuelle":"My current location"):(state.cityLatin||state.city||"—"));
  if(state.times?.timings){
-  const current=now.getHours()*60+now.getMinutes();
+  const current=algeriaMinutesNow();
   const prayerTimes=PRAYERS.filter(([,key])=>key!=="Sunrise");
   const next=prayerTimes.find(([,key])=>minutes(state.times.timings[key])>current)||["الفجر","Fajr"];
   const exact=prayerTimes.find(([,key])=>minutes(state.times.timings[key])===current);
@@ -378,7 +382,7 @@ function updatePrayerHeroControls(){
 }
 function cleanTime(v){return (v||"").split(" ")[0]}
 function minutes(v){const [h,m]=cleanTime(v).split(":").map(Number);return h*60+m}
-function renderPrayer(data){state.times=data;const now=new Date(),current=now.getHours()*60+now.getMinutes();let next=PRAYERS.filter(([n,k])=>k!=="Sunrise").find(([n,k])=>minutes(data.timings[k])>current);if(!next)next=["الفجر","Fajr"];$("#nextPrayer").textContent="الصلاة القادمة: "+next[0]+" · "+cleanTime(data.timings[next[1]]);$("#prayerGrid").innerHTML=PRAYERS.map(([name,key])=>{const active=key===next[1];const symbols={Fajr:'🌅',Sunrise:'☀️',Dhuhr:'🌞',Asr:'🌤️',Maghrib:'🌇',Isha:'🌙'};return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+name+'</strong><span>'+cleanTime(data.timings[key])+'</span></div>'}).join("");$("#prayerStrip").innerHTML=PRAYERS.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+name+' '+cleanTime(data.timings[key])+'</span>').join("");$("#prayerNote").textContent="مواقيت "+(data.date?.readable||"اليوم")+" · طريقة الحساب: "+state.method+" · يرجى مطابقتها مع الرزنامة الرسمية المحلية.";updatePrayerDisplay();checkAdhan()}
+function renderPrayer(data){state.times=data;const now=new Date(),current=algeriaMinutesNow();let next=PRAYERS.filter(([n,k])=>k!=="Sunrise").find(([n,k])=>minutes(data.timings[k])>current);if(!next)next=["الفجر","Fajr"];$("#nextPrayer").textContent="الصلاة القادمة: "+next[0]+" · "+cleanTime(data.timings[next[1]]);$("#prayerGrid").innerHTML=PRAYERS.map(([name,key])=>{const active=key===next[1];const symbols={Fajr:'🌅',Sunrise:'☀️',Dhuhr:'🌞',Asr:'🌤️',Maghrib:'🌇',Isha:'🌙'};return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+name+'</strong><span>'+cleanTime(data.timings[key])+'</span></div>'}).join("");$("#prayerStrip").innerHTML=PRAYERS.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+name+' '+cleanTime(data.timings[key])+'</span>').join("");$("#prayerNote").textContent="مواقيت "+(data.date?.readable||"اليوم")+" · طريقة الحساب: "+state.method+" · يرجى مطابقتها مع الرزنامة الرسمية المحلية.";updatePrayerDisplay();checkAdhan()}
 async function downloadPrayerWeekOffline(){
  const status=$("#locationStatus"),button=$("#downloadPrayerWeek");
  if(button)button.disabled=true;
