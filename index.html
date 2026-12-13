@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=52">
+  <link rel="stylesheet" href="./styles.css?v=53">
 </head>
 <body>
   <div id="siteBackground" class="media-background-layer" aria-hidden="true"></div>
@@ -28,7 +28,7 @@
       <p class="intro-tagline">نورٌ يهدي، وعلمٌ ينفع، وأجرٌ يبقى</p>
       <div class="intro-actions">
         <button id="introSound" class="button ghost" type="button" hidden>تشغيل الصوت</button>
-        <button id="introSkip" class="button primary" type="button" onclick="const intro=document.getElementById('intro');const video=document.getElementById('introVideo');if(video){video.pause();}if(intro){intro.classList.add('done');setTimeout(()=>intro.remove(),150);}">الدخول إلى المنصة</button>
+        <a id="introSkip" class="button primary" href="#mainContent">الدخول إلى المنصة</a>
       </div>
     </div>
   </div>
@@ -51,7 +51,7 @@
     </div>
   </header>
 
-  <main class="container">
+  <main id="mainContent" class="container">
     <section class="hero panel">
       <div>
         <p class="eyebrow">مرحباً بكم في</p>
