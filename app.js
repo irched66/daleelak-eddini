@@ -81,6 +81,40 @@ function prayerClockParts(date=new Date()){
  return {date:value("year")+"-"+value("month")+"-"+value("day"),hour:Number(value("hour")),minute:Number(value("minute")),second:Number(value("second"))};
 }
 let adhanPlayPending=false;
+// المسجد: إسكات الأذان فور وضع الهاتف على وجهه، وعدم استئنافه عند رفعه.
+let adhanPhoneFaceDown=false;
+let adhanFlatOrientation={beta:null,gamma:null};
+let adhanFaceDownSince=0;
+function stopAdhanForRespect(){
+ if(adhanAudio&&!adhanAudio.paused){
+  adhanAudio.pause();
+  try{adhanAudio.currentTime=0}catch{}
+ }
+ adhanPlayPending=false;
+ const status=$("#adhanStatus")||$("#adhanQuickStatus");
+ if(status)status.textContent="تم إسكات الأذان لأن الهاتف وُضع على وجهه احتراماً لحرمة المسجد. لن يُستأنف إلا عند الأذان القادم.";
+}
+window.addEventListener("deviceorientation",event=>{
+ if(Number.isFinite(event.beta)&&Number.isFinite(event.gamma)){
+  adhanFlatOrientation={beta:event.beta,gamma:event.gamma};
+ }
+},true);
+window.addEventListener("devicemotion",event=>{
+ const z=event.accelerationIncludingGravity?.z;
+ if(!Number.isFinite(z))return;
+ const {beta,gamma}=adhanFlatOrientation;
+ const flat=Number.isFinite(beta)&&Number.isFinite(gamma)&&
+  (Math.abs(beta)<=30||Math.abs(Math.abs(beta)-180)<=30)&&Math.abs(gamma)<=30;
+ // عند وضع الشاشة إلى الأسفل تكون مركبة الجاذبية على محور الشاشة موجبة عادةً.
+ const faceDown=flat&&z>=7.5;
+ if(faceDown){
+  if(!adhanPhoneFaceDown){adhanPhoneFaceDown=true;adhanFaceDownSince=Date.now();stopAdhanForRespect()}
+ }else if(adhanPhoneFaceDown&&(!flat||z<=5.5)){
+  adhanPhoneFaceDown=false;adhanFaceDownSince=0;
+  // لا نعيد تشغيل الملف عند رفع الهاتف؛ يبقى صامتاً حتى موعد الصلاة التالي.
+ }
+},true);
+
 function requestAdhanNotifications(){
  if(!("Notification" in window))return Promise.resolve("unsupported");
  if(Notification.permission==="default")return Notification.requestPermission();
