@@ -545,3 +545,20 @@ body [disabled],body .disabled{color:#e5e5e5!important;opacity:.78}
 .daily-panel .daily-list input{
   accent-color:#174d6b!important;
 }
+
+
+/* الخلفية المعتمدة من أرشيف GitHub، دون تعديل ملف الصورة */
+body{
+  background-image:linear-gradient(rgba(2,18,38,.22),rgba(2,18,38,.38)),url('./assets/backgrounds/images/approved-home-reference.webp')!important;
+  background-position:center top!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+  background-color:#062b4a!important;
+}
+.hero{
+  background:linear-gradient(105deg,rgba(4,27,58,.70),rgba(5,55,91,.58))!important;
+}
+@media(max-width:760px){
+  body{background-attachment:scroll!important;background-position:center top!important}
+}
