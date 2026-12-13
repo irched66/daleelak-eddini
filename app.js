@@ -570,6 +570,26 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
  const prayerHeroFrench={"حان الآن وقت صلاة":"Heure de prière actuelle","وقت صلاة":"Prière en cours","الصلاة القادمة":"Prochaine prière","موعد الصلاة القادمة: ":"Prochaine prière : ","ستظهر الصلاة القادمة بعد تحميل المواقيت":"Les horaires apparaîtront après le chargement","جارٍ تحميل مواقيت الصلاة":"Chargement des horaires de prière","دليلك الديني":"Votre guide religieux","قسنطينة":"Constantine","موقعي الحالي":"Ma position actuelle","إيقاف الأذان":"Arrêter l’adhan","تفعيل الأذان":"Activer l’adhan","كتم الصوت":"Couper le son","إلغاء كتم الصوت":"Rétablir le son","مستوى الصوت":"Volume","يعمل التنبيه عند بقاء المنصة مفتوحة؛ قد تمنع إعدادات الهاتف أو المتصفح التشغيل في الخلفية.":"L’alerte fonctionne lorsque la plateforme reste ouverte ; les paramètres du téléphone ou du navigateur peuvent bloquer la lecture en arrière-plan."};
  Object.assign(dict,hajjGalleryEnglish,hajjEnglish,prayerHeroEnglish);
  Object.assign(frDict,hajjGalleryFrench,hajjFrench,prayerHeroFrench);
+ Object.assign(dict,{
+  "ذكرى ودعاء":"Remembrance and supplication",
+  "دعاء للوالدين":"A supplication for parents",
+  "صدقة جارية عن والدينا رحمهما الله":"Ongoing charity in memory of our parents, may Allah have mercy on them",
+  "▶ مشاهدة الفيديو وقراءة الدعاء":"▶ Watch the video and read the supplication",
+  "فتح فيديو الدعاء وقراءة الدعاء":"Open the supplication video and read the supplication",
+  "دعاء من القرآن الكريم · سورة إبراهيم، الآية 41":"A Quranic supplication · Surah Ibrahim, verse 41",
+  "رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ":"Our Lord, forgive me, my parents, and the believers on the Day the judgment is established.",
+  "ربنا اغفر لي ولوالدي وللمؤمنين يوم يقوم الحساب.":"Our Lord, forgive me, my parents, and the believers on the Day the judgment is established."
+ });
+ Object.assign(frDict,{
+  "ذكرى ودعاء":"Souvenir et invocation",
+  "دعاء للوالدين":"Invocation pour les parents",
+  "صدقة جارية عن والدينا رحمهما الله":"Aumône continue à la mémoire de nos parents, qu’Allah leur fasse miséricorde",
+  "▶ مشاهدة الفيديو وقراءة الدعاء":"▶ Voir la vidéo et lire l’invocation",
+  "فتح فيديو الدعاء وقراءة الدعاء":"Ouvrir la vidéo d’invocation et lire le texte",
+  "دعاء من القرآن الكريم · سورة إبراهيم، الآية 41":"Invocation coranique · Sourate Ibrahim, verset 41",
+  "رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ":"Seigneur, pardonne-moi, ainsi qu’à mes parents et aux croyants, le Jour où se dressera le compte.",
+  "ربنا اغفر لي ولوالدي وللمؤمنين يوم يقوم الحساب.":"Seigneur, pardonne-moi, ainsi qu’à mes parents et aux croyants, le Jour où se dressera le compte."
+ });
  const mapText=(value)=>{if(lang==="ar")return value;const trimmed=value.trim();if(!trimmed)return value;const activeDict=lang==="fr"?frDict:dict;const mapped=activeDict[trimmed];if(mapped)return value.replace(trimmed,mapped);let out=value;for(const [ar,to] of Object.entries(activeDict).sort((a,b)=>b[0].length-a[0].length))out=out.split(ar).join(to);return out};
  function walk(root){if(!root||busy)return;busy=true;try{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!originals.has(n))originals.set(n,n.nodeValue);const original=originals.get(n);n.nodeValue=lang==="ar"?original:mapText(original)};root.querySelectorAll?.("[placeholder],[aria-label],[title]").forEach(el=>{for(const attr of ["placeholder","aria-label","title"]){if(!el.hasAttribute(attr))continue;const key=attr+":"+el.getAttribute(attr);if(!el.dataset["orig"+attr])el.dataset["orig"+attr]=el.getAttribute(attr);el.setAttribute(attr,lang==="ar"?el.dataset["orig"+attr]:mapText(el.dataset["orig"+attr]))}})}finally{busy=false}}
  function setLanguage(next){lang=next;document.documentElement.lang=next;document.documentElement.dir=next==="ar"?"rtl":"ltr";document.body.dir=document.documentElement.dir;buttons.forEach(b=>{const active=b.dataset.language===next;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))});const install=$("#installBtn");if(install)install.textContent=next==="fr"?"⬇ Installer l’application":next==="en"?"⬇ Install app":"⬇ تثبيت التطبيق";try{localStorage.setItem("daleel-language",next)}catch(e){};walk(document.body);if(typeof updateClock==="function")updateClock()}
