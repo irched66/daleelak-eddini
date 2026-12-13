@@ -15,6 +15,29 @@ function originOK(req){const o=req.headers.get("Origin");return !o||o===new URL(
 export async function onRequest(context){
  const {request,env}=context;const url=new URL(request.url);const path=url.pathname;const ip=request.headers.get("CF-Connecting-IP")||"unknown";
  if(request.method==="OPTIONS")return new Response(null,{status:204});
+
+ if(path==="/api/ai/chat"&&request.method==="POST"){
+  if(!originOK(request))return json({error:"مصدر الطلب غير مسموح."},403);
+  if(!env.AI||typeof env.AI.run!=="function")return json({error:"خدمة الذكاء الاصطناعي غير مفعّلة بعد. أضف Workers AI binding باسم AI إلى إعدادات مشروع Pages ثم أعد النشر."},503);
+  const size=Number(request.headers.get("content-length")||0);
+  if(size>16000)return json({error:"المحادثة طويلة جداً. ابدأ محادثة جديدة."},413);
+  const data=await request.json().catch(()=>null);
+  if(!data||!Array.isArray(data.messages))return json({error:"السؤال غير صالح."},400);
+  const messages=data.messages.slice(-8).filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string").map(m=>({role:m.role,content:m.content.trim().slice(0,1200)})).filter(m=>m.content);
+  if(!messages.length||messages[messages.length-1].role!=="user")return json({error:"اكتب سؤالك أولاً."},400);
+  if(messages.reduce((n,m)=>n+m.content.length,0)>6000)return json({error:"المحادثة طويلة جداً. ابدأ محادثة جديدة."},413);
+  const system="أنت مساعد ديني تعليمي لمنصة دليلك الديني. أجب بلغة السائل: العربية أو الفرنسية أو الإنجليزية. اشرح بوضوح واحترام. لا تخترع آيات أو أحاديث أو مصادر أو نسب أقوال. اذكر المصدر فقط عندما تكون واثقاً منه، وصرّح بعدم التأكد عند الشك. ميّز بين النص الشرعي والشرح، واذكر وجود الخلاف الفقهي عند الحاجة. لا تصدر فتاوى ملزمة في الطلاق والمواريث والنذور والكفارات والمعاملات والحالات الشخصية؛ وجّه السائل إلى إمام أو جهة إفتاء موثوقة. إذا لم تعرف، قل لا أعلم ولا تخمّن.";
+  try{
+   const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{messages:[{role:"system",content:system},...messages],max_tokens:850,temperature:0.25});
+   const answer=String(result?.response||result?.choices?.[0]?.message?.content||"").trim();
+   if(!answer)return json({error:"لم تصل إجابة من النموذج. حاول مجدداً."},502);
+   return json({answer},200,{"cache-control":"no-store"});
+  }catch(error){
+   console.error("RELIGIOUS_AI_FAILURE",error?.name||"Error");
+   return json({error:"تعذر تشغيل المساعد حالياً. حاول بعد قليل."},503);
+  }
+ }
+
  if(path==="/api/admin/status"&&request.method==="GET"){const row=await env.DB.prepare("SELECT COUNT(*) AS n FROM admin_users").first();return json({setupAvailable:(row?.n||0)===0})}
  if(path==="/api/content"&&request.method==="GET"){const {results}=await env.DB.prepare("SELECT slug,title,body,updated_at FROM site_content WHERE status='published' ORDER BY updated_at DESC").all();return json({items:results||[]},200,{"cache-control":"public, max-age=60"})}
  if(path.startsWith("/api/admin/")&&!originOK(request))return json({error:"مصدر الطلب غير مسموح"},403);
