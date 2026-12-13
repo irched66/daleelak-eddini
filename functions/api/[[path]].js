@@ -17,6 +17,47 @@ export async function onRequest(context){
  if(request.method==="OPTIONS")return new Response(null,{status:204});
  if(path==="/api/admin/status"&&request.method==="GET"){const row=await env.DB.prepare("SELECT COUNT(*) AS n FROM admin_users").first();return json({setupAvailable:(row?.n||0)===0})}
  if(path==="/api/content"&&request.method==="GET"){const {results}=await env.DB.prepare("SELECT slug,title,body,updated_at FROM site_content WHERE status='published' ORDER BY updated_at DESC").all();return json({items:results||[]},200,{"cache-control":"public, max-age=60"})}
+ if(path==="/api/assistant"&&request.method==="POST"){
+  if(!originOK(request))return json({error:"مصدر الطلب غير مسموح."},403);
+  const data=await request.json().catch(()=>null);
+  const question=String(data?.question||"").trim(),requested=String(data?.provider||"auto");
+  if(!question||question.length>2000)return json({error:"اكتب سؤالاً لا يتجاوز 2000 حرف."},400);
+  const providers={
+   openai:{key:env.OPENAI_API_KEY,name:"ChatGPT (OpenAI)"},
+   anthropic:{key:env.ANTHROPIC_API_KEY,name:"Claude"},
+   gemini:{key:env.GEMINI_API_KEY,name:"Gemini"}
+  };
+  if(!["auto","openai","anthropic","gemini"].includes(requested))return json({error:"محرك الإجابة غير معروف."},400);
+  const order=requested==="auto"?["openai","anthropic","gemini"]:[requested];
+  const available=order.filter(name=>providers[name].key);
+  if(!available.length)return json({error:"لم تُضف مفاتيح API للمحركات بعد. أضف OPENAI_API_KEY و/أو ANTHROPIC_API_KEY و/أو GEMINI_API_KEY ضمن أسرار Cloudflare Pages."},503);
+  // Eight questions per IP per minute; protects public API quotas.
+  const ipHash=await digest(ip),now=Math.floor(Date.now()/1000);
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS assistant_rate_limits (ip_hash TEXT PRIMARY KEY, window_start INTEGER NOT NULL, request_count INTEGER NOT NULL)").run();
+  await env.DB.prepare("INSERT INTO assistant_rate_limits(ip_hash,window_start,request_count) VALUES(?,?,1) ON CONFLICT(ip_hash) DO UPDATE SET window_start=CASE WHEN excluded.window_start-assistant_rate_limits.window_start>=60 THEN excluded.window_start ELSE assistant_rate_limits.window_start END,request_count=CASE WHEN excluded.window_start-assistant_rate_limits.window_start>=60 THEN 1 ELSE assistant_rate_limits.request_count+1 END").bind(ipHash,now).run();
+  const rate=await env.DB.prepare("SELECT request_count FROM assistant_rate_limits WHERE ip_hash=?").bind(ipHash).first();
+  if((rate?.request_count||0)>8)return json({error:"تم تجاوز عدد الأسئلة المسموح مؤقتاً. حاول بعد دقيقة."},429);
+  const system="أنت مساعد تثقيفي ديني باللغة التي يكتب بها المستخدم. أجب بوضوح وتوازن، واستند إلى القرآن والسنة الصحيحة والمصادر الإسلامية المعروفة. لا تختلق آيات أو أحاديث أو أرقام تخريج أو أسماء علماء أو روابط. إذا لم تكن متأكداً من صحة نص أو مرجع فصرّح بذلك ولا تنسبه. بيّن وجود خلاف معتبر بين المذاهب عند الحاجة. لا تصدر فتوى ملزمة في الطلاق أو المواريث أو المعاملات المعقدة أو الحالات الشخصية؛ وجّه السائل إلى إمام أو جهة إفتاء موثوقة. لا تدّع أنك بحثت في مصادر مباشرة إن لم تفعل. لا تقدم إجابة تخمينية.";
+  let lastError="تعذر الحصول على إجابة من المحركات المتاحة.";
+  for(const name of available){
+   try{
+    let answer="";
+    if(name==="openai"){
+     const r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+providers.openai.key,"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-4.1-mini",temperature:0.2,max_tokens:1200,messages:[{role:"system",content:system},{role:"user",content:question}]})});
+     const d=await r.json();if(!r.ok)throw new Error(d?.error?.message||"OpenAI API error");answer=d?.choices?.[0]?.message?.content||"";
+    }else if(name==="anthropic"){
+     const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"x-api-key":providers.anthropic.key,"anthropic-version":"2023-06-01","content-type":"application/json"},body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:1200,system,messages:[{role:"user",content:question}]})});
+     const d=await r.json();if(!r.ok)throw new Error(d?.error?.message||"Anthropic API error");answer=(d?.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("\n");
+    }else{
+     const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(providers.gemini.key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts:[{text:question}]}],generationConfig:{temperature:0.2,maxOutputTokens:1200}})});
+     const d=await r.json();if(!r.ok)throw new Error(d?.error?.message||"Gemini API error");answer=(d?.candidates?.[0]?.content?.parts||[]).map(x=>x.text||"").join("");
+    }
+    if(!answer.trim())throw new Error("وصل رد فارغ من المحرك.");
+    return json({ok:true,answer:answer.trim(),provider:name,providerName:providers[name].name});
+   }catch(error){lastError=String(error?.message||error).slice(0,200)}
+  }
+  return json({error:"تعذر الحصول على إجابة من المحركات المتاحة. "+lastError},502);
+ }
  if(path.startsWith("/api/admin/")&&!originOK(request))return json({error:"مصدر الطلب غير مسموح"},403);
  if(path==="/api/admin/setup"&&request.method==="POST"){
   if(!env.BOOTSTRAP_SECRET)return json({error:"لم يُفعّل سرّ التهيئة على الخادم"},503);
