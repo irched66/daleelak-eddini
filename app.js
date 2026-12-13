@@ -648,3 +648,57 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
  new MutationObserver(records=>{for(const r of records){if(r.type==="childList")r.addedNodes.forEach(n=>{if(n.nodeType===1)walk(n);else if(n.nodeType===3&&lang!=="ar"){if(!originals.has(n))originals.set(n,n.nodeValue);n.nodeValue=mapText(originals.get(n))}})}}).observe(document.body,{childList:true,subtree:true});
  window.addEventListener("daleel:language",e=>setLanguage(e.detail));
 })();
+
+
+/* Recovery layer: keep navigation and the opening screen usable even if an optional module fails. */
+document.addEventListener("DOMContentLoaded",()=>{
+  document.addEventListener("click",event=>{
+    const skip=event.target.closest("#introSkip");
+    if(skip){
+      event.preventDefault();
+      const intro=document.getElementById("intro");
+      const video=document.getElementById("introVideo");
+      video?.pause();
+      if(intro){intro.classList.add("done");setTimeout(()=>intro.remove(),250);}
+      document.getElementById("mainContent")?.scrollIntoView({behavior:"smooth",block:"start"});
+      return;
+    }
+    const panelButton=event.target.closest("[data-panel]");
+    if(panelButton&&typeof openPanel==="function"){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      try{openPanel(panelButton.dataset.panel);}
+      catch(error){
+        const panel=document.getElementById("contentPanel");
+        const title=document.getElementById("contentTitle");
+        const body=document.getElementById("contentBody");
+        if(panel)panel.hidden=false;
+        if(title)title.textContent="الخدمة";
+        if(body)body.textContent="تعذر فتح هذه الخدمة الآن. حدّث الصفحة وحاول مجدداً.";
+        console.error("Panel recovery:",error);
+      }
+    }
+  },true);
+
+  const intro=document.getElementById("intro");
+  const video=document.getElementById("introVideo");
+  if(intro&&video){
+    video.muted=true;
+    video.defaultMuted=true;
+    video.playsInline=true;
+    video.setAttribute("playsinline","");
+    const tryPlay=()=>video.play().catch(()=>{
+      intro.classList.add("intro-video-tap-required");
+      const status=document.getElementById("introVideoStatus");
+      if(status)status.textContent="اضغط على الفيديو لبدء العرض، أو اختر الدخول إلى المنصة.";
+    });
+    video.addEventListener("click",tryPlay);
+    if(video.readyState>=2)tryPlay();
+    else video.addEventListener("loadeddata",tryPlay,{once:true});
+    video.addEventListener("error",()=>{
+      intro.classList.add("intro-video-error");
+      const status=document.getElementById("introVideoStatus");
+      if(status)status.textContent="تعذر تحميل الفيديو حالياً. يمكنك الدخول إلى المنصة مباشرة.";
+    },{once:true});
+  }
+},{once:true});
