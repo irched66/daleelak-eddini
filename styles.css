@@ -545,3 +545,89 @@ body [disabled],body .disabled{color:#e5e5e5!important;opacity:.78}
 .daily-panel .daily-list input{
   accent-color:#174d6b!important;
 }
+
+
+/* الخلفية المعتمدة من أرشيف GitHub، دون تعديل ملف الصورة */
+body{
+  background-image:linear-gradient(rgba(2,18,38,.22),rgba(2,18,38,.38)),url('./assets/backgrounds/images/approved-home-reference.webp')!important;
+  background-position:center top!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+  background-color:#062b4a!important;
+}
+.hero{
+  background:linear-gradient(105deg,rgba(4,27,58,.70),rgba(5,55,91,.58))!important;
+}
+@media(max-width:760px){
+  body{background-attachment:scroll!important;background-position:center top!important}
+}
+
+
+/* أرقام بطابع الساعة الرقمية مع الحفاظ على وضوح النص العربي */
+:root{font-variant-numeric:tabular-nums lining-nums}
+.clock,
+.prayer-item span,
+.date-chip,
+.next-prayer,
+.prayer-strip span,
+#dailyProgress,
+.calendar-day-number,
+.hijri-date-number,
+.gregorian-date-number{
+  font-family:"Orbitron","Courier New",monospace!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+  letter-spacing:.035em;
+}
+.clock{
+  font-weight:700;
+  text-shadow:0 0 9px rgba(255,220,120,.34);
+}
+.prayer-item span{
+  font-weight:700;
+  text-shadow:0 0 5px rgba(255,255,255,.12);
+}
+
+
+/* اجعل خيارات اللغات AR / FR / EN سوداء وواضحة دائماً */
+.language-switch button,
+.language-switch button.active,
+.language-switch button[aria-pressed="true"]{
+  color:#000!important;
+  font-weight:900!important;
+  text-shadow:none!important;
+}
+.language-switch button.active,
+.language-switch button[aria-pressed="true"]{
+  background:#f2cf68!important;
+  border:1px solid #b68a2c!important;
+}
+
+
+/* منع تكرار مواقيت الصلاة: نحتفظ ببطاقة الصلاة القادمة وبجدول واحد فقط */
+.prayer-strip{display:none!important}
+#nextPrayer{display:none!important}
+
+
+/* أعلى أولوية لضمان ظهور AR / FR / EN بالأسود في جميع حالات التحديد */
+.site-header .language-switch button[data-language],
+.site-header .language-switch button[data-language].active,
+.site-header .language-switch button[data-language][aria-pressed="true"]{
+  color:#000000!important;
+  -webkit-text-fill-color:#000000!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  font-weight:900!important;
+  background:#ffffff!important;
+  border:1px solid #b88a3b!important;
+}
+.site-header .language-switch button[data-language].active,
+.site-header .language-switch button[data-language][aria-pressed="true"]{
+  background:#f2cf68!important;
+}
+
+
+/* إزالة تكرار الوقت والتاريخ في بطاقة الصلاة؛ تبقى نسخة واحدة في رأس الصفحة */
+.prayer-display-date{display:none!important}
+/* جدول مواقيت واحد فقط: تبقى البطاقات الست ويُخفى الشريط والملخص المكرر */
+.prayer-strip,#nextPrayer{display:none!important}
