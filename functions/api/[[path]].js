@@ -16,6 +16,40 @@ export async function onRequest(context){
  const {request,env}=context;const url=new URL(request.url);const path=url.pathname;const ip=request.headers.get("CF-Connecting-IP")||"unknown";
  if(request.method==="OPTIONS")return new Response(null,{status:204});
 
+ if(path==="/api/prayer"&&request.method==="GET"){
+  const mode=url.searchParams.get("mode")==="gps"?"gps":"city";
+  const kind=url.searchParams.get("kind")==="calendar"?"calendar":"timings";
+  const method=Number(url.searchParams.get("method")||19);
+  const school=Number(url.searchParams.get("school")||0);
+  if(!Number.isInteger(method)||method<0||method>23||![0,1].includes(school))return json({error:"إعدادات حساب المواقيت غير صالحة."},400);
+  let endpoint;
+  if(kind==="calendar"){
+   const year=Number(url.searchParams.get("year")),month=Number(url.searchParams.get("month"));
+   if(!Number.isInteger(year)||year<2020||year>2100||!Number.isInteger(month)||month<1||month>12)return json({error:"تاريخ التقويم غير صالح."},400);
+   endpoint=mode==="gps"?`calendar/${year}/${month}`:`calendarByCity/${year}/${month}`;
+  }else endpoint=mode==="gps"?"timings":"timingsByCity";
+  const target=new URL("https://api.aladhan.com/v1/"+endpoint);
+  if(mode==="gps"){
+   const lat=Number(url.searchParams.get("latitude")),lon=Number(url.searchParams.get("longitude"));
+   if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return json({error:"إحداثيات الموقع غير صالحة."},400);
+   target.searchParams.set("latitude",String(lat));target.searchParams.set("longitude",String(lon));
+  }else{
+   const city=String(url.searchParams.get("city")||"Constantine").trim();
+   if(!/^[A-Za-z][A-Za-z .'-]{1,59}$/.test(city))return json({error:"اسم المدينة غير صالح."},400);
+   target.searchParams.set("city",city);target.searchParams.set("country","Algeria");
+  }
+  target.searchParams.set("method",String(method));target.searchParams.set("school",String(school));
+  try{
+   const upstream=await fetch(target.toString(),{headers:{Accept:"application/json"},signal:AbortSignal.timeout(12000)});
+   const payload=await upstream.json().catch(()=>null);
+   if(!upstream.ok||payload?.code!==200)return json({error:"تعذر جلب بيانات المواقيت من المصدر حالياً."},502);
+   return json(payload,200,{"cache-control":"public, max-age=60"});
+  }catch(error){
+   console.error("PRAYER_PROVIDER_FAILURE",error?.name||"Error");
+   return json({error:"مصدر مواقيت الصلاة غير متاح مؤقتاً."},502);
+  }
+ }
+
  if(path==="/api/ai/chat"&&request.method==="POST"){
   if(!originOK(request))return json({error:"مصدر الطلب غير مسموح."},403);
   if(!env.AI||typeof env.AI.run!=="function")return json({error:"خدمة الذكاء الاصطناعي غير مفعّلة بعد. أضف Workers AI binding باسم AI إلى إعدادات مشروع Pages ثم أعد النشر."},503);
