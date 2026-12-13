@@ -41,6 +41,32 @@ const ADHAN_VOICES={
 let selectedAdhanVoice=localStorage.getItem("daleel-adhan-voice")||"sabah";
 if(!ADHAN_VOICES[selectedAdhanVoice])selectedAdhanVoice="classic";
 const adhanAudio=new Audio(ADHAN_VOICES[selectedAdhanVoice].url);adhanAudio.preload="auto";adhanAudio.volume=Math.min(1,Math.max(0,Number(localStorage.getItem("daleel-adhan-volume")??100)/100));adhanAudio.muted=localStorage.getItem("daleel-adhan-muted")==="1";
+function setAdhanVoice(key){
+ if(!ADHAN_VOICES[key])return;
+ const wasPlaying=!adhanAudio.paused;
+ adhanAudio.pause();adhanAudio.currentTime=0;selectedAdhanVoice=key;localStorage.setItem("daleel-adhan-voice",key);adhanAudio.src=ADHAN_VOICES[key].url;adhanAudio.load();
+ const credit=$("#adhanVoiceCredit");if(credit)credit.textContent=ADHAN_VOICES[key].credit;
+ const status=$("#adhanStatus");if(status)status.textContent="تم اختيار "+ADHAN_VOICES[key].label+". اضغط تجربة صوت الأذان للاستماع.";
+ if(wasPlaying)adhanAudio.play().catch(()=>{});
+}async function downloadSelectedAdhan(){
+ const status=$("#adhanQuickStatus")||$("#adhanStatus");
+ const buttons=[$("#downloadAdhanOffline"),$("#downloadQuickAdhanOffline")].filter(Boolean);
+ buttons.forEach(b=>b.disabled=true);
+ try{
+  if(!("caches" in window))throw Error("التخزين دون إنترنت غير مدعوم في هذا المتصفح.");
+  const response=await fetch(ADHAN_VOICES[selectedAdhanVoice].url,{mode:"cors",cache:"no-store"});
+  if(!response.ok||response.type==="opaque")throw Error("تعذر تنزيل التسجيل من مصدره.");
+  const cache=await caches.open("daleel-adhan-audio-v1");
+  await cache.put(ADHAN_VOICES[selectedAdhanVoice].url,response.clone());
+  status.textContent="تم حفظ "+ADHAN_VOICES[selectedAdhanVoice].label+" على هذا الجهاز. يمكن تشغيله دون إنترنت ما دام التطبيق مثبتاً وملفات الموقع محفوظة.";
+  buttons.forEach(b=>b.textContent="✓ تم الحفظ دون إنترنت");
+ }catch(e){if(status)status.textContent=e.message||"تعذر تنزيل الأذان. تحقق من الاتصال والمساحة ثم أعد المحاولة."}
+ finally{buttons.forEach(b=>b.disabled=false)}
+ const settingsStatus=$("#adhanStatus"),quickStatus=$("#adhanQuickStatus");
+ if(settingsStatus&&status!==settingsStatus&&status?.textContent)settingsStatus.textContent=status.textContent;
+ if(quickStatus&&status!==quickStatus&&status?.textContent)quickStatus.textContent=status.textContent;
+}
+
 // Use the prayer location's timezone when supplied by the prayer API.
 function prayerClockParts(date=new Date()){
  const zone=state.times?.meta?.timezone;
