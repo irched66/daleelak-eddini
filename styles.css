@@ -889,3 +889,25 @@ body.media-bg-active{
 /* Guaranteed intro exit fallback: the entry link works even if app.js fails */
 body:has(#mainContent:target) .intro{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 #introSkip{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+
+
+/* Fix content-panel contrast after the global glass-panel theme overrides. */
+.content-panel{
+  background:#fff!important;
+  color:#18384d!important;
+}
+.content-panel .religious-ai,
+.content-panel .religious-ai p,
+.content-panel .religious-ai label,
+.content-panel .religious-ai .small-note,
+.content-panel .religious-ai-disclaimer,
+.content-panel .religious-bot-messages,
+.content-panel .religious-bot-message,
+.content-panel .religious-bot-message p{
+  color:#18384d!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+.content-panel .religious-bot-messages{background:#edf4f8!important}
+.content-panel .religious-bot-message{background:#fff!important}
+.content-panel .religious-bot-message.is-user{background:#e0eef5!important}
