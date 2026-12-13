@@ -562,3 +562,28 @@ body{
 @media(max-width:760px){
   body{background-attachment:scroll!important;background-position:center top!important}
 }
+
+
+/* أرقام بطابع الساعة الرقمية مع الحفاظ على وضوح النص العربي */
+:root{font-variant-numeric:tabular-nums lining-nums}
+.clock,
+.prayer-item span,
+.date-chip,
+.next-prayer,
+.prayer-strip span,
+#dailyProgress,
+.calendar-day-number,
+.hijri-date-number,
+.gregorian-date-number{
+  font-family:"Orbitron","Courier New",monospace!important;
+  font-variant-numeric:tabular-nums lining-nums!important;
+  letter-spacing:.035em;
+}
+.clock{
+  font-weight:700;
+  text-shadow:0 0 9px rgba(255,220,120,.34);
+}
+.prayer-item span{
+  font-weight:700;
+  text-shadow:0 0 5px rgba(255,255,255,.12);
+}
