@@ -652,3 +652,127 @@ body.media-bg-active{background:linear-gradient(rgba(4,25,43,.88),rgba(4,25,43,.
 #intro .intro-actions .button.primary{min-height:48px;padding-inline:24px}
 #intro.intro-video-tap-required:after{content:"اضغط على الشاشة لبدء فيديو الافتتاحية";position:absolute;z-index:3;bottom:calc(24px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:10px 16px;border-radius:30px;background:#061f30e8;color:#fff;border:1px solid var(--gold);font-weight:700}
 @media(max-width:760px){#siteBackground{opacity:.10!important}#intro .intro-film{object-fit:cover}#intro .intro-copy{width:calc(100% - 28px);padding:20px 14px}#intro .intro-copy h1{font-size:clamp(34px,10vw,52px)}}
+
+
+/* دليلك الديني 2027: خلفية تطبيق حية وليست صورة ثابتة */
+body{
+  position:relative;
+  isolation:isolate;
+  background-color:#041a2b!important;
+  background-image:
+    radial-gradient(ellipse at 14% 12%,rgba(18,103,111,.34),transparent 42%),
+    radial-gradient(ellipse at 88% 22%,rgba(18,72,111,.42),transparent 44%),
+    radial-gradient(ellipse at 52% 92%,rgba(8,89,73,.24),transparent 46%),
+    linear-gradient(135deg,#041827 0%,#082d43 48%,#061d30 100%)!important;
+  background-attachment:fixed!important;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:.22;
+  background-image:
+    repeating-linear-gradient(30deg,transparent 0 34px,rgba(221,190,112,.10) 35px,transparent 36px 70px),
+    repeating-linear-gradient(150deg,transparent 0 34px,rgba(221,190,112,.075) 35px,transparent 36px 70px),
+    radial-gradient(circle at center,transparent 0 44px,rgba(221,190,112,.10) 45px,transparent 47px);
+  background-size:140px 140px,140px 140px,140px 140px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.75),transparent 92%);
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:-18%;
+  z-index:0;
+  pointer-events:none;
+  opacity:.68;
+  background:
+    radial-gradient(ellipse at 18% 30%,rgba(20,155,142,.16),transparent 32%),
+    radial-gradient(ellipse at 78% 58%,rgba(30,115,170,.20),transparent 34%),
+    radial-gradient(ellipse at 48% 88%,rgba(212,171,83,.08),transparent 30%);
+  filter:blur(24px);
+  animation:daleelAmbientDrift 22s ease-in-out infinite alternate;
+}
+@keyframes daleelAmbientDrift{
+  0%{transform:translate3d(-2%,0,0) scale(1)}
+  50%{transform:translate3d(2%,-1.5%,0) scale(1.045)}
+  100%{transform:translate3d(-1%,1.5%,0) scale(1.02)}
+}
+/* تبقى كل أدوات الصلاة والذكر والقرآن فوق طبقة الخلفية */
+.site-header,.container,.site-footer,.admin-area,.mobile-dock{
+  position:relative;
+  z-index:1;
+}
+#siteBackground,#prayerPanelBackground{opacity:0!important}
+#siteBackground img,#siteBackground video,
+#prayerPanelBackground img,#prayerPanelBackground video{display:none!important}
+body.media-bg-active{
+  background-image:
+    radial-gradient(ellipse at 14% 12%,rgba(18,103,111,.34),transparent 42%),
+    radial-gradient(ellipse at 88% 22%,rgba(18,72,111,.42),transparent 44%),
+    radial-gradient(ellipse at 52% 92%,rgba(8,89,73,.24),transparent 46%),
+    linear-gradient(135deg,#041827 0%,#082d43 48%,#061d30 100%)!important;
+}
+.panel,.service-card{
+  position:relative;
+  background:linear-gradient(145deg,rgba(10,54,73,.90),rgba(5,31,49,.94))!important;
+  border-color:rgba(218,187,112,.22)!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.prayer-panel{
+  background:
+    radial-gradient(ellipse at 50% 0,rgba(27,117,124,.25),transparent 60%),
+    linear-gradient(145deg,rgba(8,54,71,.96),rgba(4,29,47,.97))!important;
+}
+.prayer-display-orbit{animation:daleelOrbitGlow 5s ease-in-out infinite}
+@keyframes daleelOrbitGlow{
+  0%,100%{filter:drop-shadow(0 0 5px rgba(219,190,112,.16))}
+  50%{filter:drop-shadow(0 0 16px rgba(219,190,112,.48))}
+}
+/* الفيديو شاشة افتتاح مستقلة تملأ الشاشة قبل عرض المنصة */
+#intro{
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  min-height:100vh!important;
+  min-height:100dvh!important;
+  z-index:99999!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  background:#031523!important;
+}
+#intro #introBackground{display:none!important}
+#intro .intro-film{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  z-index:0!important;
+  opacity:1!important;
+}
+#intro .intro-shade{
+  position:absolute!important;
+  inset:0!important;
+  z-index:1!important;
+}
+#intro .intro-copy{
+  position:relative!important;
+  z-index:2!important;
+  width:min(680px,calc(100% - 28px))!important;
+}
+#intro.done{pointer-events:none!important}
+@media(max-width:760px){
+  body{background-attachment:scroll!important}
+  body::before{opacity:.14;background-size:110px 110px,110px 110px,110px 110px}
+  body::after{filter:blur(18px);opacity:.52}
+  #intro .intro-film{object-fit:cover!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body::after,.prayer-display-orbit{animation:none!important}
+}
