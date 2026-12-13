@@ -439,3 +439,11 @@ body{background:linear-gradient(180deg,rgba(3,24,47,.58),rgba(2,37,66,.72)),url(
 #intro .intro-film{z-index:0;display:block;visibility:visible;opacity:1}
 #intro.intro-video-error .intro-film{visibility:hidden}
 #intro.intro-video-error{background:#061d2d url('./assets/backgrounds/images/daleelak-mosque-background%282%29.webp') center/cover no-repeat}
+
+/* إعدادات تنبيه إقامة الصلاة */
+.iqama-settings{display:grid;gap:10px;margin-top:16px;padding:14px;border:1px solid rgba(237,198,77,.45);border-radius:16px;background:rgba(2,24,43,.52);color:#fff}
+.iqama-settings>strong{color:#f3d36b;font-size:16px}
+.iqama-settings select{width:100%;max-width:260px;min-height:42px;padding:8px 12px;border:1px solid #d7b84c;border-radius:10px;background:#082c43;color:#fff;font:inherit}
+.iqama-settings .adhan-quick-toggle{display:flex;align-items:center;gap:9px;color:#fff;font-weight:700}
+.iqama-settings input[type=checkbox]{width:20px;height:20px;accent-color:#e9c34b}
+.iqama-settings .small-note{margin:0;line-height:1.7;color:#edf3f6}

@@ -98,14 +98,78 @@ async function showPrayerNotification(prayerName,eventKey){
  }catch{}
 }
 let adhanEnabled=localStorage.getItem("daleel-adhan")!=="0";
+let iqamaEnabled=localStorage.getItem("daleel-iqama")!=="0";
+let iqamaDelayMinutes=Math.min(60,Math.max(1,Number(localStorage.getItem("daleel-iqama-delay")||10)));
+function saveIqamaPending(value){if(value)localStorage.setItem("daleel-iqama-pending",JSON.stringify(value));else localStorage.removeItem("daleel-iqama-pending")}
+function getIqamaPending(){try{return JSON.parse(localStorage.getItem("daleel-iqama-pending")||"null")}catch{return null}}
+function updateIqamaStatus(){
+ const status=$("#iqamaStatus");if(!status)return;
+ const pending=getIqamaPending();
+ if(!iqamaEnabled){status.textContent="تنبيه الإقامة متوقف.";return}
+ if(!pending){status.textContent="تنبيه الإقامة مفعّل؛ يبدأ العدّاد بعد دخول وقت الصلاة.";return}
+ const remaining=Math.max(0,Math.ceil((pending.at-Date.now())/1000));
+ if(remaining===0){status.textContent="حان الآن وقت إقامة صلاة "+pending.prayer+".";return}
+ const mm=String(Math.floor(remaining/60)).padStart(2,"0"),ss=String(remaining%60).padStart(2,"0");
+ status.textContent="إقامة صلاة "+pending.prayer+" بعد "+mm+":"+ss;
+}
+function scheduleIqama(prayerName,eventKey){
+ if(!iqamaEnabled||localStorage.getItem("daleel-iqama-scheduled")===eventKey)return;
+ const pending={key:eventKey,prayer:prayerName,at:Date.now()+iqamaDelayMinutes*60000};
+ saveIqamaPending(pending);
+ localStorage.setItem("daleel-iqama-scheduled",eventKey);
+ updateIqamaStatus();
+}
+async function showIqamaNotification(pending){
+ const noticeKey="daleel-iqama-notice";
+ if(localStorage.getItem(noticeKey)===pending.key)return;
+ localStorage.setItem(noticeKey,pending.key);
+ const title="دليلك الديني";
+ const body="حان الآن وقت إقامة صلاة "+pending.prayer;
+ try{
+  if("Notification" in window&&Notification.permission==="granted"&&"serviceWorker" in navigator){
+   const registration=await navigator.serviceWorker.ready;
+   await registration.showNotification(title,{body,tag:"iqama-"+pending.key,renotify:false,requireInteraction:true,vibrate:[300,150,300]});
+  }else if("Notification" in window&&Notification.permission==="granted"){
+   new Notification(title,{body,tag:"iqama-"+pending.key});
+  }
+ }catch{}
+}
+function announceIqama(pending){
+ const message="حان الآن وقت إقامة صلاة "+pending.prayer;
+ const status=$("#iqamaStatus");
+ if(status)status.textContent=message;
+ if(!adhanAudio.muted&&"speechSynthesis" in window){
+  try{
+   window.speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(message);
+   utterance.lang="ar-SA";utterance.rate=.88;utterance.volume=Math.max(.2,adhanAudio.volume);
+   const voices=window.speechSynthesis.getVoices();
+   const arabic=voices.find(voice=>voice.lang?.toLowerCase().startsWith("ar"));
+   if(arabic)utterance.voice=arabic;
+   window.speechSynthesis.speak(utterance);
+  }catch{}
+ }
+ showIqamaNotification(pending);
+}
+function checkIqama(){
+ const pending=getIqamaPending();
+ if(!pending){updateIqamaStatus();return}
+ if(!iqamaEnabled){saveIqamaPending(null);updateIqamaStatus();return}
+ if(Date.now()>=Number(pending.at)){
+  saveIqamaPending(null);
+  localStorage.setItem("daleel-iqama-completed",pending.key);
+  announceIqama(pending);
+ }else updateIqamaStatus();
+}
 function checkAdhan(){
- if(!adhanEnabled||!state.times?.timings||adhanPlayPending)return;
+ if(!state.times?.timings)return;
  const clock=prayerClockParts();
  const current=clock.hour*60+clock.minute;
  const match=PRAYERS.filter(([,key])=>key!=="Sunrise").find(([,key])=>minutes(state.times.timings[key])===current);
  if(!match)return;
  const eventKey=clock.date+"-"+match[1];
- if(localStorage.getItem("daleel-last-adhan")===eventKey)return;
+ scheduleIqama(match[0],eventKey);
+ if(!adhanEnabled||adhanPlayPending||localStorage.getItem("daleel-last-adhan")===eventKey)return;
  if(adhanAudio.muted||adhanAudio.volume<=0){
   const status=$("#adhanStatus")||$("#adhanQuickStatus");
   if(status)status.textContent="دخل وقت "+match[0]+"، لكن صوت الأذان مكتوم أو مستوى الصوت صفر. ألغِ الكتم ليتاح التشغيل.";
@@ -397,8 +461,12 @@ function populateWilayas(){const select=$("#city");select.innerHTML=WILAYAS.map(
 function initDaily(){const checks=$$(".daily-check");checks.forEach((c,i)=>{c.checked=localStorage.getItem("daleel-daily-"+new Date().toDateString()+"-"+i)==="1";c.addEventListener("change",()=>{localStorage.setItem("daleel-daily-"+new Date().toDateString()+"-"+i,c.checked?"1":"0");progress()})});function progress(){$("#dailyProgress").textContent=checks.filter(c=>c.checked).length+" / "+checks.length}progress()}
 function initInstall(){let promptEvent;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;$("#installBtn").hidden=false});async function install(){if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null}else alert(document.documentElement.lang==="fr"?"Dans le menu du navigateur, choisissez Ajouter à l’écran d’accueil ou Installer l’application.":document.documentElement.lang==="en"?"From your browser menu, choose Add to Home screen or Install app.":"من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية أو تثبيت التطبيق.")}$("#installBtn").addEventListener("click",install);$("#dockInstall")?.addEventListener("click",install)}
 let prayerLoadDate=new Date().toDateString();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkAdhan();const today=new Date().toDateString();if(today!==prayerLoadDate){prayerLoadDate=today;loadPrayer()}}});
-document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(checkAdhan,5000);populateWilayas();$("#city").addEventListener("change",e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";loadPrayer()});$("#gpsBtn").addEventListener("click",locate);$("#refreshPrayer").addEventListener("click",loadPrayer);$("#downloadPrayerWeek")?.addEventListener("click",downloadPrayerWeekOffline);$("#adhanQuickOpen")?.addEventListener("click",()=>openPanel("settings"));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkAdhan();checkIqama();const today=new Date().toDateString();if(today!==prayerLoadDate){prayerLoadDate=today;loadPrayer()}}});
+document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(()=>{checkAdhan();checkIqama()},5000);populateWilayas();$("#city").addEventListener("change",e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";loadPrayer()});$("#gpsBtn").addEventListener("click",locate);$("#refreshPrayer").addEventListener("click",loadPrayer);$("#downloadPrayerWeek")?.addEventListener("click",downloadPrayerWeekOffline);$("#adhanQuickOpen")?.addEventListener("click",()=>openPanel("settings"));
+ const iqamaToggle=$("#iqamaEnabled"),iqamaDelay=$("#iqamaDelay");
+ if(iqamaToggle){iqamaToggle.checked=iqamaEnabled;iqamaToggle.addEventListener("change",()=>{iqamaEnabled=iqamaToggle.checked;localStorage.setItem("daleel-iqama",iqamaEnabled?"1":"0");if(!iqamaEnabled)saveIqamaPending(null);else requestAdhanNotifications();updateIqamaStatus()})}
+ if(iqamaDelay){iqamaDelay.value=String(iqamaDelayMinutes);iqamaDelay.addEventListener("change",()=>{iqamaDelayMinutes=Math.min(60,Math.max(1,Number(iqamaDelay.value)||10));localStorage.setItem("daleel-iqama-delay",String(iqamaDelayMinutes));const pending=getIqamaPending();if(pending){pending.at=Date.now()+iqamaDelayMinutes*60000;saveIqamaPending(pending)}updateIqamaStatus()})}
+ checkIqama();
  const heroAdhan=$("#prayerHeroAdhanToggle"),heroMute=$("#prayerHeroMute"),heroVolume=$("#prayerHeroVolume");
  if(heroAdhan)heroAdhan.addEventListener("click",()=>{adhanEnabled=!adhanEnabled;localStorage.setItem("daleel-adhan",adhanEnabled?"1":"0");if(!adhanEnabled){adhanAudio.pause();adhanAudio.currentTime=0}else requestAdhanNotifications().then(permission=>{const status=$("#adhanQuickStatus")||$("#adhanStatus");if(status&&permission==="granted")status.textContent="تم تفعيل الأذان والإشعارات. اضغط تجربة الصوت مرة واحدة للسماح بالتشغيل التلقائي."});const status=$("#adhanQuickStatus")||$("#adhanStatus");if(status)status.textContent=adhanEnabled?"تم تفعيل الأذان. اضغط تجربة الصوت مرة واحدة للسماح بالتشغيل التلقائي.":"تم إيقاف الأذان التلقائي.";updatePrayerHeroControls()});
  if(heroMute)heroMute.addEventListener("click",()=>{adhanAudio.muted=!adhanAudio.muted;localStorage.setItem("daleel-adhan-muted",adhanAudio.muted?"1":"0");updatePrayerHeroControls()});
@@ -411,7 +479,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
  $("#downloadAdhanOffline")?.addEventListener("click",downloadSelectedAdhan);
  $("#downloadQuickAdhanOffline")?.addEventListener("click",downloadSelectedAdhan);
  if(quickToggle){quickToggle.checked=adhanEnabled;quickToggle.addEventListener("change",()=>{adhanEnabled=quickToggle.checked;localStorage.setItem("daleel-adhan",adhanEnabled?"1":"0");if(!adhanEnabled){adhanAudio.pause();adhanAudio.currentTime=0;if(quickStatus)quickStatus.textContent="تم إيقاف الأذان التلقائي."}else{requestAdhanNotifications().then(permission=>{if(quickStatus&&permission==="granted")quickStatus.textContent="تم تفعيل الأذان والإشعارات. اضغط تجربة الصوت مرة واحدة."});if(quickStatus)quickStatus.textContent="تم تفعيل الأذان. جرّب الصوت مرة واحدة للسماح بالتشغيل التلقائي."}updatePrayerHeroControls()})}
- if(quickTest){quickTest.addEventListener("click",async()=>{if(!adhanAudio.paused){adhanAudio.pause();adhanAudio.currentTime=0;quickTest.textContent="▶ تجربة الصوت";if(quickStatus)quickStatus.textContent="تم إيقاف الأذان.";return}quickTest.disabled=true;if(quickStatus)quickStatus.textContent="جارٍ تحميل التسجيل…";try{const playPromise=adhanAudio.play();requestAdhanNotifications();await playPromise;quickTest.textContent="■ إيقاف الصوت";if(quickStatus)quickStatus.textContent="يعمل صوت الأذان الآن. اضغط لإيقافه."}catch(e){if(quickStatus)quickStatus.textContent="تعذر التشغيل. تحقق من الإنترنت وصوت الهاتف ثم أعد المحاولة."}finally{quickTest.disabled=false}})}$$("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();const requestedPanel=new URLSearchParams(location.search).get("panel");if(requestedPanel&&panels[requestedPanel])openPanel(requestedPanel);if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=35").catch(()=>{}))});
+ if(quickTest){quickTest.addEventListener("click",async()=>{if(!adhanAudio.paused){adhanAudio.pause();adhanAudio.currentTime=0;quickTest.textContent="▶ تجربة الصوت";if(quickStatus)quickStatus.textContent="تم إيقاف الأذان.";return}quickTest.disabled=true;if(quickStatus)quickStatus.textContent="جارٍ تحميل التسجيل…";try{const playPromise=adhanAudio.play();requestAdhanNotifications();await playPromise;quickTest.textContent="■ إيقاف الصوت";if(quickStatus)quickStatus.textContent="يعمل صوت الأذان الآن. اضغط لإيقافه."}catch(e){if(quickStatus)quickStatus.textContent="تعذر التشغيل. تحقق من الإنترنت وصوت الهاتف ثم أعد المحاولة."}finally{quickTest.disabled=false}})}$$("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();const requestedPanel=new URLSearchParams(location.search).get("panel");if(requestedPanel&&panels[requestedPanel])openPanel(requestedPanel);if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=36").catch(()=>{}))});
 
 /* Real UI language switch: translate visible and dynamically-created text nodes. */
 (()=> {

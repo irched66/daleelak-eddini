@@ -8,7 +8,7 @@
   <title>دليلك الديني</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=38">
+  <link rel="stylesheet" href="./styles.css?v=39">
 </head>
 <body>
   <div id="siteBackground" class="media-background-layer" aria-hidden="true"></div>
@@ -106,6 +106,16 @@
           <label class="adhan-quick-toggle"><input id="adhanQuickEnabled" type="checkbox"> تفعيل الأذان</label>
         </div>
         <p id="adhanQuickStatus" class="small-note" aria-live="polite">اختر الصوت ثم جرّبه. يُحفظ اختيارك تلقائياً.</p>
+        <div class="iqama-settings">
+          <strong>🕌 تنبيه إقامة الصلاة</strong>
+          <label class="adhan-quick-toggle"><input id="iqamaEnabled" type="checkbox" checked> تفعيل تنبيه الإقامة</label>
+          <label class="adhan-quick-label" for="iqamaDelay">المدة بعد الأذان</label>
+          <select id="iqamaDelay" aria-label="مدة الانتظار قبل الإقامة">
+            <option value="5">5 دقائق</option><option value="10" selected>10 دقائق</option><option value="15">15 دقيقة</option><option value="20">20 دقيقة</option><option value="30">30 دقيقة</option>
+          </select>
+          <p id="iqamaStatus" class="small-note" aria-live="polite">تنبيه الإقامة مفعّل؛ يبدأ العدّاد بعد دخول وقت الصلاة.</p>
+          <p class="small-note">عند انتهاء العدّاد يظهر إشعار وينطق الهاتف «حان وقت إقامة الصلاة» إذا كان الصوت العربي مدعوماً. هذا تنبيه للإقامة وليس تسجيلاً شرعياً لصيغة الإقامة.</p>
+        </div>
         </div>
       </details>
       <p class="small-note fajr-dua"><strong>🤲 دعاء بعد صلاة الفجر:</strong> «اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً» — يُقال بعد صلاة الصبح، رواه ابن ماجه.</p>
@@ -203,6 +213,6 @@
     <button data-panel="quran" type="button">★<span>القرآن</span></button>
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
   </nav>
-  <script src="./app.js?v=50" defer></script>
+  <script src="./app.js?v=51" defer></script>
 </body>
 </html>
