@@ -1,5 +1,5 @@
-const CACHE="daleelak-shell-v64";
-const CORE=["./","./index.html","./styles.css?v=51","./app.js?v=54","./manifest.webmanifest","./icon.svg","./assets/backgrounds/images/images%20(2).jpg","./assets/backgrounds/images/approved-home-reference.webp","./assets/backgrounds/images/daleelak-intro-silent.mp4"];
+const CACHE="daleelak-shell-v65";
+const CORE=["./","./index.html","./styles.css?v=52","./app.js?v=55","./manifest.webmanifest","./icon.svg","./assets/backgrounds/images/images%20(2).jpg","./assets/backgrounds/images/approved-home-reference.webp","./assets/backgrounds/images/daleelak-intro-silent.mp4"];
 
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
