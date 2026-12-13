@@ -335,13 +335,13 @@ body{
 
 /* واجهة دليلك الديني الجديدة: طابع المسجد الأزرق والذهبي */
 :root{--gold:#f1cf72;--cream:#fff8e8;--navy:#061d38;--navy2:#073b65}
-body{background:linear-gradient(180deg,rgba(3,24,47,.58),rgba(2,37,66,.72)),url('./assets/backgrounds/images/daleelak-mosque-background%282%29.webp') center top/cover fixed!important;background-color:#062b4a}
+body{background:linear-gradient(180deg,rgba(3,24,47,.58),rgba(2,37,66,.72)),url('./assets/backgrounds/images/images%20(2).jpg') center top/cover fixed!important;background-color:#062b4a}
 .site-header{background:linear-gradient(100deg,rgba(3,23,49,.94),rgba(6,53,87,.9));border-bottom:2px solid #d9b45d;box-shadow:0 5px 24px #00172b88}
 .brand strong{color:#ffe39a;text-shadow:0 2px 8px #00172b}
 .brand small{color:#e8e1d2}
 .container{margin-top:20px}
 .panel{border:2px solid #d5ad55;border-radius:22px;background:linear-gradient(145deg,rgba(4,39,78,.94),rgba(2,25,54,.93));box-shadow:0 12px 35px rgba(0,12,35,.42),inset 0 0 0 1px rgba(255,238,179,.18)}
-.hero{min-height:205px;background:linear-gradient(105deg,rgba(4,27,58,.88),rgba(5,55,91,.8)),url('./assets/backgrounds/images/daleelak-mosque-background%282%29.webp') center 43%/cover!important}
+.hero{min-height:205px;background:linear-gradient(105deg,rgba(4,27,58,.88),rgba(5,55,91,.8)),url('./assets/backgrounds/images/images%20(2).jpg') center 43%/cover!important}
 .hero h1,.section-heading h2{color:#ffe29a;text-shadow:0 2px 9px #001a38}
 .clock-wrap{border:2px solid #d9b45d;border-radius:20px;background:rgba(2,25,52,.82);box-shadow:inset 0 0 18px #e7c46a20}
 .clock{color:#ffdf69}
@@ -425,3 +425,11 @@ body{background:linear-gradient(180deg,rgba(3,24,47,.58),rgba(2,37,66,.72)),url(
 .prayer-display-note{max-width:620px;margin:0;color:#e4e9e9;font-size:11px;line-height:1.7}
 @media(max-width:600px){.prayer-display{min-height:620px;margin:-16px -16px 20px;padding:22px 16px 20px;border-radius:15px 15px 12px 12px}.prayer-display:before{width:64vw;top:40%}.prayer-display:after{width:48vw;top:40%}.prayer-display-orbit{width:174px}.prayer-display-main-button{min-height:64px}.prayer-panel{padding:16px}}
 @media(prefers-reduced-motion:reduce){.prayer-display *{scroll-behavior:auto!important;transition:none!important}}
+
+/* خلفية لفظ الجلالة المعتمدة من أرشيف المنصة — مع الحفاظ على الواجهة */
+.prayer-panel{
+ background:linear-gradient(145deg,rgba(3,25,48,.78),rgba(1,18,38,.84)),url('./assets/backgrounds/images/images%20(2).jpg') center/cover!important;
+}
+.prayer-display{
+ background:linear-gradient(180deg,rgba(3,20,30,.64),rgba(3,23,32,.40) 46%,rgba(2,18,24,.82)),url('./assets/backgrounds/images/images%20(2).jpg') right center/cover;
+}
