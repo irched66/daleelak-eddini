@@ -433,3 +433,9 @@ body{background:linear-gradient(180deg,rgba(3,24,47,.58),rgba(2,37,66,.72)),url(
 .prayer-display{
  background:linear-gradient(180deg,rgba(3,20,30,.64),rgba(3,23,32,.40) 46%,rgba(2,18,24,.82)),url('./assets/backgrounds/images/images%20(2).jpg') right center/cover;
 }
+
+/* Keep the silent opening film above the whole site until it finishes or the visitor enters. */
+#intro{z-index:99999}
+#intro .intro-film{z-index:0;display:block;visibility:visible;opacity:1}
+#intro.intro-video-error .intro-film{visibility:hidden}
+#intro.intro-video-error{background:#061d2d url('./assets/backgrounds/images/daleelak-mosque-background%282%29.webp') center/cover no-repeat}
