@@ -67,6 +67,7 @@ function setAdhanVoice(key){
  if(quickStatus&&status!==quickStatus&&status?.textContent)quickStatus.textContent=status.textContent;
 }
 
+adhanAudio.addEventListener("error",()=>{const status=$("#adhanStatus");if(status)status.textContent="تعذر تحميل ملف الأذان. تحقق من اتصال الإنترنت ثم اضغط إعادة التجربة."});
 // Use the prayer location's timezone when supplied by the prayer API.
 function prayerClockParts(date=new Date()){
  const zone=state.times?.meta?.timezone;
