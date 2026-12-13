@@ -776,3 +776,74 @@ body.media-bg-active{
 @media(prefers-reduced-motion:reduce){
   body::after,.prayer-display-orbit{animation:none!important}
 }
+
+
+/* افتتاح الفيديو: العنوان أسفل المشهد بلا صندوق أو طبقة تحجب الأشخاص */
+#intro .intro-film{
+  object-fit:contain!important;
+  object-position:center center!important;
+  background:#000!important;
+}
+#intro .intro-shade{
+  background:transparent!important;
+  pointer-events:none!important;
+}
+#intro .intro-copy{
+  position:absolute!important;
+  inset-inline:0!important;
+  bottom:max(14px,env(safe-area-inset-bottom))!important;
+  top:auto!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:8px 14px 12px!important;
+  text-align:center!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+#intro .intro-copy .bismillah{
+  margin:0 0 3px!important;
+  font-size:clamp(12px,2.2vw,16px)!important;
+  color:#fff!important;
+  text-shadow:0 2px 5px #000,0 0 10px #000!important;
+}
+#intro .intro-copy h1{
+  margin:2px 0!important;
+  font-size:clamp(25px,5vw,42px)!important;
+  line-height:1.2!important;
+  color:#fff!important;
+  text-shadow:0 2px 5px #000,0 0 12px #000,0 0 20px #000!important;
+}
+#intro .intro-copy .dedication,
+#intro .intro-copy .intro-tagline{
+  margin:2px 0!important;
+  font-size:clamp(11px,2vw,14px)!important;
+  color:#fff!important;
+  text-shadow:0 2px 5px #000,0 0 10px #000!important;
+}
+#intro .intro-actions{
+  justify-content:center!important;
+  margin:7px auto 0!important;
+  gap:8px!important;
+}
+#intro .intro-actions .button{
+  min-height:38px!important;
+  padding:7px 18px!important;
+  box-shadow:0 2px 8px #0008!important;
+}
+@media(max-width:760px){
+  #intro .intro-film{object-fit:contain!important}
+  #intro .intro-copy{
+    bottom:max(8px,env(safe-area-inset-bottom))!important;
+    padding:5px 10px 8px!important;
+  }
+  #intro .intro-copy .bismillah{font-size:12px!important}
+  #intro .intro-copy h1{font-size:clamp(23px,7vw,32px)!important}
+  #intro .intro-copy .dedication,
+  #intro .intro-copy .intro-tagline{font-size:11px!important}
+  #intro .intro-actions{margin-top:5px!important}
+  #intro .intro-actions .button{min-height:36px!important}
+}
