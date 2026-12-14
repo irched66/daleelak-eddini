@@ -10,6 +10,7 @@ const files = [
   'manifest.webmanifest',
   'sw.js',
   'icon.svg',
+  'icon-192.png',
   'assets'
 ];
 
