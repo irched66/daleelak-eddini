@@ -10,10 +10,10 @@ The plugin is registered by `MainActivity.java`. It exposes:
 - `PrayerAlarm.status()`
 - `PrayerAlarm.requestNotificationPermission()`
 - `PrayerAlarm.openExactAlarmSettings()`
-- `PrayerAlarm.scheduleDaily({prayers, timezone, adhanEnabled, iqamaEnabled})`
+- `PrayerAlarm.scheduleEvents({events})`
 - `PrayerAlarm.cancelAll()`
 
-Each prayer object uses `{key, name, hour, minute, adhan, iqama, delay}`. The scheduler stores the schedule locally and schedules the next eight days. The receiver refreshes the rolling schedule after each alarm and the boot receiver restores it after reboot/time changes.
+Each event uses `{id, at, prayer, type}`, where `at` is a Unix timestamp in milliseconds and `type` is `adhan` or `iqama`. Events are persisted locally and restored after reboot/time changes. The web app must refresh the next seven days when prayer data or settings change.
 
 Important limitations:
 - This first native milestone posts system notifications; it does not yet play a full adhan audio file.
