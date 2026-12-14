@@ -976,3 +976,14 @@ body{
 /* Remove the combined current-prayer caption ("وقت صلاة العشاء") from the Kaaba hero; keep the Kaaba and adhan controls visible. */
 #prayerPanel .prayer-display-status,
 #prayerPanel #prayerHeroName{display:none!important}
+
+
+/* Hajj/Umrah panel recovery: enforce readable contrast even with cached theme rules. */
+.content-panel .hajj-platform,.content-panel .hajj-platform p,.content-panel .hajj-platform li,.content-panel .hajj-platform h3,.content-panel .hajj-platform h4,.content-panel .hajj-platform .small-note,.content-panel .hajj-platform figcaption,.content-panel .hajj-platform strong{color:#18384d!important;text-shadow:none!important;opacity:1!important}
+.content-panel .hajj-platform .hajj-welcome{background:linear-gradient(135deg,#e8f3f4,#f4f7f8)!important;border:1px solid #b8cbd3!important}
+.content-panel .hajj-platform .hajj-welcome h3{color:#123f55!important}
+.content-panel .hajj-platform .hajj-official-note{color:#244e61!important}
+.content-panel .hajj-platform .hajj-safety-note{color:#18384d!important;background:#fff7df!important;border:1px solid #dfc477!important;padding:14px;border-radius:12px}
+.content-panel .hajj-platform .hajj-action-links .button.primary{color:#142b38!important;background:#d8b66a!important}
+.content-panel .hajj-platform .hajj-action-links .button.outline{color:#123f67!important;background:#edf4f8!important;border-color:#b8cbd3!important}
+.content-panel .hajj-platform .hajj-media-launch{background:#eaf1f5!important;color:#18384d!important}
