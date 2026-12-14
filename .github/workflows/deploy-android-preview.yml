@@ -1,0 +1,32 @@
+name: Deploy Android branch preview
+
+on:
+  push:
+    branches:
+      - android-mobile
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript and mobile metadata
+        run: |
+          node --check app.js
+          node --check worker/index.js
+          node --check 'functions/api/[[path]].js'
+          node --check mobile/scripts/copy-web.mjs
+          node --check mobile/scripts/install-native.mjs
+          node -e "JSON.parse(require('fs').readFileSync('mobile/package.json','utf8')); JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('JSON files valid')"
+      - name: Deploy isolated Pages preview
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy . --project-name=dalilek-anrsh --branch=android-mobile
