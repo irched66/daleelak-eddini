@@ -1171,3 +1171,10 @@ body{
 
 /* Daily routine: clear, persistent interactive checklist */
 .daily-list label{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;padding:12px 10px;border-radius:10px;transition:background .2s ease,color .2s ease}.daily-list label:active{background:rgba(242,139,130,.12)}.daily-list .daily-check{width:20px;height:20px;min-width:20px;accent-color:#e87979;cursor:pointer}.daily-list label.daily-done{background:rgba(242,139,130,.09)}
+
+
+/* Blinking stop-adhan control directly below the active prayer clock. */
+.prayer-item .stop-adhan-card{display:block;width:100%;min-height:38px;margin:7px 0 0;padding:7px 9px;border:1px solid #ef8b8b;border-radius:9px;background:#8f2525;color:#fff;font:inherit;font-size:13px;font-weight:800;animation:adhan-stop-blink 1s steps(2,end) infinite;cursor:pointer}
+.prayer-item .stop-adhan-card[hidden]{display:none!important}
+@keyframes adhan-stop-blink{50%{opacity:.35;box-shadow:0 0 0 3px #ef8b8b55}}
+@media(prefers-reduced-motion:reduce){.prayer-item .stop-adhan-card{animation:none}}
