@@ -498,7 +498,27 @@ function renderManualPrayerControls(){
 
 function cleanTime(v){return (v||"").split(" ")[0]}
 function minutes(v){const [h,m]=cleanTime(v).split(":").map(Number);return h*60+m}
-function renderPrayer(data){data=applyManualPrayerTimes(data);state.times=data;const now=new Date(),current=algeriaMinutesNow();let next=PRAYERS.filter(([n,k])=>k!=="Sunrise").find(([n,k])=>minutes(data.timings[k])>current);if(!next)next=["الفجر","Fajr"];$("#nextPrayer").textContent="الصلاة القادمة: "+next[0]+" · "+cleanTime(data.timings[next[1]]);$("#prayerGrid").innerHTML=PRAYERS.map(([name,key])=>{const active=key===next[1];const symbols={Fajr:'🌅',Sunrise:'☀️',Dhuhr:'🌞',Asr:'🌤️',Maghrib:'🌇',Isha:'🌙'};return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+name+'</strong><span>'+cleanTime(data.timings[key])+'</span></div>'}).join("");$("#prayerStrip").innerHTML=PRAYERS.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+name+' '+cleanTime(data.timings[key])+'</span>').join("");$("#prayerNote").textContent="مواقيت "+(data.date?.readable||"اليوم")+" · طريقة الحساب: "+state.method+" · يرجى مطابقتها مع الرزنامة الرسمية المحلية.";updatePrayerDisplay()}
+function renderPrayer(data){
+ data=applyManualPrayerTimes(data);state.times=data;const current=algeriaMinutesNow();
+ let next=PRAYERS.filter(([n,k])=>k!=="Sunrise").find(([n,k])=>minutes(data.timings[k])>current);if(!next)next=["الفجر","Fajr"];
+ const lang=document.documentElement.lang||"ar";
+ const labels={
+  ar:{Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء",accept:"تقبّل الله صلاة",verse:"إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا",next:"الصلاة القادمة"},
+  fr:{Fajr:"Fajr",Sunrise:"Lever du soleil",Dhuhr:"Dhohr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Icha",accept:"Qu’Allah accepte la prière de",verse:"La prière demeure, pour les croyants, une prescription à des temps déterminés.",next:"Prochaine prière"},
+  en:{Fajr:"Fajr",Sunrise:"Sunrise",Dhuhr:"Dhuhr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha",accept:"May Allah accept the",verse:"Indeed, prayer has been decreed upon the believers a decree of specified times.",next:"Next prayer"}
+ }[lang]||null;
+ const t=labels||{Fajr:"Fajr",Sunrise:"Sunrise",Dhuhr:"Dhuhr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha",accept:"May Allah accept the",verse:"Indeed, prayer has been decreed upon the believers a decree of specified times.",next:"Next prayer"};
+ $("#nextPrayer").textContent=t.next+": "+t[next[1]]+" · "+cleanTime(data.timings[next[1]]);
+ const symbols={Fajr:'🌅',Sunrise:'☀️',Dhuhr:'🌞',Asr:'🌤️',Maghrib:'🌇',Isha:'🌙'};
+ $("#prayerGrid").innerHTML=PRAYERS.map(([name,key])=>{
+  const active=key===next[1],prayerName=t[key]||name,isPrayer=key!=="Sunrise";
+  const acceptance=lang==="ar"?"تقبّل الله":lang==="fr"?"Qu’Allah l’accepte":"May Allah accept it";
+  const verse=lang==="ar"?t.verse:"﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا﴾<small class=\"prayer-verse-translation\">"+t.verse+"</small>";
+  return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+prayerName+'</strong><span class="prayer-time">'+cleanTime(data.timings[key])+'</span>'+(isPrayer?'<div class="prayer-accept">'+(lang==="ar"?"صلاة "+prayerName+" · "+acceptance:acceptance+" "+prayerName)+ '</div><div class="prayer-verse">'+verse+'</div>':'')+'</div>';
+ }).join("");
+ $("#prayerStrip").innerHTML=PRAYERS.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+(t[key]||name)+' '+cleanTime(data.timings[key])+'</span>').join("");
+ $("#prayerNote").textContent="مواقيت "+(data.date?.readable||"اليوم")+" · طريقة الحساب: "+state.method+" · يرجى مطابقتها مع الرزنامة الرسمية المحلية.";updatePrayerDisplay()
+}
 async function downloadPrayerWeekOffline(){
  const status=$("#locationStatus"),button=$("#downloadPrayerWeek");
  if(button)button.disabled=true;
