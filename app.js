@@ -141,7 +141,7 @@ const ADHAN_VOICES={
  egyptFajr:{label:"أذان الفجر · الجزائر",labelFr:"Adhan du Fajr · Algérie",labelEn:"Fajr Adhan · Algeria",url:"https://raw.githubusercontent.com/Kiwifu/adhan-mp3/main/"+encodeURIComponent("Adhan_Fajr_Algeria_(أذان_الفجر_الجزائر).mp3"),credit:"تسجيل أذان الفجر من الجزائر · مجموعة Kiwifu/adhan-mp3."}
 };
 let adhanPlayingPrayerKey=null;
-function syncPrayerStopButtons(){document.querySelectorAll("[data-prayer-stop]").forEach(button=>{button.hidden=adhanAudio.paused||button.dataset.prayerStop!==adhanPlayingPrayerKey;});const heroButton=$("#heroStopAdhan");if(heroButton)heroButton.hidden=adhanAudio.paused||!adhanPlayingPrayerKey;}
+function syncPrayerStopButtons(){document.querySelectorAll("[data-prayer-stop]").forEach(button=>{button.hidden=adhanAudio.paused||button.dataset.prayerStop!==adhanPlayingPrayerKey;});const heroButton=$("#heroStopAdhan");if(heroButton){heroButton.hidden=false;heroButton.disabled=adhanAudio.paused||!adhanPlayingPrayerKey;heroButton.setAttribute("aria-label",adhanAudio.paused?"لا يوجد أذان قيد التشغيل":"إيقاف الأذان");}}
 let selectedAdhanVoice=localStorage.getItem("daleel-adhan-voice")||"sabah";
 if(!ADHAN_VOICES[selectedAdhanVoice])selectedAdhanVoice="classic";
 const adhanAudio=new Audio(ADHAN_VOICES[selectedAdhanVoice].url);adhanAudio.preload="auto";
