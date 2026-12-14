@@ -977,9 +977,9 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   const adhan=$id("prayerAdhanEnabled"),iqama=$id("prayerIqamaEnabled"),delay=$id("prayerIqamaDelay");
   if(adhan)adhan.checked=adhanEnabled;if(iqama)iqama.checked=iqamaEnabled;if(delay)delay.value=String(iqamaDelayMinutes);
   const voice=$id("prayerAdhanVoice");if(voice)voice.value=localStorage.getItem("daleel-adhan-voice")||"sabah";
-  $id("prayerSettingsShortcut")?.addEventListener("click",()=>{const body=$id("prayerSettingsBody"),panel=$id("prayerSettingsPanel");if(body)body.hidden=false;applyLanguage();panel?.scrollIntoView({behavior:"smooth",block:"start"});$id("prayerCountry")?.focus({preventScroll:true})});
-  $id("prayerSettingsToggle")?.addEventListener("click",()=>{const body=$id("prayerSettingsBody");body.hidden=!body.hidden;applyLanguage()});
-  $id("closePrayerSettings")?.addEventListener("click",()=>{const body=$id("prayerSettingsBody");if(body)body.hidden=true;applyLanguage();$id("prayerSettingsPanel")?.scrollIntoView({behavior:"smooth",block:"start"});});
+  $id("prayerSettingsShortcut")?.addEventListener("click",()=>{const body=$id("prayerSettingsBody"),panel=$id("prayerSettingsPanel"),toggle=$id("prayerSettingsToggle");if(body)body.hidden=false;if(toggle)toggle.setAttribute("aria-expanded","true");applyLanguage();panel?.scrollIntoView({behavior:"smooth",block:"start"});$id("prayerCountry")?.focus({preventScroll:true})});
+  $id("prayerSettingsToggle")?.addEventListener("click",()=>{const body=$id("prayerSettingsBody"),toggle=$id("prayerSettingsToggle");body.hidden=!body.hidden;if(toggle)toggle.setAttribute("aria-expanded",String(!body.hidden));applyLanguage()});
+  $id("closePrayerSettings")?.addEventListener("click",()=>{const body=$id("prayerSettingsBody"),toggle=$id("prayerSettingsToggle");if(body)body.hidden=true;if(toggle)toggle.setAttribute("aria-expanded","false");applyLanguage();$id("prayerSettingsPanel")?.scrollIntoView({behavior:"smooth",block:"start"});});
   $id("prayerApplyLocation")?.addEventListener("click",async()=>{
    const typedCountry=(countryManual?.value||"").trim(),countryValue=typedCountry||country?.value||"Algeria",cityValue=(city?.value||"").trim();
    if(!countryValue||!cityValue){$id("prayerSettingsStatus").textContent=currentLang==="ar"?"أدخل الدولة والمدينة أولاً.":"Enter both country and city first.";return}
