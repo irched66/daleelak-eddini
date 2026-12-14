@@ -1058,3 +1058,19 @@ body{
 #contentBody #prayerSettingsMount input,
 #contentBody #prayerSettingsMount button{visibility:visible!important;opacity:1!important}
 #contentBody #prayerSettingsMount .manual-prayer-row{display:grid!important;grid-template-columns:minmax(75px,1fr) minmax(120px,1.2fr)!important;gap:8px;align-items:center}
+
+
+/* Prayer calculation controls: readable stacked fields on phones and desktop. */
+#contentBody .prayer-method-settings{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
+  margin:16px 0;padding:16px;border:1px solid #d8b66a66;
+  border-radius:14px;background:#061f3066;text-align:right;
+}
+#contentBody .prayer-method-settings h4{margin:0 0 4px;color:var(--gold);font-size:16px}
+#contentBody .prayer-method-settings label{display:block;margin:6px 0 2px;color:var(--cream);font-size:14px}
+#contentBody .prayer-method-settings select{
+  display:block;width:100%;min-height:44px;margin:0 0 7px;padding:10px 12px;
+  border:1px solid #ffffff35;border-radius:10px;background:#06273b;color:var(--cream);
+  font:inherit;line-height:1.5;
+}
+#contentBody .prayer-method-settings .small-note{margin:4px 0 0;line-height:1.8}
