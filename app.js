@@ -478,15 +478,17 @@ function applyManualPrayerTimes(data){
 }
 function renderManualPrayerControls(){
  const root=$("#manualPrayerRows");if(!root)return;
- const manual=getManualPrayerTimes();
- root.innerHTML=PRAYERS.filter(([,key])=>key!=="Sunrise").map(([name,key])=>'<label class="manual-prayer-row"><span>'+name+'</span><input type="time" data-manual-prayer="'+key+'" value="'+(manual[key]||"")+'" aria-label="الوقت اليدوي لصلاة '+name+'"><small>اتركه فارغاً لاستخدام الوقت التلقائي</small></label>').join("");
+ const manual=getManualPrayerTimes(),lang=document.documentElement.lang||"ar";
+ const names={ar:{Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"},fr:{Fajr:"Fajr",Dhuhr:"Dhohr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Icha"},en:{Fajr:"Fajr",Dhuhr:"Dhuhr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha"}};
+ const auto={ar:"اتركه فارغاً لاستخدام الوقت التلقائي",fr:"Laisser vide pour utiliser le calcul automatique",en:"Leave blank to use automatic calculation"};
+ root.innerHTML=PRAYERS.filter(([,key])=>key!=="Sunrise").map(([name,key])=>'<label class="manual-prayer-row"><span data-prayer-key="'+key+'">'+(names[lang]?.[key]||name)+'</span><input type="time" data-manual-prayer="'+key+'" value="'+(manual[key]||"")+'" aria-label="'+(names[lang]?.[key]||name)+'"><small>'+auto[lang]+'</small></label>').join("");
  root.querySelectorAll("[data-manual-prayer]").forEach(input=>input.addEventListener("change",()=>{
   const values=getManualPrayerTimes(),key=input.dataset.manualPrayer;
   if(input.value)values[key]=input.value;else delete values[key];
   try{localStorage.setItem(manualPrayerStorageKey(),JSON.stringify(values))}catch{}
   if(state.times)renderPrayer(state.times);
   const status=$("#manualPrayerStatus");
-  if(status)status.textContent=input.value?"تم حفظ التوقيت اليدوي لهذا اليوم وهذه المدينة.":"تمت استعادة التوقيت التلقائي لهذه الصلاة.";
+  if(status)status.textContent=input.value?({ar:"تم حفظ التوقيت اليدوي لهذا اليوم وهذه المدينة.",fr:"Heure manuelle enregistrée pour aujourd’hui et cette ville.",en:"Manual time saved for today and this city."}[lang]):({ar:"تمت استعادة التوقيت التلقائي لهذه الصلاة.",fr:"Calcul automatique rétabli pour cette prière.",en:"Automatic time restored for this prayer."}[lang]);
  }));
 }
 
@@ -863,6 +865,10 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   if(countrySelect){const names={Algeria:["الجزائر","Algérie","Algeria"],France:["فرنسا","France","France"],"Saudi Arabia":["السعودية","Arabie saoudite","Saudi Arabia"],Morocco:["المغرب","Maroc","Morocco"],Tunisia:["تونس","Tunisie","Tunisia"],Egypt:["مصر","Égypte","Egypt"],"United Kingdom":["المملكة المتحدة","Royaume-Uni","United Kingdom"],"United States":["الولايات المتحدة","États-Unis","United States"],Turkey:["تركيا","Turquie","Türkiye"],Other:["دولة أخرى","Autre pays","Other country"]};for(const option of countrySelect.options){const row=names[option.value];if(row)option.text=row[currentLang==="ar"?0:currentLang==="fr"?1:2]}}
   const toggle=$id("prayerSettingsToggle");if(toggle)toggle.textContent=$id("prayerSettingsBody").hidden?tr("show"):tr("hide");
   document.querySelectorAll(".manual-prayer-row small").forEach(el=>el.textContent=currentLang==="ar"?"اتركه فارغاً لاستخدام الوقت التلقائي":currentLang==="fr"?"Laisser vide pour utiliser le calcul automatique":"Leave blank to use automatic calculation");
+  const prayerNames={ar:{Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"},fr:{Fajr:"Fajr",Dhuhr:"Dhohr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Icha"},en:{Fajr:"Fajr",Dhuhr:"Dhuhr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha"}};
+  document.querySelectorAll("[data-prayer-key]").forEach(el=>{const key=el.dataset.prayerKey;el.textContent=prayerNames[currentLang]?.[key]||key});
+  const alertNames={ar:{Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"},fr:{Fajr:"Fajr",Dhuhr:"Dhohr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Icha"},en:{Fajr:"Fajr",Dhuhr:"Dhuhr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha"}};
+  document.querySelectorAll(".prayer-alert-row strong").forEach(el=>{const key=el.closest("[data-prayer]")?.dataset.prayer;if(key)el.textContent=alertNames[currentLang]?.[key]||key});
  }
  function manualAdhanKey(){return "daleel-manual-adhan-times-v1:"+manualPrayerStorageKey().split(":").slice(-2).join(":")}
  function getManualAdhanTimes(){try{return JSON.parse(localStorage.getItem(manualAdhanKey())||"{}")}catch{return {}}}
