@@ -33,7 +33,7 @@ npx cap open android
 - `PrayerAlarm.scheduleEvents({events})`
 - `PrayerAlarm.cancelAll()`
 
-كل عنصر صلاة: `{key, name, hour, minute, adhan, iqama, delay}`.
+كل حدث مجدول: `{id, at, prayer, type}`؛ `at` توقيت Unix بالميلي ثانية، و`type` إما `adhan` أو `iqama`. يتم جلب مواقيت الأيام السبعة القادمة من واجهة التقويم عند فتح التطبيق أو تحديث المواقيت.
 
 ## ما لم يكتمل بعد
 
