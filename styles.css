@@ -1163,3 +1163,8 @@ body{
 .audio-offline-library hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .audio-offline-library h4{color:var(--gold);margin:14px 0 8px}
 @media(max-width:480px){.audio-library-grid{grid-template-columns:minmax(0,1fr) 54px}.audio-reciter-avatar{width:52px;height:52px}}
+
+
+/* Follow-along Quran recitation highlight */
+#surahText .ayah{transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease;scroll-margin:35vh;}
+#surahText .ayah.ayah-reading-active{background:rgba(255,112,112,.13);border-bottom:2px solid #f28b82;box-shadow:inset 3px 0 0 #f28b82;border-radius:8px;}
