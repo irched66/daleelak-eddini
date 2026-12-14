@@ -18,7 +18,7 @@ const permissions = [
 ];
 for (const permission of permissions) {
   const name = permission.match(/android:name="([^"]+)"/)[1];
-  if (!manifest.includes(name)) manifest = manifest.replace('</manifest>', permission + '\\n</manifest>');
+  if (!manifest.includes(name)) manifest = manifest.replace('</manifest>', permission + '\n</manifest>');
 }
 const receivers = `
         <receiver android:name="dz.anrsh.daleelak.PrayerAlarmReceiver" android:enabled="true" android:exported="false" />
@@ -32,7 +32,7 @@ const receivers = `
         </receiver>
 `;
 if (!manifest.includes('dz.anrsh.daleelak.PrayerAlarmReceiver')) {
-  manifest = manifest.replace('</application>', receivers + '\\n    </application>');
+  manifest = manifest.replace('</application>', receivers + '\n    </application>');
 }
 writeFileSync(manifestPath, manifest);
 console.log('Installed native prayer alarm sources and merged manifest permissions/receivers.');
