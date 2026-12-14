@@ -1167,4 +1167,4 @@ body{
 
 /* Follow-along Quran recitation highlight */
 #surahText .ayah{transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease;scroll-margin:35vh;}
-#surahText .ayah.ayah-reading-active{background:rgba(255,112,112,.13);border-bottom:2px solid #f28b82;box-shadow:inset 3px 0 0 #f28b82;border-radius:8px;}
+#surahText .ayah{position:relative;overflow:hidden;}#surahText .ayah.ayah-reading-active{background:rgba(255,112,112,.10);border-bottom:2px solid #f7c2c0;box-shadow:inset 3px 0 0 #f7c2c0;border-radius:8px;}#surahText .ayah.ayah-reading-active::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:3px;background:#f28b82;transform:scaleX(var(--reading-progress,0));transform-origin:left center;transition:transform .12s linear;pointer-events:none;}
