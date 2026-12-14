@@ -81,12 +81,7 @@
           <div class="prayer-display-city"><span aria-hidden="true">📍</span><span id="prayerHeroCity">قسنطينة</span></div>
         </div>
         <div class="prayer-display-next" id="prayerHeroNext">الصلاة القادمة: --:--</div>
-        <div class="prayer-display-controls">
-          <button id="prayerHeroAdhanToggle" class="prayer-display-main-button" type="button" aria-pressed="true">إيقاف الأذان</button>
-          <button id="prayerHeroMute" class="prayer-display-mute" type="button" aria-pressed="false"><span id="prayerHeroMuteIcon" aria-hidden="true">🔊</span><span id="prayerHeroMuteText">كتم الصوت</span></button>
-          <label class="prayer-display-volume" for="prayerHeroVolume"><span>مستوى الصوت</span><input id="prayerHeroVolume" type="range" min="0" max="100" value="100" step="5"></label>
-        </div>
-        <p class="prayer-display-note">يعمل التنبيه عند بقاء المنصة مفتوحة؛ قد تمنع إعدادات الهاتف أو المتصفح التشغيل في الخلفية.</p>
+
       </div>
       <div class="section-heading">
         <div><p class="eyebrow">على موعد مع الصلاة</p><h2 id="prayerTitle">مواقيت الصلاة</h2></div>
@@ -116,72 +111,8 @@
       <button class="service-card" data-panel="fasting"><span>☼</span><strong>الصيام</strong><small>أحكام وتذكير</small></button>
       <button class="service-card" data-panel="travelDua"><span>✈</span><strong>دعاء السفر</strong><small>أدعية مأثورة</small></button>
       <button class="service-card" data-panel="archive"><span>▤</span><strong>الأرشيف</strong><small>المكتبة الدينية</small></button>
-      <button class="service-card" data-panel="settings"><span>⚙️</span><strong>الإعدادات</strong><small>طريقة الحساب والمذهب</small></button>
-      <button class="service-card" data-panel="notifications"><span>🔔</span><strong>الإشعارات</strong><small>الأذان والإقامة والموقع والتنبيهات</small></button>
       <div class="service-card radio-card" style="grid-column:1/-1"><span>📻</span><strong>إذاعة القرآن الكريم السعودية</strong><small>بث مباشر · اضغط تشغيل للاستماع</small><audio id="quranRadioPlayer" controls preload="none" playsinline aria-label="مشغل إذاعة القرآن الكريم السعودية"></audio><p id="quranRadioStatus" class="radio-status" role="status" aria-live="polite">جارٍ تجهيز البث المباشر…</p><a class="radio-official-link" href="https://radioplus.sba.sa/ar/live/4" target="_blank" rel="noopener noreferrer">فتح البث الرسمي عبر منصة الإذاعات السعودية</a><script>(()=>{const start=()=>{const audio=document.getElementById("quranRadioPlayer"),status=document.getElementById("quranRadioStatus");if(!audio||!status)return;const stream="https://live.kwikmotion.com/sbrksaquranradiolive/srpksaquranradio/playlist.m3u8";const say=t=>status.textContent=t;audio.addEventListener("playing",()=>say("البث يعمل الآن — إذاعة القرآن الكريم السعودية."));audio.addEventListener("waiting",()=>say("جارٍ تحميل البث…"));audio.addEventListener("error",()=>say("تعذر تشغيل البث داخل هذا المتصفح. استخدم رابط الإذاعة الرسمي أدناه."));if(window.Hls&&Hls.isSupported()){const hls=new Hls({enableWorker:true,lowLatencyMode:true,backBufferLength:30});hls.loadSource(stream);hls.attachMedia(audio);hls.on(Hls.Events.MANIFEST_PARSED,()=>say("البث جاهز. اضغط تشغيل للاستماع."));hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal){say("تعذر الاتصال بالبث المباشر. افتح المصدر الرسمي أدناه.");hls.destroy();}});audio.addEventListener("play",()=>{try{hls.startLoad()}catch{}},{once:true});}else if(audio.canPlayType("application/vnd.apple.mpegurl")){audio.src=stream;say("البث جاهز. اضغط تشغيل للاستماع.");}else{say("هذا المتصفح لا يدعم صيغة البث. افتح الإذاعة من المصدر الرسمي أدناه.");}};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();})();</script></div>
     </section>
-
-    <div id="prayerSettingsParking" hidden>
-      <details class="adhan-quick-access" open>
-        <summary>🔔 الإشعارات وإعدادات الصلاة <span>إظهار / إغلاق</span></summary>
-        <div class="adhan-quick-content">
-        <section class="notification-settings" aria-labelledby="prayerNotificationHeading">
-          <strong id="prayerNotificationHeading">🔔 إشعارات مواقيت الصلاة</strong>
-          <p class="small-note">فعّل إذن الإشعارات ليعرض الهاتف تنبيهاً عند دخول وقت الصلاة. يمكنك ضبط الأذان والإقامة لكل صلاة أدناه.</p>
-          <button id="enablePrayerNotifications" class="button primary" type="button">تفعيل إشعارات الصلاة</button>
-          <p id="prayerNotificationStatus" class="small-note" role="status" aria-live="polite">لم يتم التحقق من إذن الإشعارات بعد.</p>
-          <button id="nativeAlarmSetup" class="button outline" type="button">تهيئة تنبيهات Android الأصلية</button>
-          <p id="nativeAlarmStatus" class="small-note" role="status" aria-live="polite">تعمل هذه الخاصية في نسخة Android بعد تثبيتها ومنح الأذونات المطلوبة.</p>
-          <label class="adhan-quick-toggle"><input id="stopAdhanOnFlip" type="checkbox"> إسكات الأذان عند قلب الهاتف على الشاشة</label>
-          <p class="small-note">في تطبيق Android، يؤدي وضع الهاتف على وجهه إلى إيقاف الأذان الجاري فقط؛ تبقى مواعيد الصلوات التالية مجدولة.</p>
-        </section>
-        <label class="adhan-quick-label" for="adhanQuickVoice">صوت الأذان</label>
-        <select id="adhanQuickVoice" aria-label="اختيار صوت الأذان">
-          <option value="classic">أذان كلاسيكي</option>
-          <option value="aqib">Aaqib Azeez</option>
-          <option value="medina">أذان المسجد النبوي</option>
-          <option value="muslim">أذان بصوت مؤذن</option>
-          <option value="sabah">صباح فخري</option>
-          <option value="short">نداء الأذان القصير</option><option value="azanFull">أذان كامل · تسجيل مستقل (3 دقائق)</option><option value="aliMulla">الشيخ علي أحمد ملا · مؤذن الحرم المكي</option><option value="faruq">فاروق عبدالرحمن حضراوي · الحرم المكي</option><option value="khaleelRaml">محمد خليل رمل · الحرم المكي</option><option value="qatami">ناصر القطامي · السعودية</option><option value="najie">ناجي قزاز · المسجد الأقصى</option><option value="mishary">مشاري راشد العفاسي · الكويت</option><option value="yasser">ياسر الدوسري · السعودية</option><option value="egyptFajr">أذان الفجر · الجزائر</option>
-        </select>
-        <div class="adhan-quick-actions">
-          <button id="adhanQuickTest" class="button primary" type="button">▶ تجربة الصوت</button>
-          <button id="downloadQuickAdhanOffline" class="button outline" type="button">⬇ تنزيل الأذان دون إنترنت</button>
-          
-        </div>
-        <p id="adhanQuickStatus" class="small-note" aria-live="polite">اختر الصوت ثم جرّبه. يُحفظ اختيارك تلقائياً.</p>
-        <div class="iqama-settings">
-          <strong>🕌 تنبيه إقامة الصلاة</strong>
-          <label class="adhan-quick-toggle"><input id="iqamaEnabled" type="checkbox" checked> تفعيل تنبيه الإقامة</label>
-          <label class="adhan-quick-label" for="iqamaDelay">المدة بعد الأذان</label>
-          <select id="iqamaDelay" aria-label="مدة الانتظار قبل الإقامة">
-            <option value="5">5 دقائق</option><option value="10" selected>10 دقائق</option><option value="15">15 دقيقة</option><option value="20">20 دقيقة</option><option value="30">30 دقيقة</option>
-          </select>
-          <h3>🔔 ضبط الأذان والإقامة يدوياً لكل صلاة</h3><p class="small-note">فعّل أو أوقف الأذان والإقامة لكل صلاة على حدة، وحدد مدة الانتظار قبل الإقامة. تُحفظ اختياراتك تلقائياً.</p><div id="prayerAlertRows" class="prayer-alert-list" aria-label="إعدادات الأذان والإقامة لكل صلاة"></div>
-          <p id="iqamaStatus" class="small-note" aria-live="polite">إعداد مستقل للأذان والإقامة لكل صلاة.</p>
-          <p class="small-note">عند انتهاء العدّاد يظهر إشعار وينطق الهاتف «حان وقت إقامة الصلاة» إذا كان الصوت العربي مدعوماً. هذا تنبيه للإقامة وليس تسجيلاً شرعياً لصيغة الإقامة.</p>
-        </div>
-        <details class="location-settings" open>
-          <summary>📍 GPS أو اختيار الموقع يدوياً</summary>
-          <p class="small-note">افتح هذه الخانة عند الانتقال إلى مدينة أخرى. حدّد موقعك عبر GPS لتحديث مواقيت الصلاة تلقائياً حسب مكانك الحالي، أو اختر الولاية يدوياً. لا يُطلب موقعك إلا عند الضغط على الزر.</p>
-          <div class="location-row">
-            <label for="city">الولاية / المدينة</label>
-            <select id="city" aria-label="اختر الولاية" title="اختر الولاية"></select>
-            <button id="gpsBtn" class="button outline" type="button">تحديد موقعي</button>
-            <button id="refreshPrayer" class="button outline" type="button">تحديث المواقيت</button>
-            <button id="downloadPrayerWeek" class="button outline" type="button">⬇ حفظ مواقيت 7 أيام دون إنترنت</button>
-          </div>
-          <p id="locationStatus" class="small-note" aria-live="polite">الموقع مضبوط على المدينة المختارة. اضغط «تحديد موقعي» لاستخدام GPS.</p>
-        </details>
-        <details class="location-settings manual-prayer-settings" open>
-          <summary>🕒 التعديل اليدوي لأوقات الصلاة</summary>
-          <p class="small-note">أدخل الوقت الصحيح لكل صلاة حسب الرزنامة المحلية أو إعلان المسجد. يُطبّق التعديل على الصلاة المختارة فقط، ويُحفظ لهذا اليوم ولهذه المدينة أو الموقع. اترك الخانة فارغة للعودة إلى الحساب التلقائي.</p>
-          <div id="manualPrayerRows" class="manual-prayer-list" aria-label="التعديل اليدوي لأوقات الصلوات الخمس"></div>
-          <p id="manualPrayerStatus" class="small-note" aria-live="polite">لا يؤثر التعديل اليدوي في أوقات بقية الصلوات.</p>
-        </details>
-        </div>
-      </details>
-    </div>
 
     <section id="contentPanel" class="panel content-panel" hidden aria-live="polite">
       <div class="section-heading"><h2 id="contentTitle">الخدمة</h2><button id="closePanel" class="button outline small" type="button">إغلاق</button></div>
