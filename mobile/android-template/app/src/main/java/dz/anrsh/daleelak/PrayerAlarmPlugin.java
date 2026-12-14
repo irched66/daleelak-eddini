@@ -49,25 +49,23 @@ public class PrayerAlarmPlugin extends Plugin {
   }
 
   @PluginMethod
-  public void scheduleDaily(PluginCall call) {
-    JSONArray prayers = call.getArray("prayers");
-    String timezone = call.getString("timezone", "Africa/Algiers");
-    if (prayers == null) { call.reject("قائمة مواقيت الصلاة غير موجودة"); return; }
+  public void scheduleEvents(PluginCall call) {
+    JSONArray events = call.getArray("events");
+    if (events == null || events.length() == 0) { call.reject("لا توجد مواعيد صلوات لجدولتها"); return; }
     AlarmManager manager = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
     if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) {
       call.reject("يلزم السماح بالتنبيهات الدقيقة من إعدادات Android");
       return;
     }
     try {
+      if (events.length() > 200) { call.reject("عدد التنبيهات يتجاوز الحد المسموح"); return; }
       JSONObject payload = new JSONObject();
-      payload.put("prayers", prayers);
-      payload.put("timezone", timezone);
-      payload.put("adhanEnabled", call.getBoolean("adhanEnabled", true));
-      payload.put("iqamaEnabled", call.getBoolean("iqamaEnabled", true));
+      payload.put("events", events);
+      PrayerAlarmScheduler.cancel(getContext());
       getContext().getSharedPreferences(PrayerAlarmScheduler.PREFS, Context.MODE_PRIVATE)
         .edit().putString(PrayerAlarmScheduler.KEY, payload.toString()).apply();
       PrayerAlarmScheduler.schedule(getContext());
-      JSObject result = new JSObject(); result.put("scheduled", true); result.put("daysAhead", 8);
+      JSObject result = new JSObject(); result.put("scheduled", true); result.put("events", events.length());
       call.resolve(result);
     } catch (Exception error) {
       call.reject("تعذر حفظ جدول الصلاة", error);
@@ -76,9 +74,9 @@ public class PrayerAlarmPlugin extends Plugin {
 
   @PluginMethod
   public void cancelAll(PluginCall call) {
+    PrayerAlarmScheduler.cancel(getContext());
     getContext().getSharedPreferences(PrayerAlarmScheduler.PREFS, Context.MODE_PRIVATE)
       .edit().remove(PrayerAlarmScheduler.KEY).apply();
-    PrayerAlarmScheduler.cancel(getContext());
     call.resolve();
   }
 }
