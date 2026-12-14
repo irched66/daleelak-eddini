@@ -268,7 +268,7 @@ async function syncNativePrayerSchedule(){
    for(const [name,key] of PRAYERS.filter(x=>x[1]!=="Sunrise")){
     const time=cleanTime(timings[key]||"");if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))continue;
     const at=zonedPrayerTimestamp(dateText,time,zone),cfg=prayerAlertSettings(key),eventBase=dateText+"-"+key;
-    if(adhanEnabled&&cfg.adhan&&at>Date.now()+1000)events.push({id:eventBase+"-adhan",at,prayer:name,type:"adhan"});
+    if(adhanEnabled&&cfg.adhan&&at>Date.now()+1000)events.push({id:eventBase+"-adhan",at,prayer:name,type:"adhan",audioUrl:ADHAN_VOICES[selectedAdhanVoice]?.url||"",volume:Math.max(0,Math.min(1,Number(localStorage.getItem("daleel-adhan-volume")??100)/100)),muted:localStorage.getItem("daleel-adhan-muted")==="1"});
     if(iqamaEnabled&&cfg.iqama){const iqamaAt=at+cfg.delay*60000;if(iqamaAt>Date.now()+1000)events.push({id:eventBase+"-iqama",at:iqamaAt,prayer:name,type:"iqama"})}
    }
   }
