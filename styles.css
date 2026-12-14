@@ -1178,3 +1178,8 @@ body{
 .prayer-item .stop-adhan-card[hidden]{display:none!important}
 @keyframes adhan-stop-blink{50%{opacity:.35;box-shadow:0 0 0 3px #ef8b8b55}}
 @media(prefers-reduced-motion:reduce){.prayer-item .stop-adhan-card{animation:none}}
+
+
+/* Blinking stop control directly under the large prayer clock. */
+.hero-stop-adhan{display:block;margin:9px auto 0;min-height:42px;padding:8px 16px;border:1px solid #ffaaaa;border-radius:12px;background:#9d2525;color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;animation:adhan-stop-blink 1s steps(2,end) infinite;box-shadow:0 0 0 2px #ef8b8b33}
+.hero-stop-adhan[hidden]{display:none!important}
