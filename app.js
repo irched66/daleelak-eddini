@@ -380,9 +380,39 @@ function updatePrayerHeroControls(){
  const quick=$("#adhanQuickEnabled");if(quick)quick.checked=adhanEnabled;
  const settings=$("#adhanEnabled");if(settings)settings.checked=adhanEnabled;
 }
+function manualPrayerStorageKey(){
+ const date=new Intl.DateTimeFormat("en-CA",{timeZone:ALGERIA_TIME_ZONE,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const place=state.locationMode==="gps"?(Number(state.lat).toFixed(3)+","+Number(state.lon).toFixed(3)):(state.wilayaCode||state.cityLatin||"city");
+ return "daleel-manual-prayer-times-v1:"+date+":"+place;
+}
+function getManualPrayerTimes(){
+ try{return JSON.parse(localStorage.getItem(manualPrayerStorageKey())||"{}")}catch{return {}}
+}
+function applyManualPrayerTimes(data){
+ const manual=getManualPrayerTimes();
+ const copy={...data,timings:{...data.timings}};
+ for(const key of ["Fajr","Dhuhr","Asr","Maghrib","Isha"]){
+  if(/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(manual[key]||"")))copy.timings[key]=manual[key];
+ }
+ return copy;
+}
+function renderManualPrayerControls(){
+ const root=$("#manualPrayerRows");if(!root)return;
+ const manual=getManualPrayerTimes();
+ root.innerHTML=PRAYERS.filter(([,key])=>key!=="Sunrise").map(([name,key])=>'<label class="manual-prayer-row"><span>'+name+'</span><input type="time" data-manual-prayer="'+key+'" value="'+(manual[key]||"")+'" aria-label="الوقت اليدوي لصلاة '+name+'"><small>اتركه فارغاً لاستخدام الوقت التلقائي</small></label>').join("");
+ root.querySelectorAll("[data-manual-prayer]").forEach(input=>input.addEventListener("change",()=>{
+  const values=getManualPrayerTimes(),key=input.dataset.manualPrayer;
+  if(input.value)values[key]=input.value;else delete values[key];
+  try{localStorage.setItem(manualPrayerStorageKey(),JSON.stringify(values))}catch{}
+  if(state.times)renderPrayer(state.times);
+  const status=$("#manualPrayerStatus");
+  if(status)status.textContent=input.value?"تم حفظ التوقيت اليدوي لهذا اليوم وهذه المدينة.":"تمت استعادة التوقيت التلقائي لهذه الصلاة.";
+ }));
+}
+document.addEventListener("DOMContentLoaded",renderManualPrayerControls);
 function cleanTime(v){return (v||"").split(" ")[0]}
 function minutes(v){const [h,m]=cleanTime(v).split(":").map(Number);return h*60+m}
-function renderPrayer(data){state.times=data;const now=new Date(),current=algeriaMinutesNow();let next=PRAYERS.filter(([n,k])=>k!=="Sunrise").find(([n,k])=>minutes(data.timings[k])>current);if(!next)next=["الفجر","Fajr"];$("#nextPrayer").textContent="الصلاة القادمة: "+next[0]+" · "+cleanTime(data.timings[next[1]]);$("#prayerGrid").innerHTML=PRAYERS.map(([name,key])=>{const active=key===next[1];const symbols={Fajr:'🌅',Sunrise:'☀️',Dhuhr:'🌞',Asr:'🌤️',Maghrib:'🌇',Isha:'🌙'};return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+name+'</strong><span>'+cleanTime(data.timings[key])+'</span></div>'}).join("");$("#prayerStrip").innerHTML=PRAYERS.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+name+' '+cleanTime(data.timings[key])+'</span>').join("");$("#prayerNote").textContent="مواقيت "+(data.date?.readable||"اليوم")+" · طريقة الحساب: "+state.method+" · يرجى مطابقتها مع الرزنامة الرسمية المحلية.";updatePrayerDisplay();checkAdhan()}
+function renderPrayer(data){data=applyManualPrayerTimes(data);state.times=data;const now=new Date(),current=algeriaMinutesNow();let next=PRAYERS.filter(([n,k])=>k!=="Sunrise").find(([n,k])=>minutes(data.timings[k])>current);if(!next)next=["الفجر","Fajr"];$("#nextPrayer").textContent="الصلاة القادمة: "+next[0]+" · "+cleanTime(data.timings[next[1]]);$("#prayerGrid").innerHTML=PRAYERS.map(([name,key])=>{const active=key===next[1];const symbols={Fajr:'🌅',Sunrise:'☀️',Dhuhr:'🌞',Asr:'🌤️',Maghrib:'🌇',Isha:'🌙'};return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+name+'</strong><span>'+cleanTime(data.timings[key])+'</span></div>'}).join("");$("#prayerStrip").innerHTML=PRAYERS.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+name+' '+cleanTime(data.timings[key])+'</span>').join("");$("#prayerNote").textContent="مواقيت "+(data.date?.readable||"اليوم")+" · طريقة الحساب: "+state.method+" · يرجى مطابقتها مع الرزنامة الرسمية المحلية.";updatePrayerDisplay();checkAdhan()}
 async function downloadPrayerWeekOffline(){
  const status=$("#locationStatus"),button=$("#downloadPrayerWeek");
  if(button)button.disabled=true;
