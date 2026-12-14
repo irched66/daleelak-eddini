@@ -24,13 +24,13 @@ npx cap open android
 
 ## التنبيهات الأصلية
 
-المكوّن الأصلي يوفّر حالة صلاحيات التنبيه، طلب إذن الإشعارات، فتح إعدادات Exact Alarms، جدولة مواقيت الصلاة والإقامة لمدة متحركة، واستعادة الجدولة بعد إعادة التشغيل وتغيير الوقت/المنطقة الزمنية.
+المكوّن الأصلي يوفّر حالة صلاحيات التنبيه، طلب إذن الإشعارات، فتح إعدادات Exact Alarms، جدولة أحداث مؤرخة للأذان والإقامة، واستعادة الأحداث المحفوظة بعد إعادة التشغيل وتغيير الوقت/المنطقة الزمنية. يجب تحديث قائمة الأيام القادمة عند تحديث المواقيت أو الإعدادات.
 
 الواجهة البرمجية الأصلية:
 - `PrayerAlarm.status()`
 - `PrayerAlarm.requestNotificationPermission()`
 - `PrayerAlarm.openExactAlarmSettings()`
-- `PrayerAlarm.scheduleDaily({prayers, timezone, adhanEnabled, iqamaEnabled})`
+- `PrayerAlarm.scheduleEvents({events})`
 - `PrayerAlarm.cancelAll()`
 
 كل عنصر صلاة: `{key, name, hour, minute, adhan, iqama, delay}`.
