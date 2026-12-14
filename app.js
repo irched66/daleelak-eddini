@@ -364,7 +364,13 @@ function updatePrayerDisplay(){
   const currentPrayer=[...prayerTimes].reverse().find(([,key])=>minutes(state.times.timings[key])<=current);
   $("#prayerHeroStatus").textContent=exact?"حان الآن وقت صلاة":currentPrayer?"وقت صلاة":"الصلاة القادمة";
   $("#prayerHeroName").textContent=(exact||currentPrayer||next)[0];
-  $("#prayerHeroNext").textContent="الصلاة القادمة: "+next[0];
+  const secondsNow=Number(new Intl.DateTimeFormat("en-GB",{timeZone:ALGERIA_TIME_ZONE,second:"2-digit",numberingSystem:"latn"}).format(now));
+  let remaining=minutes(state.times.timings[next[1]])*60-(current*60+secondsNow);
+  if(remaining<=0)remaining+=24*60*60;
+  const hh=String(Math.floor(remaining/3600)).padStart(2,"0"),mm=String(Math.floor((remaining%3600)/60)).padStart(2,"0"),ss=String(remaining%60).padStart(2,"0");
+  const countdown=language==="fr"?"Temps restant : ":language==="en"?"Time remaining: ":"المتبقي: ";
+  const nextLabel=language==="fr"?"Prochaine prière : ":language==="en"?"Next prayer: ":"الصلاة القادمة: ";
+  $("#prayerHeroNext").textContent=nextLabel+next[0]+" · "+countdown+hh+":"+mm+":"+ss;
  }else{
   $("#prayerHeroStatus").textContent="جارٍ تحميل مواقيت الصلاة";
   $("#prayerHeroName").textContent="دليلك الديني";
