@@ -290,9 +290,13 @@ async function syncNativePrayerSchedule(){
 
 function renderPrayerAlertSettings(){
  const root=$("#prayerAlertRows");if(!root)return;
+ const lang=document.documentElement.lang||"ar";
+ const labels={ar:{adhan:"الأذان",iqama:"الإقامة",after:"بعد",minutes:"د",aria:"مدة الإقامة لصلاة"},fr:{adhan:"Adhan",iqama:"Iqama",after:"Après",minutes:"min",aria:"Durée de l’iqama pour"},en:{adhan:"Adhan",iqama:"Iqama",after:"After",minutes:"min",aria:"Iqama delay for"}};
+ const t=labels[lang]||labels.ar;
+ const prayerLabels={ar:{Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"},fr:{Fajr:"Fajr",Dhuhr:"Dhohr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Icha"},en:{Fajr:"Fajr",Dhuhr:"Dhuhr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha"}};
  root.innerHTML=PRAYERS.filter(([,key])=>key!=="Sunrise").map(([name,key])=>{
-  const cfg=prayerAlertSettings(key);
-  return '<div class="prayer-alert-row" data-prayer="'+key+'"><strong>'+name+'</strong><label><input type="checkbox" data-alert="adhan" '+(cfg.adhan?"checked":"")+'> الأذان</label><label><input type="checkbox" data-alert="iqama" '+(cfg.iqama?"checked":"")+'> الإقامة</label><label class="prayer-delay">بعد <select data-alert="delay" aria-label="مدة الإقامة لصلاة '+name+'">'+[5,10,15,20,30,40,45,60].map(n=>'<option value="'+n+'" '+(cfg.delay===n?"selected":"")+'>'+n+' د</option>').join("")+'</select></label></div>';
+  const cfg=prayerAlertSettings(key),display=prayerLabels[lang]?.[key]||name;
+  return '<div class="prayer-alert-row" data-prayer="'+key+'"><strong>'+display+'</strong><label><input type="checkbox" data-alert="adhan" '+(cfg.adhan?"checked":"")+'> '+t.adhan+'</label><label><input type="checkbox" data-alert="iqama" '+(cfg.iqama?"checked":"")+'> '+t.iqama+'</label><label class="prayer-delay">'+t.after+' <select data-alert="delay" aria-label="'+t.aria+' '+display+'">'+[5,10,15,20,30,40,45,60].map(n=>'<option value="'+n+'" '+(cfg.delay===n?"selected":"")+'>'+n+' '+t.minutes+'</option>').join("")+'</select></label></div>';
  }).join("");
  root.querySelectorAll("[data-prayer]").forEach(row=>{
   const key=row.dataset.prayer;
