@@ -213,7 +213,70 @@ function prayerAlertSettings(key){
 function savePrayerAlertSetting(key,patch){
  const all=getPrayerAlertSettings();all[key]={...prayerAlertSettings(key),...patch};
  localStorage.setItem("daleel-prayer-alert-settings",JSON.stringify(all));
+ syncNativePrayerSchedule();
 }
+let nativePrayerSyncBusy=false;
+function nativePrayerPlugin(){return window.Capacitor?.Plugins?.PrayerAlarm||null}
+function zonedPrayerTimestamp(dateText,timeText,timeZone){
+ const [year,month,day]=dateText.split("-").map(Number),[hour,minute]=timeText.split(":").map(Number);
+ const target=Date.UTC(year,month-1,day,hour,minute,0);
+ let guess=target;
+ for(let i=0;i<3;i++){
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date(guess));
+  const v=k=>Number(parts.find(x=>x.type===k)?.value||0);
+  const represented=Date.UTC(v("year"),v("month")-1,v("day"),v("hour"),v("minute"),v("second"));
+  guess+=target-represented;
+ }
+ return guess;
+}
+async function syncNativePrayerSchedule(){
+ const native=nativePrayerPlugin();
+ if(!native||!state.times?.timings||nativePrayerSyncBusy)return;
+ nativePrayerSyncBusy=true;
+ try{
+  const status=await native.status();
+  if(!status?.exactAlarmAllowed||!status?.notificationsAllowed)return;
+  const zone=state.times?.meta?.timezone||"Africa/Algiers";
+  const today=prayerClockParts().date;
+  const [year,month,dayNum]=today.split("-").map(Number);
+  const months=[{year,month}],end=new Date(year,month-1,dayNum+6);
+  if(end.getMonth()+1!==month)months.push({year:end.getFullYear(),month:end.getMonth()+1});
+  const days=[];
+  for(const item of months){
+   const url=new URL("./api/prayer",location.href);
+   url.searchParams.set("kind","calendar");url.searchParams.set("year",String(item.year));url.searchParams.set("month",String(item.month));
+   url.searchParams.set("mode",state.locationMode||"city");
+   if(state.locationMode==="gps"){url.searchParams.set("latitude",String(state.lat));url.searchParams.set("longitude",String(state.lon))}
+   else{url.searchParams.set("city",state.cityLatin||"Constantine");url.searchParams.set("country","Algeria")}
+   url.searchParams.set("method",String(state.method));url.searchParams.set("school",String(state.school));
+   const response=await fetch(url.toString(),{cache:"no-store"});
+   if(!response.ok)throw Error("calendar");
+   const payload=await response.json();if(payload.code!==200||!Array.isArray(payload.data))throw Error("calendar");
+   days.push(...payload.data);
+  }
+  const events=[];
+  for(const day of days){
+   const raw=String(day.date?.gregorian?.date||""),match=raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+   if(!match)continue;
+   const dateText=match[3]+"-"+match[2]+"-"+match[1];
+   const dayDate=new Date(Number(match[3]),Number(match[2])-1,Number(match[1]));
+   const todayDate=new Date(year,month-1,dayNum);
+   const delta=Math.floor((dayDate-todayDate)/86400000);if(delta<0||delta>6)continue;
+   const timings={...(day.timings||{})};
+   if(dateText===today){const manual=getManualPrayerTimes();for(const key of ["Fajr","Dhuhr","Asr","Maghrib","Isha"])if(manual[key])timings[key]=manual[key]}
+   for(const [name,key] of PRAYERS.filter(x=>x[1]!=="Sunrise")){
+    const time=cleanTime(timings[key]||"");if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))continue;
+    const at=zonedPrayerTimestamp(dateText,time,zone),cfg=prayerAlertSettings(key),eventBase=dateText+"-"+key;
+    if(adhanEnabled&&cfg.adhan&&at>Date.now()+1000)events.push({id:eventBase+"-adhan",at,prayer:name,type:"adhan"});
+    if(iqamaEnabled&&cfg.iqama){const iqamaAt=at+cfg.delay*60000;if(iqamaAt>Date.now()+1000)events.push({id:eventBase+"-iqama",at:iqamaAt,prayer:name,type:"iqama"})}
+   }
+  }
+  if(events.length)await native.scheduleEvents({events});else await native.cancelAll();
+  const label=$("#nativeAlarmStatus");if(label)label.textContent="تمت جدولة "+events.length+" تنبيهاً أصلياً للأيام السبعة القادمة.";
+ }catch(error){const label=$("#nativeAlarmStatus");if(label)label.textContent="تعذر تحديث تنبيهات Android. افتح المنصة مع اتصال بالإنترنت ثم أعد المحاولة."}
+ finally{nativePrayerSyncBusy=false}
+}
+
 function renderPrayerAlertSettings(){
  const root=$("#prayerAlertRows");if(!root)return;
  root.innerHTML=PRAYERS.filter(([,key])=>key!=="Sunrise").map(([name,key])=>{
@@ -418,7 +481,7 @@ function renderManualPrayerControls(){
 document.addEventListener("DOMContentLoaded",renderManualPrayerControls);
 function cleanTime(v){return (v||"").split(" ")[0]}
 function minutes(v){const [h,m]=cleanTime(v).split(":").map(Number);return h*60+m}
-function renderPrayer(data){data=applyManualPrayerTimes(data);state.times=data;const now=new Date(),current=algeriaMinutesNow();let next=PRAYERS.filter(([n,k])=>k!=="Sunrise").find(([n,k])=>minutes(data.timings[k])>current);if(!next)next=["الفجر","Fajr"];$("#nextPrayer").textContent="الصلاة القادمة: "+next[0]+" · "+cleanTime(data.timings[next[1]]);$("#prayerGrid").innerHTML=PRAYERS.map(([name,key])=>{const active=key===next[1];const symbols={Fajr:'🌅',Sunrise:'☀️',Dhuhr:'🌞',Asr:'🌤️',Maghrib:'🌇',Isha:'🌙'};return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+name+'</strong><span>'+cleanTime(data.timings[key])+'</span></div>'}).join("");$("#prayerStrip").innerHTML=PRAYERS.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+name+' '+cleanTime(data.timings[key])+'</span>').join("");$("#prayerNote").textContent="مواقيت "+(data.date?.readable||"اليوم")+" · طريقة الحساب: "+state.method+" · يرجى مطابقتها مع الرزنامة الرسمية المحلية.";updatePrayerDisplay();checkAdhan()}
+function renderPrayer(data){data=applyManualPrayerTimes(data);state.times=data;const now=new Date(),current=algeriaMinutesNow();let next=PRAYERS.filter(([n,k])=>k!=="Sunrise").find(([n,k])=>minutes(data.timings[k])>current);if(!next)next=["الفجر","Fajr"];$("#nextPrayer").textContent="الصلاة القادمة: "+next[0]+" · "+cleanTime(data.timings[next[1]]);$("#prayerGrid").innerHTML=PRAYERS.map(([name,key])=>{const active=key===next[1];const symbols={Fajr:'🌅',Sunrise:'☀️',Dhuhr:'🌞',Asr:'🌤️',Maghrib:'🌇',Isha:'🌙'};return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+name+'</strong><span>'+cleanTime(data.timings[key])+'</span></div>'}).join("");$("#prayerStrip").innerHTML=PRAYERS.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+name+' '+cleanTime(data.timings[key])+'</span>').join("");$("#prayerNote").textContent="مواقيت "+(data.date?.readable||"اليوم")+" · طريقة الحساب: "+state.method+" · يرجى مطابقتها مع الرزنامة الرسمية المحلية.";updatePrayerDisplay();checkAdhan();syncNativePrayerSchedule()}
 async function downloadPrayerWeekOffline(){
  const status=$("#locationStatus"),button=$("#downloadPrayerWeek");
  if(button)button.disabled=true;
@@ -683,7 +746,7 @@ function populateWilayas(){const select=$("#city");select.innerHTML=WILAYAS.map(
 function initDaily(){const checks=$$(".daily-check");checks.forEach((c,i)=>{c.checked=localStorage.getItem("daleel-daily-"+new Date().toDateString()+"-"+i)==="1";c.addEventListener("change",()=>{localStorage.setItem("daleel-daily-"+new Date().toDateString()+"-"+i,c.checked?"1":"0");progress()})});function progress(){$("#dailyProgress").textContent=checks.filter(c=>c.checked).length+" / "+checks.length}progress()}
 function initInstall(){let promptEvent;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;$("#installBtn").hidden=false});async function install(){if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null}else alert(document.documentElement.lang==="fr"?"Dans le menu du navigateur, choisissez Ajouter à l’écran d’accueil ou Installer l’application.":document.documentElement.lang==="en"?"From your browser menu, choose Add to Home screen or Install app.":"من قائمة المتصفح اختر: إضافة إلى الشاشة الرئيسية أو تثبيت التطبيق.")}$("#installBtn").addEventListener("click",install);$("#dockInstall")?.addEventListener("click",install)}
 let prayerLoadDate=new Date().toDateString();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkAdhan();checkIqama();const today=new Date().toDateString();if(today!==prayerLoadDate){prayerLoadDate=today;loadPrayer()}}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkAdhan();checkIqama();syncNativePrayerSchedule();const today=new Date().toDateString();if(today!==prayerLoadDate){prayerLoadDate=today;loadPrayer()}}});
 document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(()=>{checkAdhan();checkIqama()},5000);populateWilayas();$("#city").addEventListener("change",e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";loadPrayer()});$("#gpsBtn").addEventListener("click",locate);$("#refreshPrayer").addEventListener("click",loadPrayer);$("#downloadPrayerWeek")?.addEventListener("click",downloadPrayerWeekOffline);$("#adhanQuickOpen")?.addEventListener("click",()=>openPanel("settings"));
  const notificationButton=$("#enablePrayerNotifications"),notificationStatus=$("#prayerNotificationStatus");
  const updateNotificationStatus=()=>{
@@ -699,10 +762,24 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   catch{notificationStatus.textContent="تعذر طلب الإذن. تحقق من إعدادات إشعارات المتصفح."}
  });
  updateNotificationStatus();
+
+ const nativeSetup=$("#nativeAlarmSetup");
+ nativeSetup?.addEventListener("click",async()=>{
+  const native=nativePrayerPlugin(),label=$("#nativeAlarmStatus");
+  if(!native){if(label)label.textContent="هذه الخاصية متاحة داخل تطبيق Android المثبت، وليست في المتصفح.";return}
+  try{
+   let permission=await native.status();
+   if(!permission.notificationsAllowed){await native.requestNotificationPermission();if(label)label.textContent="امنح إذن الإشعارات في نافذة Android ثم عُد إلى التطبيق."}
+   permission=await native.status();
+   if(!permission.exactAlarmAllowed){await native.openExactAlarmSettings();if(label)label.textContent="فعّل السماح بالتنبيهات الدقيقة لهذا التطبيق ثم عُد إليه."}
+   else if(permission.notificationsAllowed){await syncNativePrayerSchedule()}
+  }catch(error){if(label)label.textContent="تعذر فتح إعدادات التنبيه. تحقق من أذونات Android."}
+ });
+
  const iqamaToggle=$("#iqamaEnabled"),iqamaDelay=$("#iqamaDelay");
  renderPrayerAlertSettings();
- if(iqamaToggle){iqamaToggle.checked=iqamaEnabled;iqamaToggle.addEventListener("change",()=>{iqamaEnabled=iqamaToggle.checked;localStorage.setItem("daleel-iqama",iqamaEnabled?"1":"0");if(!iqamaEnabled)saveIqamaPending(null);else requestAdhanNotifications();updateIqamaStatus()})}
- if(iqamaDelay){iqamaDelay.value=String(iqamaDelayMinutes);iqamaDelay.addEventListener("change",()=>{iqamaDelayMinutes=Math.min(60,Math.max(1,Number(iqamaDelay.value)||10));localStorage.setItem("daleel-iqama-delay",String(iqamaDelayMinutes));const pending=getIqamaPending();Object.values(getIqamaPending()).forEach(p=>{const cfg=prayerAlertSettings(p.prayerKey);p.at=Date.now()+cfg.delay*60000});saveIqamaPending(getIqamaPending());updateIqamaStatus()})}
+ if(iqamaToggle){iqamaToggle.checked=iqamaEnabled;iqamaToggle.addEventListener("change",()=>{iqamaEnabled=iqamaToggle.checked;localStorage.setItem("daleel-iqama",iqamaEnabled?"1":"0");if(!iqamaEnabled)saveIqamaPending(null);else requestAdhanNotifications();updateIqamaStatus();syncNativePrayerSchedule()})}
+ if(iqamaDelay){iqamaDelay.value=String(iqamaDelayMinutes);iqamaDelay.addEventListener("change",()=>{iqamaDelayMinutes=Math.min(60,Math.max(1,Number(iqamaDelay.value)||10));localStorage.setItem("daleel-iqama-delay",String(iqamaDelayMinutes));syncNativePrayerSchedule();const pending=getIqamaPending();Object.values(getIqamaPending()).forEach(p=>{const cfg=prayerAlertSettings(p.prayerKey);p.at=Date.now()+cfg.delay*60000});saveIqamaPending(getIqamaPending());updateIqamaStatus()})}
  checkIqama();
  const heroAdhan=$("#prayerHeroAdhanToggle"),heroMute=$("#prayerHeroMute"),heroVolume=$("#prayerHeroVolume");
  if(heroAdhan)heroAdhan.addEventListener("click",()=>{adhanEnabled=!adhanEnabled;localStorage.setItem("daleel-adhan",adhanEnabled?"1":"0");if(!adhanEnabled){adhanAudio.pause();adhanAudio.currentTime=0}else requestAdhanNotifications().then(permission=>{const status=$("#adhanQuickStatus")||$("#adhanStatus");if(status&&permission==="granted")status.textContent="تم تفعيل الأذان والإشعارات. اضغط تجربة الصوت مرة واحدة للسماح بالتشغيل التلقائي."});const status=$("#adhanQuickStatus")||$("#adhanStatus");if(status)status.textContent=adhanEnabled?"تم تفعيل الأذان. اضغط تجربة الصوت مرة واحدة للسماح بالتشغيل التلقائي.":"تم إيقاف الأذان التلقائي.";updatePrayerHeroControls()});
