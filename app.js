@@ -194,9 +194,9 @@ function prayerAlertText(prayerName){
  const city=lang==="ar"?"مدينة قسنطينة وما جاورها":(lang==="fr"?"Constantine et ses environs":"Constantine and its surrounding areas");
  const p=(names[lang]||names.ar)[key]||prayerName;
  const copy={
-  ar:{title:"حان الآن وقت صلاة "+p,place:"في "+city,accept:"تقبّل الله صلاتكم بمزيد من الأجر والثواب",verse:"إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا"},
-  fr:{title:"C’est l’heure de la prière de "+p,place:"À "+city,accept:"Qu’Allah accepte vos prières et vous accorde davantage de récompense.",verse:"La prière demeure, pour les croyants, une prescription à des temps déterminés."},
-  en:{title:"It is time for "+p+" prayer",place:"In "+city,accept:"May Allah accept your prayers and grant you greater reward.",verse:"Indeed, prayer has been decreed upon the believers at specified times."}
+  ar:{title:"حان الآن وقت صلاة "+p,place:"في "+city},
+  fr:{title:"C’est l’heure de la prière de "+p,place:"À "+city},
+  en:{title:"It is time for "+p+" prayer",place:"In "+city}
  };
  return (copy[lang]||copy.ar);
 }
@@ -204,14 +204,12 @@ function showPrayerAlertCard(prayerName,eventKey){
  let card=document.getElementById("prayerTimeAlert");
  if(!card){
   card=document.createElement("section");card.id="prayerTimeAlert";card.className="prayer-time-alert";card.setAttribute("role","status");card.setAttribute("aria-live","assertive");
-  card.innerHTML='<div class="prayer-time-alert__shade"></div><div class="prayer-time-alert__content"><p class="prayer-time-alert__verse"></p><h2 class="prayer-time-alert__title"></h2><p class="prayer-time-alert__place"></p><p class="prayer-time-alert__accept"></p></div>';
+  card.innerHTML='<div class="prayer-time-alert__shade"></div><div class="prayer-time-alert__content"><h2 class="prayer-time-alert__title"></h2><p class="prayer-time-alert__place"></p></div>';
   document.body.appendChild(card);
  }
  const copy=prayerAlertText(prayerName);
- card.querySelector(".prayer-time-alert__verse").textContent=copy.verse;
  card.querySelector(".prayer-time-alert__title").textContent=copy.title;
  card.querySelector(".prayer-time-alert__place").textContent=copy.place;
- card.querySelector(".prayer-time-alert__accept").textContent=copy.accept;
  card.classList.add("is-visible");
  clearTimeout(prayerAlertHideTimer);
  if(!adhanAudio.paused){prayerAlertAudioKey=eventKey;}
@@ -543,18 +541,16 @@ function renderPrayer(data){
  let next=PRAYERS.filter(([n,k])=>k!=="Sunrise").find(([n,k])=>minutes(data.timings[k])>current);if(!next)next=["الفجر","Fajr"];
  const lang=document.documentElement.lang||"ar";
  const labels={
-  ar:{Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء",accept:"تقبّل الله صلاة",verse:"إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا",next:"الصلاة القادمة"},
-  fr:{Fajr:"Fajr",Sunrise:"Lever du soleil",Dhuhr:"Dhohr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Icha",accept:"Qu’Allah accepte la prière de",verse:"La prière demeure, pour les croyants, une prescription à des temps déterminés.",next:"Prochaine prière"},
-  en:{Fajr:"Fajr",Sunrise:"Sunrise",Dhuhr:"Dhuhr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha",accept:"May Allah accept the",verse:"Indeed, prayer has been decreed upon the believers a decree of specified times.",next:"Next prayer"}
+  ar:{Fajr:"الفجر",Sunrise:"الشروق",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء",next:"الصلاة القادمة"},
+  fr:{Fajr:"Fajr",Sunrise:"Lever du soleil",Dhuhr:"Dhohr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Icha",next:"Prochaine prière"},
+  en:{Fajr:"Fajr",Sunrise:"Sunrise",Dhuhr:"Dhuhr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha",next:"Next prayer"}
  }[lang]||null;
- const t=labels||{Fajr:"Fajr",Sunrise:"Sunrise",Dhuhr:"Dhuhr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha",accept:"May Allah accept the",verse:"Indeed, prayer has been decreed upon the believers a decree of specified times.",next:"Next prayer"};
+ const t=labels||{Fajr:"Fajr",Sunrise:"Sunrise",Dhuhr:"Dhuhr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha",next:"Next prayer"};
  $("#nextPrayer").textContent=t.next+": "+t[next[1]]+" · "+cleanTime(data.timings[next[1]]);
  const symbols={Fajr:'🌅',Sunrise:'☀️',Dhuhr:'🌞',Asr:'🌤️',Maghrib:'🌇',Isha:'🌙'};
  $("#prayerGrid").innerHTML=PRAYERS.map(([name,key])=>{
-  const active=key===next[1],prayerName=t[key]||name,isPrayer=key!=="Sunrise";
-  const acceptance=lang==="ar"?"تقبّل الله":lang==="fr"?"Qu’Allah l’accepte":"May Allah accept it";
-  const verse=lang==="ar"?t.verse:"﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا﴾<small class=\"prayer-verse-translation\">"+t.verse+"</small>";
-  return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+prayerName+'</strong><span class="prayer-time">'+cleanTime(data.timings[key])+'</span>'+(isPrayer?'<div class="prayer-accept">'+(lang==="ar"?"صلاة "+prayerName+" · "+acceptance:acceptance+" "+prayerName)+ '</div><div class="prayer-verse">'+verse+'</div>':'')+'</div>';
+  const active=key===next[1],prayerName=t[key]||name;
+  return '<div class="prayer-item '+(active?"active":"")+'"><span class="prayer-icon" aria-hidden="true">'+symbols[key]+'</span><strong>'+prayerName+'</strong><span class="prayer-time">'+cleanTime(data.timings[key])+'</span></div>';
  }).join("");
  $("#prayerStrip").innerHTML=PRAYERS.map(([name,key])=>'<span class="'+(key===next[1]?"active":"")+'">'+(t[key]||name)+' '+cleanTime(data.timings[key])+'</span>').join("");
  $("#prayerNote").textContent="مواقيت "+(data.date?.readable||"اليوم")+" · طريقة الحساب: "+state.method+" · يرجى مطابقتها مع الرزنامة الرسمية المحلية.";updatePrayerDisplay()
