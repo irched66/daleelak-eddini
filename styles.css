@@ -1140,3 +1140,15 @@ body{
 #prayerSettingsPanel{display:block!important;visibility:visible!important;opacity:1!important;scroll-margin-top:16px}
 #prayerSettingsBody[hidden]{display:none!important}
 @media(max-width:560px){.prayer-settings-shortcut{font-size:15px;min-height:54px;margin-top:12px}}
+
+
+/* Prayer-time alert: Medina backdrop, Quran verse, local city and short post-adhan hold. */
+.prayer-time-alert{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:22px;background-image:url("https://commons.wikimedia.org/wiki/Special:FilePath/Green_Dome,_Masjid_Al_Nabawi.jpg?width=1600");background-position:center;background-size:cover;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility .35s ease}
+.prayer-time-alert.is-visible{opacity:1;visibility:visible;pointer-events:auto}
+.prayer-time-alert__shade{position:absolute;inset:0;background:linear-gradient(145deg,rgba(3,19,31,.78),rgba(4,32,47,.57),rgba(3,18,29,.82))}
+.prayer-time-alert__content{position:relative;width:min(680px,100%);padding:clamp(22px,5vw,42px);border:1px solid rgba(232,199,126,.88);border-radius:22px;background:rgba(4,25,39,.67);box-shadow:0 18px 70px #0009;color:#fff;text-align:center;backdrop-filter:blur(3px)}
+.prayer-time-alert__verse{margin:0 0 22px;color:#f5d78e;font-size:clamp(19px,4vw,28px);font-weight:800;line-height:1.9}
+.prayer-time-alert__title{margin:0 0 8px;color:#fff;font-size:clamp(24px,5vw,38px);line-height:1.6}
+.prayer-time-alert__place{margin:0 0 18px;color:#f4d58c;font-size:clamp(17px,3.5vw,23px);font-weight:700}
+.prayer-time-alert__accept{margin:0;color:#fff;font-size:clamp(17px,3.5vw,23px);font-weight:700;line-height:1.9}
+@media(prefers-reduced-motion:reduce){.prayer-time-alert{transition:none}}
