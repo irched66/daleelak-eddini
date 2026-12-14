@@ -2,6 +2,16 @@ const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s
 const PRAYERS=[["الفجر","Fajr"],["الشروق","Sunrise"],["الظهر","Dhuhr"],["العصر","Asr"],["المغرب","Maghrib"],["العشاء","Isha"]];
 const WILAYAS=[["01","أدرار","Adrar"],["02","الشلف","Chlef"],["03","الأغواط","Laghouat"],["04","أم البواقي","Oum El Bouaghi"],["05","باتنة","Batna"],["06","بجاية","Bejaia"],["07","بسكرة","Biskra"],["08","بشار","Bechar"],["09","البليدة","Blida"],["10","البويرة","Bouira"],["11","تمنراست","Tamanrasset"],["12","تبسة","Tebessa"],["13","تلمسان","Tlemcen"],["14","تيارت","Tiaret"],["15","تيزي وزو","Tizi Ouzou"],["16","الجزائر","Algiers"],["17","الجلفة","Djelfa"],["18","جيجل","Jijel"],["19","سطيف","Setif"],["20","سعيدة","Saida"],["21","سكيكدة","Skikda"],["22","سيدي بلعباس","Sidi Bel Abbes"],["23","عنابة","Annaba"],["24","قالمة","Guelma"],["25","قسنطينة","Constantine"],["26","المدية","Medea"],["27","مستغانم","Mostaganem"],["28","المسيلة","M'Sila"],["29","معسكر","Mascara"],["30","ورقلة","Ouargla"],["31","وهران","Oran"],["32","البيض","El Bayadh"],["33","إليزي","Illizi"],["34","برج بوعريريج","Bordj Bou Arreridj"],["35","بومرداس","Boumerdes"],["36","الطارف","El Tarf"],["37","تندوف","Tindouf"],["38","تيسمسيلت","Tissemsilt"],["39","الوادي","El Oued"],["40","خنشلة","Khenchela"],["41","سوق أهراس","Souk Ahras"],["42","تيبازة","Tipaza"],["43","ميلة","Mila"],["44","عين الدفلى","Ain Defla"],["45","النعامة","Naama"],["46","عين تموشنت","Ain Temouchent"],["47","غرداية","Ghardaia"],["48","غليزان","Relizane"],["49","تيميمون","Timimoun"],["50","برج باجي مختار","Bordj Badji Mokhtar"],["51","أولاد جلال","Ouled Djellal"],["52","بني عباس","Beni Abbes"],["53","عين صالح","In Salah"],["54","عين قزام","In Guezzam"],["55","تقرت","Touggourt"],["56","جانت","Djanet"],["57","المغير","El M'Ghair"],["58","المنيعة","El Meniaa"],["59","أفلو","Aflou"],["60","بريكة","Barika"],["61","القنطرة","El Kantara"],["62","بئر العاتر","Bir El Ater"],["63","العريشة","El Aricha"],["64","قصر الشلالة","Ksar Chellala"],["65","عين وسارة","Ain Oussera"],["66","مسعد","Messaad"],["67","قصر البخاري","Ksar El Boukhari"],["68","بوسعادة","Bou Saada"],["69","الأبيض سيدي الشيخ","El Abiodh Sidi Cheikh"]];
 const state={lat:36.365,lon:6.6147,city:"قسنطينة",cityLatin:"Constantine",country:"Algeria",wilayaCode:"25",locationMode:"city",method:19,school:0,times:null};
+/* Restore the user's saved country, city and GPS coordinates before any prayer request. */
+try{
+ state.country=localStorage.getItem("daleel-country")||state.country;
+ state.cityLatin=localStorage.getItem("daleel-city")||state.cityLatin;
+ state.city=state.cityLatin;
+ const savedMode=localStorage.getItem("daleel-location-mode");
+ if(savedMode==="gps"||savedMode==="manual")state.locationMode=savedMode==="gps"?"gps":"city";
+ const savedLat=Number(localStorage.getItem("daleel-gps-lat")),savedLon=Number(localStorage.getItem("daleel-gps-lon"));
+ if(Number.isFinite(savedLat)&&Number.isFinite(savedLon)&&Math.abs(savedLat)<=90&&Math.abs(savedLon)<=180){state.lat=savedLat;state.lon=savedLon;}
+}catch{}
 
 /* Independent prayer-time and city recovery.
    This safety net runs even if a later optional UI initializer fails. */
@@ -501,7 +511,7 @@ async function downloadPrayerWeekOffline(){
    }else{
     url=new URL("./api/prayer",location.href);
     url.searchParams.set("kind","calendar");url.searchParams.set("year",String(year));url.searchParams.set("month",String(m));url.searchParams.set("mode","city");
-    url.searchParams.set("city",state.cityLatin);url.searchParams.set("country","Algeria");
+    url.searchParams.set("city",state.cityLatin);url.searchParams.set("country",state.country||"Algeria");
    }
    url.searchParams.set("method",state.method);url.searchParams.set("school",state.school);
    const response=await fetch(url.toString(),{cache:"no-store"});
@@ -881,7 +891,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   $id("prayerApplyLocation")?.addEventListener("click",async()=>{
    const countryValue=country?.value==="Other"?(countryManual?.value||"").trim():country?.value||"Algeria",cityValue=(city?.value||"").trim();
    if(!countryValue||!cityValue){$id("prayerSettingsStatus").textContent=currentLang==="ar"?"أدخل الدولة والمدينة أولاً.":"Enter both country and city first.";return}
-   state.country=countryValue;state.cityLatin=cityValue;state.city=cityValue;state.locationMode="city";renderManualPrayerControls();renderAdhanRows();
+   state.country=countryValue;state.cityLatin=cityValue;state.city=cityValue;state.locationMode="city";localStorage.removeItem("daleel-gps-lat");localStorage.removeItem("daleel-gps-lon");renderManualPrayerControls();renderAdhanRows();
    localStorage.setItem("daleel-country",countryValue);localStorage.setItem("daleel-city",cityValue);localStorage.setItem("daleel-location-mode","manual");
    if(mode)mode.value="manual";await loadPrayer();$id("prayerSettingsStatus").textContent=tr("locationSaved");
   });
@@ -890,7 +900,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
    if(!navigator.geolocation){$id("prayerSettingsStatus").textContent=tr("gpsFail");return}
    $id("prayerSettingsStatus").textContent=currentLang==="ar"?"جارٍ طلب إذن الموقع…":currentLang==="fr"?"Demande d’autorisation de localisation…":"Requesting location permission…";
    navigator.geolocation.getCurrentPosition(async p=>{
-    state.lat=p.coords.latitude;state.lon=p.coords.longitude;state.locationMode="gps";localStorage.setItem("daleel-location-mode","gps");if(mode)mode.value="gps";
+    state.lat=p.coords.latitude;state.lon=p.coords.longitude;state.locationMode="gps";localStorage.setItem("daleel-location-mode","gps");localStorage.setItem("daleel-gps-lat",String(state.lat));localStorage.setItem("daleel-gps-lon",String(state.lon));if(mode)mode.value="gps";
     await loadPrayer();$id("prayerSettingsStatus").textContent=tr("gpsOk");
    },()=>{$id("prayerSettingsStatus").textContent=tr("gpsFail")},{enableHighAccuracy:true,timeout:18000,maximumAge:60000});
   });
@@ -919,7 +929,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   });
   $id("manualPrayerRows")?.addEventListener("change",()=>{$id("manualPrayerStatus").textContent=tr("manualSaved");if(typeof syncNativePrayerSchedule==="function")syncNativePrayerSchedule()});
   if(!localStorage.getItem("daleel-visitor-counted-v1")){localStorage.setItem("daleel-visitor-counted-v1","1");stats("visit")}setTimeout(()=>stats(null),1200);
-  window.addEventListener("appinstalled",()=>stats("download"));document.addEventListener("click",e=>{if(e.target.closest("#installBtn")){const deferred=window.__daleelInstallPrompt;if(!deferred)stats("download")}});
+  window.addEventListener("appinstalled",()=>stats("download"));
   document.addEventListener("daleel:language",applyLanguage);
   document.querySelectorAll(".language-switch [data-language]").forEach(b=>b.addEventListener("click",()=>setTimeout(applyLanguage,0)));
   applyLanguage();
