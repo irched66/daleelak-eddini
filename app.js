@@ -193,7 +193,7 @@ function prayerAlertText(prayerName){
  const lang=(document.documentElement.lang||"ar").slice(0,2);
  const key=({الفجر:"Fajr",الظهر:"Dhuhr",العصر:"Asr",المغرب:"Maghrib",العشاء:"Isha"})[prayerName]||prayerName;
  const names={ar:{Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"},fr:{Fajr:"Fajr",Dhuhr:"Dhohr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Icha"},en:{Fajr:"Fajr",Dhuhr:"Dhuhr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha"}};
- const city=lang==="ar"?(state.city||"موقعكم الحالي"):(state.locationMode==="gps"?(lang==="fr"?"votre position actuelle":"your current location"):(state.cityLatin||state.city||"—"));
+ const city=lang==="ar"?"قسنطينة وما جاورها":(lang==="fr"?"Constantine et ses environs":"Constantine and its surrounding areas");
  const p=(names[lang]||names.ar)[key]||prayerName;
  const copy={
   ar:{title:"حان الآن وقت صلاة "+p,place:"في "+city,accept:"تقبّل الله صلاتكم بمزيد من الأجر والثواب",verse:"إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا"},
