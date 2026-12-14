@@ -3,7 +3,7 @@ name: Deploy Android branch preview
 on:
   push:
     branches:
-      - android-mobile
+      - android-mobile-repair
 
 permissions:
   contents: read
