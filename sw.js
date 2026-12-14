@@ -22,6 +22,8 @@ self.addEventListener("activate",event=>{
 self.addEventListener("fetch",event=>{
   const req=event.request;
   if(req.method!=="GET")return;
+  /* Let the browser handle media and byte-range requests directly for reliable MP4 seeking/streaming. */
+  if(req.destination==="video"||req.destination==="audio"||req.headers.has("range"))return;
   const url=new URL(req.url);
   const sameOrigin=url.origin===self.location.origin;
   const remoteCacheable=!sameOrigin&&["api.alquran.cloud","cdn.islamic.network","api.aladhan.com","upload.wikimedia.org","commons.wikimedia.org","raw.githubusercontent.com"].includes(url.hostname);
