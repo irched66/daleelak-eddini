@@ -92,7 +92,7 @@
         <span id="nextPrayer" class="next-prayer">جارٍ تحديد الصلاة القادمة…</span>
       </div>
       <details class="adhan-quick-access">
-        <summary>🔊 الأذان — اختر صوت المؤذن <span>إظهار / إغلاق</span></summary>
+        <summary>🔔 الإشعارات وإعدادات الصلاة <span>إظهار / إغلاق</span></summary>
         <div class="adhan-quick-content">
         <label class="adhan-quick-label" for="adhanQuickVoice">صوت الأذان</label>
         <select id="adhanQuickVoice" aria-label="اختيار صوت الأذان">
@@ -120,27 +120,27 @@
           <p id="iqamaStatus" class="small-note" aria-live="polite">إعداد مستقل للأذان والإقامة لكل صلاة.</p>
           <p class="small-note">عند انتهاء العدّاد يظهر إشعار وينطق الهاتف «حان وقت إقامة الصلاة» إذا كان الصوت العربي مدعوماً. هذا تنبيه للإقامة وليس تسجيلاً شرعياً لصيغة الإقامة.</p>
         </div>
+        <details class="location-settings">
+          <summary>📍 تحديث الموقع ومواقيت الصلاة عند الحاجة</summary>
+          <p class="small-note">افتح هذه الخانة عند الانتقال إلى مدينة أخرى. حدّد موقعك عبر GPS لتحديث مواقيت الصلاة تلقائياً حسب مكانك الحالي، أو اختر الولاية يدوياً. لا يُطلب موقعك إلا عند الضغط على الزر.</p>
+          <div class="location-row">
+            <label for="city">الولاية / المدينة</label>
+            <select id="city" aria-label="اختر الولاية" title="اختر الولاية"></select>
+            <button id="gpsBtn" class="button outline" type="button">تحديد موقعي</button>
+            <button id="refreshPrayer" class="button outline" type="button">تحديث المواقيت</button>
+            <button id="downloadPrayerWeek" class="button outline" type="button">⬇ حفظ مواقيت 7 أيام دون إنترنت</button>
+          </div>
+          <p id="locationStatus" class="small-note" aria-live="polite">الموقع مضبوط على المدينة المختارة. اضغط «تحديد موقعي» لاستخدام GPS.</p>
+        </details>
+        <details class="location-settings manual-prayer-settings">
+          <summary>✏️ التعديل اليدوي لمواقيت الصلاة</summary>
+          <p class="small-note">أدخل الوقت الصحيح لكل صلاة حسب الرزنامة المحلية أو إعلان المسجد. يُطبّق التعديل على الصلاة المختارة فقط، ويُحفظ لهذا اليوم ولهذه المدينة أو الموقع. اترك الخانة فارغة للعودة إلى الحساب التلقائي.</p>
+          <div id="manualPrayerRows" class="manual-prayer-list" aria-label="التعديل اليدوي لأوقات الصلوات الخمس"></div>
+          <p id="manualPrayerStatus" class="small-note" aria-live="polite">لا يؤثر التعديل اليدوي في أوقات بقية الصلوات.</p>
+        </details>
         </div>
       </details>
       <p class="small-note fajr-dua"><strong>🤲 دعاء بعد صلاة الفجر:</strong> «اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً» — يُقال بعد صلاة الصبح، رواه ابن ماجه.</p>
-      <details class="location-settings">
-        <summary>📍 تحديث الموقع ومواقيت الصلاة عند الحاجة</summary>
-        <p class="small-note">افتح هذه الخانة عند الانتقال إلى مدينة أخرى. حدّد موقعك عبر GPS لتحديث مواقيت الصلاة تلقائياً حسب مكانك الحالي، أو اختر الولاية يدوياً. لا يُطلب موقعك إلا عند الضغط على الزر.</p>
-        <div class="location-row">
-          <label for="city">الولاية / المدينة</label>
-          <select id="city" aria-label="اختر الولاية" title="اختر الولاية"></select>
-          <button id="gpsBtn" class="button outline" type="button">تحديد موقعي</button>
-          <button id="refreshPrayer" class="button outline" type="button">تحديث المواقيت</button>
-          <button id="downloadPrayerWeek" class="button outline" type="button">⬇ حفظ مواقيت 7 أيام دون إنترنت</button>
-        </div>
-        <p id="locationStatus" class="small-note" aria-live="polite">الموقع مضبوط على المدينة المختارة. اضغط «تحديد موقعي» لاستخدام GPS.</p>
-      </details>
-      <details class="location-settings manual-prayer-settings">
-        <summary>✏️ التعديل اليدوي لمواقيت الصلاة</summary>
-        <p class="small-note">أدخل الوقت الصحيح لكل صلاة حسب الرزنامة المحلية أو إعلان المسجد. يُطبّق التعديل على الصلاة المختارة فقط، ويُحفظ لهذا اليوم ولهذه المدينة أو الموقع. اترك الخانة فارغة للعودة إلى الحساب التلقائي.</p>
-        <div id="manualPrayerRows" class="manual-prayer-list" aria-label="التعديل اليدوي لأوقات الصلوات الخمس"></div>
-        <p id="manualPrayerStatus" class="small-note" aria-live="polite">لا يؤثر التعديل اليدوي في أوقات بقية الصلوات.</p>
-      </details>
       <div id="prayerStrip" class="prayer-strip" aria-live="polite"></div>
       <div id="prayerGrid" class="prayer-grid" aria-live="polite"><p class="muted">جارٍ تحميل مواقيت الصلاة…</p></div>
       <p id="prayerNote" class="small-note">المواقيت محسوبة وفق طريقة الحساب المختارة؛ يرجى مطابقتها مع الرزنامة الرسمية المحلية.</p>
