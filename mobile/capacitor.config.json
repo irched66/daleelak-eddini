@@ -1,0 +1,17 @@
+{
+  "appId": "dz.anrsh.daleelak",
+  "appName": "دليلك الديني",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://dalilek-anrsh.pages.dev",
+    "cleartext": false,
+    "allowNavigation": [
+      "android-mobile.dalilek-anrsh.pages.dev"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#08283e"
+  }
+}
