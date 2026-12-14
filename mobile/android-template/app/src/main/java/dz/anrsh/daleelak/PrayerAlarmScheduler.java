@@ -7,10 +7,10 @@ import android.content.Intent;
 import android.os.Build;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Locale;
+import java.util.TimeZone;
 
 final class PrayerAlarmScheduler {
   static final String PREFS = "daleel_prayer_alarms";
@@ -31,28 +31,34 @@ final class PrayerAlarmScheduler {
     if (raw == null) return;
     JSONObject config = new JSONObject(raw);
     JSONArray prayers = config.getJSONArray("prayers");
-    ZoneId zone = ZoneId.of(config.optString("timezone", "Africa/Algiers"));
+    TimeZone zone = TimeZone.getTimeZone(config.optString("timezone", "Africa/Algiers"));
     boolean adhanEnabled = config.optBoolean("adhanEnabled", true);
     boolean iqamaEnabled = config.optBoolean("iqamaEnabled", true);
     AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-    LocalDate today = LocalDate.now(zone);
-    for (int day = 0; day < 8; day++) {
-      LocalDate date = today.plusDays(day);
+    Calendar day = Calendar.getInstance(zone);
+    day.set(Calendar.HOUR_OF_DAY, 0); day.set(Calendar.MINUTE, 0);
+    day.set(Calendar.SECOND, 0); day.set(Calendar.MILLISECOND, 0);
+    SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+    dateFormat.setTimeZone(zone);
+    for (int offset = 0; offset < 8; offset++) {
+      Calendar date = (Calendar) day.clone();
+      date.add(Calendar.DAY_OF_YEAR, offset);
+      String dateKey = dateFormat.format(date.getTime());
       for (int i = 0; i < prayers.length(); i++) {
         JSONObject prayer = prayers.getJSONObject(i);
         String key = prayer.getString("key");
         String name = prayer.optString("name", key);
         int hour = prayer.getInt("hour"), minute = prayer.getInt("minute");
-        LocalDateTime local = date.atTime(hour, minute);
-        long prayerAt = local.atZone(zone).toInstant().toEpochMilli();
-        String dateKey = date.toString() + "-" + key;
+        Calendar at = (Calendar) date.clone();
+        at.set(Calendar.HOUR_OF_DAY, hour); at.set(Calendar.MINUTE, minute);
+        long prayerAt = at.getTimeInMillis();
         if (adhanEnabled && prayer.optBoolean("adhan", true) && prayerAt > System.currentTimeMillis() + 1000) {
-          add(context, manager, dateKey + "-adhan", prayerAt, name, "adhan");
+          add(context, manager, dateKey + "-" + key + "-adhan", prayerAt, name, "adhan");
         }
         if (iqamaEnabled && prayer.optBoolean("iqama", true)) {
           int delay = Math.max(1, Math.min(60, prayer.optInt("delay", 15)));
           long iqamaAt = prayerAt + delay * 60_000L;
-          if (iqamaAt > System.currentTimeMillis() + 1000) add(context, manager, dateKey + "-iqama", iqamaAt, name, "iqama");
+          if (iqamaAt > System.currentTimeMillis() + 1000) add(context, manager, dateKey + "-" + key + "-iqama", iqamaAt, name, "iqama");
         }
       }
     }
