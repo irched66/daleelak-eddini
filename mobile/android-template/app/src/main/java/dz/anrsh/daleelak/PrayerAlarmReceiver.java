@@ -22,7 +22,7 @@ public class PrayerAlarmReceiver extends BroadcastReceiver {
     if("adhan".equals(type)){
       String audioUrl=intent.getStringExtra("audioUrl"); float volume=intent.getFloatExtra("volume",1f);
       boolean muted=intent.getBooleanExtra("muted",false);
-      if(!muted && audioUrl!=null && audioUrl.startsWith("https://")) AdhanPlaybackService.start(context,audioUrl,volume);
+      if(!muted && audioUrl!=null && audioUrl.startsWith("https://")) AdhanPlaybackService.start(context,audioUrl,volume,intent.getBooleanExtra("stopOnFlip",false));
     }
     try { PrayerAlarmScheduler.schedule(context); } catch(Exception ignored) {}
   }
