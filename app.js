@@ -268,7 +268,7 @@ async function syncNativePrayerSchedule(){
    for(const [name,key] of PRAYERS.filter(x=>x[1]!=="Sunrise")){
     const time=cleanTime(timings[key]||"");if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))continue;
     const at=zonedPrayerTimestamp(dateText,time,zone),cfg=prayerAlertSettings(key),eventBase=dateText+"-"+key;
-    if(adhanEnabled&&cfg.adhan&&at>Date.now()+1000)events.push({id:eventBase+"-adhan",at,prayer:name,type:"adhan",audioUrl:ADHAN_VOICES[selectedAdhanVoice]?.url||"",volume:Math.max(0,Math.min(1,Number(localStorage.getItem("daleel-adhan-volume")??100)/100)),muted:localStorage.getItem("daleel-adhan-muted")==="1"});
+    if(adhanEnabled&&cfg.adhan&&at>Date.now()+1000)events.push({id:eventBase+"-adhan",at,prayer:name,type:"adhan",audioUrl:ADHAN_VOICES[selectedAdhanVoice]?.url||"",volume:Math.max(0,Math.min(1,Number(localStorage.getItem("daleel-adhan-volume")??100)/100)),muted:localStorage.getItem("daleel-adhan-muted")==="1",stopOnFlip:localStorage.getItem("daleel-stop-on-flip")==="1"});
     if(iqamaEnabled&&cfg.iqama){const iqamaAt=at+cfg.delay*60000;if(iqamaAt>Date.now()+1000)events.push({id:eventBase+"-iqama",at:iqamaAt,prayer:name,type:"iqama"})}
    }
   }
@@ -763,6 +763,8 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   catch{notificationStatus.textContent="تعذر طلب الإذن. تحقق من إعدادات إشعارات المتصفح."}
  });
  updateNotificationStatus();
+ const flipToggle=$("#stopAdhanOnFlip");
+ if(flipToggle){flipToggle.checked=localStorage.getItem("daleel-stop-on-flip")==="1";flipToggle.addEventListener("change",()=>{localStorage.setItem("daleel-stop-on-flip",flipToggle.checked?"1":"0");syncNativePrayerSchedule();});}
 
  const nativeSetup=$("#nativeAlarmSetup");
  nativeSetup?.addEventListener("click",async()=>{
