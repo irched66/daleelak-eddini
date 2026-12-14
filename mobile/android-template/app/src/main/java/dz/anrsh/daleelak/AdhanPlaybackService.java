@@ -40,8 +40,8 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
     faceDownSamples=0;
     if(url==null || !url.startsWith("https://")){stopSelf();return START_NOT_STICKY;}
     startForeground(NOTIFICATION_ID,buildNotification());
-    if(stopOnFlip) startFlipSensor(); else stopFlipSensor();
     stopPlayer();
+    if(stopOnFlip) startFlipSensor();
     try{
       player=new MediaPlayer();
       player.setWakeMode(getApplicationContext(),PowerManager.PARTIAL_WAKE_LOCK);
