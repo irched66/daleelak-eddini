@@ -91,6 +91,35 @@
         <div><p class="eyebrow">على موعد مع الصلاة</p><h2 id="prayerTitle">مواقيت الصلاة</h2></div>
         <span id="nextPrayer" class="next-prayer">جارٍ تحديد الصلاة القادمة…</span>
       </div>
+      <p class="small-note fajr-dua"><strong>🤲 دعاء بعد صلاة الفجر:</strong> «اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً» — يُقال بعد صلاة الصبح، رواه ابن ماجه.</p>
+      <div id="prayerStrip" class="prayer-strip" aria-live="polite"></div>
+      <div id="prayerGrid" class="prayer-grid" aria-live="polite"><p class="muted">جارٍ تحميل مواقيت الصلاة…</p></div>
+      <p id="prayerNote" class="small-note">المواقيت محسوبة وفق طريقة الحساب المختارة؛ يرجى مطابقتها مع الرزنامة الرسمية المحلية.</p>
+    </section>
+
+    <section class="quick-grid" aria-label="الخدمات الرئيسية">
+      <button class="service-card" data-panel="robot"><span>🤖</span><strong>المساعد الديني الذكي</strong><small>اسأل عن العبادات والمناسك</small></button>
+      <button class="service-card" data-panel="quran"><span>★</span><strong>القرآن الكريم</strong><small>قراءة واستماع</small></button>
+      <button class="service-card" data-panel="adhkar"><span>سبح</span><strong>الأذكار</strong><small>أذكار الصباح والمساء</small></button>
+      <button class="service-card" data-panel="qibla"><span>◉</span><strong>القبلة</strong><small>اتجاه الكعبة</small></button>
+      <button class="service-card" data-panel="mosques"><span>📍</span><strong>مسجدي القريب</strong><small>تحديد المسجد عبر GPS</small></button>
+      <button class="service-card" data-panel="hadith"><span>✧</span><strong>الحديث النبوي</strong><small>أحاديث مختارة</small></button>
+      <button class="service-card" data-panel="learn"><span>💧</span><strong>الوضوء والصلاة</strong><small>تعليم عملي خطوة بخطوة</small></button>
+      <button class="service-card" data-panel="tayammum"><span>🤲</span><strong>التيمم</strong><small>الأحكام والصفة الصحيحة</small></button>
+      <button class="service-card hajj-featured" data-panel="hajj"><span>🕋</span><strong>منصة الحج والعمرة وخدمات الحرمين</strong><small>التسجيل في الجزائر · نسك · الروضة · الحجوزات والتنقل</small></button>
+      
+      <button class="service-card" data-panel="dua"><span>♡</span><strong>أدعية متنوعة</strong><small>أدعية مأثورة</small></button>
+      <button class="service-card" data-panel="dailyFiqh"><span>✦</span><strong>فقه يومي</strong><small>تعلم العبادات</small></button>
+      <button class="service-card" data-panel="occasions"><span>☾</span><strong>المناسبات</strong><small>التقويم الهجري</small></button>
+      <button class="service-card" data-panel="zakat"><span>٪</span><strong>حاسبة الزكاة</strong><small>حساب تقديري</small></button>
+      <button class="service-card" data-panel="fasting"><span>☼</span><strong>الصيام</strong><small>أحكام وتذكير</small></button>
+      <button class="service-card" data-panel="travelDua"><span>✈</span><strong>دعاء السفر</strong><small>أدعية مأثورة</small></button>
+      <button class="service-card" data-panel="archive"><span>▤</span><strong>الأرشيف</strong><small>المكتبة الدينية</small></button>
+      <button class="service-card" data-panel="settings"><span>⚙️</span><strong>الإعدادات</strong><small>طريقة الحساب والمذهب</small></button>
+      <div class="service-card radio-card" style="grid-column:1/-1"><span>📻</span><strong>إذاعة القرآن الكريم السعودية</strong><small>بث مباشر · اضغط تشغيل للاستماع</small><audio id="quranRadioPlayer" controls preload="none" playsinline aria-label="مشغل إذاعة القرآن الكريم السعودية"><source src="https://m.live.net.sa:1935/live/quransa/playlist.m3u8" type="application/vnd.apple.mpegurl">متصفحك لا يدعم مشغل البث المباشر.</audio><p id="quranRadioStatus" class="radio-status" aria-live="polite">اضغط زر التشغيل. قد يستغرق الاتصال بالبث بضع ثوانٍ.</p><a class="radio-official-link" href="https://radioplus.sba.sa/ar/live/4" target="_blank" rel="noopener noreferrer">فتح البث عبر منصة الإذاعات السعودية الرسمية</a></div>
+    </section>
+
+    <div id="prayerSettingsParking" hidden>
       <details class="adhan-quick-access">
         <summary>🔔 الإشعارات وإعدادات الصلاة <span>إظهار / إغلاق</span></summary>
         <div class="adhan-quick-content">
@@ -140,33 +169,7 @@
         </details>
         </div>
       </details>
-      <p class="small-note fajr-dua"><strong>🤲 دعاء بعد صلاة الفجر:</strong> «اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً» — يُقال بعد صلاة الصبح، رواه ابن ماجه.</p>
-      <div id="prayerStrip" class="prayer-strip" aria-live="polite"></div>
-      <div id="prayerGrid" class="prayer-grid" aria-live="polite"><p class="muted">جارٍ تحميل مواقيت الصلاة…</p></div>
-      <p id="prayerNote" class="small-note">المواقيت محسوبة وفق طريقة الحساب المختارة؛ يرجى مطابقتها مع الرزنامة الرسمية المحلية.</p>
-    </section>
-
-    <section class="quick-grid" aria-label="الخدمات الرئيسية">
-      <button class="service-card" data-panel="robot"><span>🤖</span><strong>المساعد الديني الذكي</strong><small>اسأل عن العبادات والمناسك</small></button>
-      <button class="service-card" data-panel="quran"><span>★</span><strong>القرآن الكريم</strong><small>قراءة واستماع</small></button>
-      <button class="service-card" data-panel="adhkar"><span>سبح</span><strong>الأذكار</strong><small>أذكار الصباح والمساء</small></button>
-      <button class="service-card" data-panel="qibla"><span>◉</span><strong>القبلة</strong><small>اتجاه الكعبة</small></button>
-      <button class="service-card" data-panel="mosques"><span>📍</span><strong>مسجدي القريب</strong><small>تحديد المسجد عبر GPS</small></button>
-      <button class="service-card" data-panel="hadith"><span>✧</span><strong>الحديث النبوي</strong><small>أحاديث مختارة</small></button>
-      <button class="service-card" data-panel="learn"><span>💧</span><strong>الوضوء والصلاة</strong><small>تعليم عملي خطوة بخطوة</small></button>
-      <button class="service-card" data-panel="tayammum"><span>🤲</span><strong>التيمم</strong><small>الأحكام والصفة الصحيحة</small></button>
-      <button class="service-card hajj-featured" data-panel="hajj"><span>🕋</span><strong>منصة الحج والعمرة وخدمات الحرمين</strong><small>التسجيل في الجزائر · نسك · الروضة · الحجوزات والتنقل</small></button>
-      
-      <button class="service-card" data-panel="dua"><span>♡</span><strong>أدعية متنوعة</strong><small>أدعية مأثورة</small></button>
-      <button class="service-card" data-panel="dailyFiqh"><span>✦</span><strong>فقه يومي</strong><small>تعلم العبادات</small></button>
-      <button class="service-card" data-panel="occasions"><span>☾</span><strong>المناسبات</strong><small>التقويم الهجري</small></button>
-      <button class="service-card" data-panel="zakat"><span>٪</span><strong>حاسبة الزكاة</strong><small>حساب تقديري</small></button>
-      <button class="service-card" data-panel="fasting"><span>☼</span><strong>الصيام</strong><small>أحكام وتذكير</small></button>
-      <button class="service-card" data-panel="travelDua"><span>✈</span><strong>دعاء السفر</strong><small>أدعية مأثورة</small></button>
-      <button class="service-card" data-panel="archive"><span>▤</span><strong>الأرشيف</strong><small>المكتبة الدينية</small></button>
-      <button class="service-card" data-panel="settings"><span>⚙️</span><strong>الإعدادات</strong><small>طريقة الحساب والمذهب</small></button>
-      <div class="service-card radio-card" style="grid-column:1/-1"><span>📻</span><strong>إذاعة القرآن الكريم السعودية</strong><small>بث مباشر · اضغط تشغيل للاستماع</small><audio id="quranRadioPlayer" controls preload="none" playsinline aria-label="مشغل إذاعة القرآن الكريم السعودية"><source src="https://m.live.net.sa:1935/live/quransa/playlist.m3u8" type="application/vnd.apple.mpegurl">متصفحك لا يدعم مشغل البث المباشر.</audio><p id="quranRadioStatus" class="radio-status" aria-live="polite">اضغط زر التشغيل. قد يستغرق الاتصال بالبث بضع ثوانٍ.</p><a class="radio-official-link" href="https://radioplus.sba.sa/ar/live/4" target="_blank" rel="noopener noreferrer">فتح البث عبر منصة الإذاعات السعودية الرسمية</a></div>
-    </section>
+    </div>
 
     <section id="contentPanel" class="panel content-panel" hidden aria-live="polite">
       <div class="section-heading"><h2 id="contentTitle">الخدمة</h2><button id="closePanel" class="button outline small" type="button">إغلاق</button></div>
