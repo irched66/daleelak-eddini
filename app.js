@@ -142,7 +142,19 @@ const ADHAN_VOICES={
 };
 let selectedAdhanVoice=localStorage.getItem("daleel-adhan-voice")||"sabah";
 if(!ADHAN_VOICES[selectedAdhanVoice])selectedAdhanVoice="classic";
-const adhanAudio=new Audio(ADHAN_VOICES[selectedAdhanVoice].url);adhanAudio.preload="auto";adhanAudio.volume=Math.min(1,Math.max(0,Number(localStorage.getItem("daleel-adhan-volume")??100)/100));adhanAudio.muted=localStorage.getItem("daleel-adhan-muted")==="1";
+const adhanAudio=new Audio(ADHAN_VOICES[selectedAdhanVoice].url);adhanAudio.preload="auto";
+function stopAdhanNow(){
+ adhanAudio.pause();adhanAudio.currentTime=0;adhanPlayPending=false;
+ const stopButton=$("#stopAdhanNow");if(stopButton)stopButton.hidden=true;
+ const testButton=$("#testAdhan");if(testButton){testButton.textContent="تجربة صوت الأذان";testButton.disabled=false}
+ const status=$("#adhanStatus")||$("#adhanQuickStatus");if(status)status.textContent="تم إيقاف الأذان يدوياً.";
+ prayerAlertAudioKey=null;clearTimeout(prayerAlertHideTimer);
+ document.getElementById("prayerTimeAlert")?.classList.remove("is-visible");
+}
+adhanAudio.addEventListener("play",()=>{const b=$("#stopAdhanNow");if(b)b.hidden=false});
+adhanAudio.addEventListener("pause",()=>{const b=$("#stopAdhanNow");if(b)b.hidden=true});
+adhanAudio.addEventListener("ended",()=>{const b=$("#stopAdhanNow");if(b)b.hidden=true});
+adhanAudio.volume=Math.min(1,Math.max(0,Number(localStorage.getItem("daleel-adhan-volume")??100)/100));adhanAudio.muted=localStorage.getItem("daleel-adhan-muted")==="1";
 let adhanObjectUrl=null;
 async function applyAdhanAudioSource(key,autoplay=false){
  const voice=ADHAN_VOICES[key];if(!voice)return;
@@ -719,9 +731,10 @@ function renderAudioLibrarySettings(){
  const t=words[lang]||words.ar;
  const voices=Object.entries(ADHAN_VOICES).map(([key,v])=>'<option value="'+key+'">'+(lang==="fr"?(v.labelFr||v.label):lang==="en"?(v.labelEn||v.label):v.label)+'</option>').join("");
  const reciters=QURAN_RECITERS.map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join("");
- host.innerHTML='<div class="audio-library-grid"><label>'+t.choose+'<select id="adhanVoiceSelect">'+voices+'</select></label><div class="audio-reciter-avatar" aria-hidden="true">🎙️</div></div><p class="small-note">'+t.note+'</p><p id="adhanVoiceCredit" class="small-note"></p><div class="prayer-settings-actions"><button id="testAdhan" class="button outline" type="button">'+t.preview+'</button><button id="downloadAdhanOffline" class="button primary" type="button">⬇ '+t.save+'</button></div><p id="adhanStatus" class="small-note" role="status" aria-live="polite"></p><hr><label class="audio-reciter-label">'+t.qrec+'<select id="offlineQuranReciter">'+reciters+'</select></label><div class="prayer-settings-actions"><button id="openQuranForOffline" class="button outline" type="button">'+t.open+'</button></div><h4>'+t.manage+'</h4><p id="offlineAudioStatus" class="small-note" role="status" aria-live="polite">…</p><div class="prayer-settings-actions"><button id="clearAdhanOffline" class="button outline" type="button">'+t.clearA+'</button><button id="clearQuranOffline" class="button outline" type="button">'+t.clearQ+'</button></div>';
+ host.innerHTML='<div class="audio-library-grid"><label>'+t.choose+'<select id="adhanVoiceSelect">'+voices+'</select></label><div class="audio-reciter-avatar" aria-hidden="true">🎙️</div></div><p class="small-note">'+t.note+'</p><p id="adhanVoiceCredit" class="small-note"></p><div class="prayer-settings-actions"><button id="testAdhan" class="button outline" type="button">'+t.preview+'</button><button id="stopAdhanNow" class="button outline" type="button" hidden>⏹ إيقاف الأذان</button><button id="downloadAdhanOffline" class="button primary" type="button">⬇ '+t.save+'</button></div><p id="adhanStatus" class="small-note" role="status" aria-live="polite"></p><hr><label class="audio-reciter-label">'+t.qrec+'<select id="offlineQuranReciter">'+reciters+'</select></label><div class="prayer-settings-actions"><button id="openQuranForOffline" class="button outline" type="button">'+t.open+'</button></div><h4>'+t.manage+'</h4><p id="offlineAudioStatus" class="small-note" role="status" aria-live="polite">…</p><div class="prayer-settings-actions"><button id="clearAdhanOffline" class="button outline" type="button">'+t.clearA+'</button><button id="clearQuranOffline" class="button outline" type="button">'+t.clearQ+'</button></div>';
  const voiceSelect=$("#adhanVoiceSelect");voiceSelect.value=selectedAdhanVoice;$("#adhanVoiceCredit").textContent=ADHAN_VOICES[selectedAdhanVoice].credit;
  voiceSelect.addEventListener("change",e=>setAdhanVoice(e.target.value));
+ $("#stopAdhanNow").addEventListener("click",stopAdhanNow);
  $("#testAdhan").addEventListener("click",async()=>{const status=$("#adhanStatus"),button=$("#testAdhan");if(!adhanAudio.paused){adhanAudio.pause();adhanAudio.currentTime=0;button.textContent=t.preview;status.textContent="تم إيقاف صوت الأذان.";return}button.disabled=true;status.textContent="جارٍ تحميل صوت الأذان…";try{adhanAudio.pause();adhanAudio.currentTime=0;await adhanAudio.play();button.textContent="إيقاف صوت الأذان";status.textContent="يعمل صوت الأذان الآن. اضغط الزر مرة أخرى لإيقافه."}catch(e){button.textContent="إعادة تجربة صوت الأذان";status.textContent="فشل التشغيل: تحقق من الاتصال وارفع صوت الوسائط ثم أعد المحاولة."}finally{button.disabled=false}});
  const reciterSelect=$("#offlineQuranReciter");reciterSelect.value=localStorage.getItem("daleel-quran-reciter")||"ar.alafasy";reciterSelect.addEventListener("change",e=>localStorage.setItem("daleel-quran-reciter",e.target.value));
 
