@@ -1040,3 +1040,21 @@ body{
 #contentBody #prayerSettingsMount .manual-prayer-settings{display:block!important;width:100%;min-width:0;visibility:visible;opacity:1}
 #contentBody #prayerSettingsMount .adhan-quick-access>summary{display:flex!important}
 #contentBody #prayerSettingsMount .adhan-quick-access[open]>.adhan-quick-content{display:block!important}
+
+/* Prayer settings: keep every control visible in the settings panel on mobile and desktop. */
+#contentBody .settings-prayer-container,
+#contentBody #prayerSettingsMount,
+#contentBody #prayerSettingsMount .adhan-quick-access,
+#contentBody #prayerSettingsMount .adhan-quick-content,
+#contentBody #prayerSettingsMount .notification-settings,
+#contentBody #prayerSettingsMount .iqama-settings,
+#contentBody #prayerSettingsMount .location-settings,
+#contentBody #prayerSettingsMount .manual-prayer-settings{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
+#contentBody #prayerSettingsMount .adhan-quick-access>summary,
+#contentBody #prayerSettingsMount .location-settings>summary,
+#contentBody #prayerSettingsMount .manual-prayer-settings>summary{display:flex!important}
+#contentBody #prayerSettingsMount label,
+#contentBody #prayerSettingsMount select,
+#contentBody #prayerSettingsMount input,
+#contentBody #prayerSettingsMount button{visibility:visible!important;opacity:1!important}
+#contentBody #prayerSettingsMount .manual-prayer-row{display:grid!important;grid-template-columns:minmax(75px,1fr) minmax(120px,1.2fr)!important;gap:8px;align-items:center}
