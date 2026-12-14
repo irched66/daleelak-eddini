@@ -1,5 +1,5 @@
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
 const here = resolve('.');
 const source = resolve(here, 'android-template/app/src/main/java/dz/anrsh/daleelak');
