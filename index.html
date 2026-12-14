@@ -93,6 +93,39 @@
       <p id="prayerNote" class="small-note">المواقيت محسوبة وفق طريقة الحساب المختارة؛ يرجى مطابقتها مع الرزنامة الرسمية المحلية.</p>
     </section>
 
+
+    <section id="prayerSettingsPanel" class="panel prayer-settings-panel" aria-labelledby="prayerSettingsTitle">
+      <div class="section-heading"><div><p class="eyebrow" data-ps="eyebrow">إعدادات الصلاة والموقع</p><h2 id="prayerSettingsTitle" data-ps="title">الإعدادات اليدوية ومواقيت الصلاة</h2></div><button id="prayerSettingsToggle" class="button outline small" type="button" aria-expanded="true" data-ps="hide">إخفاء الإعدادات</button></div>
+      <div id="prayerSettingsBody">
+        <div class="prayer-settings-grid">
+          <label><span data-ps="country">الدولة</span><select id="prayerCountry"><option value="Algeria">الجزائر / Algeria</option><option value="France">فرنسا / France</option><option value="Saudi Arabia">السعودية / Saudi Arabia</option><option value="Morocco">المغرب / Morocco</option><option value="Tunisia">تونس / Tunisia</option><option value="Egypt">مصر / Egypt</option><option value="United Kingdom">المملكة المتحدة / United Kingdom</option><option value="United States">الولايات المتحدة / United States</option><option value="Turkey">تركيا / Türkiye</option><option value="Other">دولة أخرى / Other</option></select></label>
+          <label><span data-ps="countryManual">أو أدخل اسم الدولة</span><input id="prayerCountryManual" type="text" placeholder="اسم الدولة / Country name"></label>
+          <label><span data-ps="city">المدينة أو الولاية</span><input id="prayerCityManual" type="text" value="Constantine" placeholder="المدينة / City"></label>
+          <label><span data-ps="locationMode">طريقة تحديد الموقع</span><select id="prayerLocationMode"><option value="manual">تحديد يدوي</option><option value="gps">GPS تلقائي</option></select></label>
+        </div>
+        <div class="prayer-settings-actions"><button id="prayerGpsSettings" class="button primary" type="button" data-ps="gps">📍 تحديد موقعي عبر GPS</button><button id="prayerApplyLocation" class="button outline" type="button" data-ps="applyLocation">اعتماد الدولة والمدينة يدوياً</button></div>
+        <p id="prayerSettingsStatus" class="small-note" role="status" aria-live="polite">اختر الدولة والمدينة أو استخدم GPS.</p>
+        <div class="settings-subsection"><h3 data-ps="manualPrayer">التعديل اليدوي لمواقيت الصلاة</h3><p class="small-note" data-ps="manualPrayerHint">أدخل الوقت لكل صلاة؛ اترك الخانة فارغة للعودة إلى الوقت المحسوب تلقائياً.</p><div id="manualPrayerRows" class="manual-prayer-grid"></div><p id="manualPrayerStatus" class="small-note" aria-live="polite"></p></div>
+        <div class="settings-subsection"><h3 data-ps="manualAdhan">التعديل اليدوي لأوقات الأذان</h3><p class="small-note" data-ps="manualAdhanHint">هذه الأوقات مستقلة عن عرض مواقيت الصلاة، وتُستخدم عند جدولة تنبيه الأذان في Android.</p><div id="manualAdhanRows" class="manual-prayer-grid"></div><p id="manualAdhanStatus" class="small-note" aria-live="polite"></p></div>
+        <div class="settings-subsection"><h3 data-ps="alerts">الإشعارات والأذان والإقامة</h3>
+          <div class="prayer-settings-grid">
+            <label class="settings-check"><input id="prayerAdhanEnabled" type="checkbox"><span data-ps="enableAdhan">تفعيل تنبيه الأذان</span></label>
+            <label class="settings-check"><input id="prayerIqamaEnabled" type="checkbox"><span data-ps="enableIqama">تفعيل تنبيه الإقامة</span></label>
+            <label><span data-ps="adhanVoice">صوت الأذان</span><select id="prayerAdhanVoice"><option value="makkah">مكة المكرمة</option><option value="madinah">المدينة المنورة</option><option value="default">الصوت الافتراضي</option></select></label>
+            <label><span data-ps="iqamaDelay">مدة الانتظار بعد الأذان (دقيقة)</span><select id="prayerIqamaDelay"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option><option>45</option><option>60</option></select></label>
+          </div>
+          <div id="prayerAlertRows" class="prayer-alert-grid"></div>
+          <button id="prayerNotificationPermission" class="button outline" type="button" data-ps="allowNotifications">السماح بإشعارات الهاتف</button>
+          <p id="nativeAlarmStatus" class="small-note" role="status" aria-live="polite"></p>
+        </div>
+        <div class="prayer-settings-actions"><button id="savePrayerSettings" class="button primary" type="button" data-ps="save">حفظ جميع الإعدادات</button><button id="resetPrayerSettings" class="button outline" type="button" data-ps="reset">استعادة الإعدادات التلقائية</button></div>
+      </div>
+    </section>
+    <section class="panel platform-stats" aria-label="إحصائيات المنصة">
+      <div><span data-ps="visitors">إجمالي الزيارات</span><strong id="totalVisitors">—</strong></div>
+      <div><span data-ps="downloads">إجمالي التنزيلات</span><strong id="totalDownloads">—</strong></div>
+    </section>
+
     <section class="quick-grid" aria-label="الخدمات الرئيسية">
       <button class="service-card" data-panel="robot"><span>🤖</span><strong>المساعد الديني الذكي</strong><small>اسأل عن العبادات والمناسك</small></button>
       <button class="service-card" data-panel="quran"><span>★</span><strong>القرآن الكريم</strong><small>قراءة واستماع</small></button>
@@ -202,6 +235,6 @@
     <button data-panel="quran" type="button">★<span>القرآن</span></button>
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
   </nav>
-  <script src="./app.js?v=73" defer></script>
+  <script src="./app.js?v=74" defer></script>
 </body>
 </html>
