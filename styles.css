@@ -1074,3 +1074,41 @@ body{
   font:inherit;line-height:1.5;
 }
 #contentBody .prayer-method-settings .small-note{margin:4px 0 0;line-height:1.8}
+
+
+/* Hard override for the calculation panel: force each field onto its own row. */
+.content-panel #contentBody .prayer-method-settings{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  gap:8px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding:16px!important;
+  margin:16px 0!important;
+  border:1px solid #b88a3b!important;
+  border-radius:14px!important;
+  background:#f4f7f9!important;
+  text-align:right!important;
+}
+.content-panel #contentBody .prayer-method-settings h4{
+  display:block!important;grid-column:1/-1!important;margin:0 0 6px!important;
+  color:#123f55!important;font-size:17px!important;line-height:1.7!important;
+}
+.content-panel #contentBody .prayer-method-settings label{
+  display:block!important;width:100%!important;margin:5px 0 0!important;
+  color:#18384d!important;font-size:14px!important;font-weight:700!important;
+}
+.content-panel #contentBody .prayer-method-settings select{
+  display:block!important;float:none!important;clear:both!important;
+  width:100%!important;min-width:0!important;min-height:48px!important;
+  box-sizing:border-box!important;margin:4px 0 8px!important;padding:10px 12px!important;
+  border:1px solid #9bb8c9!important;border-radius:10px!important;
+  background:#fff!important;color:#18384d!important;font-size:16px!important;
+  line-height:1.5!important;
+}
+.content-panel #contentBody .prayer-method-settings .small-note{
+  display:block!important;margin:4px 0 0!important;color:#36566b!important;
+  line-height:1.9!important;
+}
