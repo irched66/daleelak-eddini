@@ -861,6 +861,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
  const tr=k=>(psDict[currentLang]||psDict.ar)[k]||psDict.ar[k]||k;
  function applyLanguage(){
   currentLang=document.documentElement.lang||"ar";
+  renderManualPrayerControls();renderAdhanRows();renderPrayerAlertSettings();
   document.querySelectorAll("[data-ps]").forEach(el=>{const key=el.dataset.ps;if(psDict[currentLang][key])el.textContent=psDict[currentLang][key]});
   const city=$id("prayerCityManual"),country=$id("prayerCountryManual");
   if(city)city.placeholder=tr("cityPlaceholder");if(country)country.placeholder=tr("countryOther");
