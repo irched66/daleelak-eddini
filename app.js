@@ -673,7 +673,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
  $("#closeParentDua")?.addEventListener("click",closeParentDua);
  parentDuaModal?.addEventListener("click",e=>{if(e.target===parentDuaModal)closeParentDua()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&parentDuaModal&&!parentDuaModal.hidden)closeParentDua()});
- $("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();const requestedPanel=new URLSearchParams(location.search).get("panel");if(requestedPanel&&panels[requestedPanel])openPanel(requestedPanel);if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=45").catch(()=>{}))});
+ $("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();const requestedPanel=new URLSearchParams(location.search).get("panel");if(requestedPanel&&panels[requestedPanel])openPanel(requestedPanel);if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=46").catch(()=>{}))});
 
 /* Real UI language switch: translate visible and dynamically-created text nodes. */
 (()=> {
@@ -846,8 +846,11 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
         const body=document.getElementById("contentBody");
         if(panel)panel.hidden=false;
         if(title)title.textContent=item[0]||"الخدمة";
-        if(body)body.textContent="تعذر فتح هذه الخدمة الآن. يرجى المحاولة مجدداً.";
-        console.error("Panel recovery:",error);
+        // Keep the requested service readable and available even if its optional
+        // interactive setup fails. Never replace the service with a blank error panel.
+        if(body)body.innerHTML=item[1];
+        if(panel){panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});}
+        console.error("Panel recovery (content preserved):",error);
       }
     },true);
 
