@@ -876,12 +876,12 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   if(city)city.value=savedCity;if(mode)mode.value=savedMode;
   const adhan=$id("prayerAdhanEnabled"),iqama=$id("prayerIqamaEnabled"),delay=$id("prayerIqamaDelay");
   if(adhan)adhan.checked=adhanEnabled;if(iqama)iqama.checked=iqamaEnabled;if(delay)delay.value=String(iqamaDelayMinutes);
-  const voice=$id("prayerAdhanVoice");if(voice)voice.value=localStorage.getItem("daleel-adhan-voice")||"default";
+  const voice=$id("prayerAdhanVoice");if(voice)voice.value=localStorage.getItem("daleel-adhan-voice")||"sabah";
   $id("prayerSettingsToggle")?.addEventListener("click",()=>{const body=$id("prayerSettingsBody");body.hidden=!body.hidden;applyLanguage()});
   $id("prayerApplyLocation")?.addEventListener("click",async()=>{
    const countryValue=country?.value==="Other"?(countryManual?.value||"").trim():country?.value||"Algeria",cityValue=(city?.value||"").trim();
    if(!countryValue||!cityValue){$id("prayerSettingsStatus").textContent=currentLang==="ar"?"أدخل الدولة والمدينة أولاً.":"Enter both country and city first.";return}
-   state.country=countryValue;state.cityLatin=cityValue;state.city=cityValue;state.locationMode="city";
+   state.country=countryValue;state.cityLatin=cityValue;state.city=cityValue;state.locationMode="city";renderManualPrayerControls();renderAdhanRows();
    localStorage.setItem("daleel-country",countryValue);localStorage.setItem("daleel-city",cityValue);localStorage.setItem("daleel-location-mode","manual");
    if(mode)mode.value="manual";await loadPrayer();$id("prayerSettingsStatus").textContent=tr("locationSaved");
   });
@@ -897,7 +897,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   $id("savePrayerSettings")?.addEventListener("click",()=>{
    adhanEnabled=!!adhan?.checked;iqamaEnabled=!!iqama?.checked;iqamaDelayMinutes=Math.max(1,Math.min(60,Number(delay?.value)||10));
    localStorage.setItem("daleel-adhan",adhanEnabled?"1":"0");localStorage.setItem("daleel-iqama",iqamaEnabled?"1":"0");localStorage.setItem("daleel-iqama-delay",String(iqamaDelayMinutes));
-   localStorage.setItem("daleel-adhan-voice",voice?.value||"default");selectedAdhanVoice=voice?.value||selectedAdhanVoice;
+   localStorage.setItem("daleel-adhan-voice",voice?.value||"default");selectedAdhanVoice=voice?.value||selectedAdhanVoice;if(ADHAN_VOICES[selectedAdhanVoice])adhanAudio.src=ADHAN_VOICES[selectedAdhanVoice].url;
    localStorage.setItem("daleel-country",state.country||"Algeria");localStorage.setItem("daleel-city",state.cityLatin||"Constantine");
    if(typeof syncNativePrayerSchedule==="function")syncNativePrayerSchedule();
    $id("prayerSettingsStatus").textContent=tr("saved");
@@ -912,8 +912,8 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
    if(typeof syncNativePrayerSchedule==="function")syncNativePrayerSchedule();
   });
   $id("manualPrayerRows")?.addEventListener("change",()=>{$id("manualPrayerStatus").textContent=tr("manualSaved");if(typeof syncNativePrayerSchedule==="function")syncNativePrayerSchedule()});
-  stats("visit");setTimeout(()=>stats(null),1200);
-  document.addEventListener("click",e=>{if(e.target.closest("#installBtn"))stats("download")});
+  if(!localStorage.getItem("daleel-visitor-counted-v1")){localStorage.setItem("daleel-visitor-counted-v1","1");stats("visit")}setTimeout(()=>stats(null),1200);
+  window.addEventListener("appinstalled",()=>stats("download"));document.addEventListener("click",e=>{if(e.target.closest("#installBtn")){const deferred=window.__daleelInstallPrompt;if(!deferred)stats("download")}});
   document.addEventListener("daleel:language",applyLanguage);
   document.querySelectorAll(".language-switch [data-language]").forEach(b=>b.addEventListener("click",()=>setTimeout(applyLanguage,0)));
   applyLanguage();
