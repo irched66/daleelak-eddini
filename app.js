@@ -392,7 +392,7 @@ function applyManualPrayerTimes(data){
  const manual=getManualPrayerTimes();
  const copy={...data,timings:{...data.timings}};
  for(const key of ["Fajr","Dhuhr","Asr","Maghrib","Isha"]){
-  if(/^([01]\\d|2[0-3]):[0-5]\\d$/.test(String(manual[key]||"")))copy.timings[key]=manual[key];
+  if(/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(String(manual[key]||"")))copy.timings[key]=manual[key];
  }
  return copy;
 }
