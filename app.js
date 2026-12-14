@@ -684,7 +684,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   if(!notificationStatus)return;
   if(!("Notification" in window)){notificationStatus.textContent="هذا المتصفح لا يدعم إشعارات النظام.";if(notificationButton)notificationButton.disabled=true;return}
   const permission=Notification.permission;
-  notificationStatus.textContent=permission==="granted"?"الإشععارات مفعّلة على هذا الجهاز.":permission==="denied"?"الإشعارات محظورة من إعدادات المتصفح؛ اسمح بها من إعدادات الموقع.":"الإشعارات غير مفعّلة بعد.";
+  notificationStatus.textContent=permission==="granted"?"الإشعارات مفعّلة على هذا الجهاز.":permission==="denied"?"الإشعارات محظورة من إعدادات المتصفح؛ اسمح بها من إعدادات الموقع.":"الإشعارات غير مفعّلة بعد.";
   if(notificationButton){notificationButton.textContent=permission==="granted"?"✓ الإشعارات مفعّلة":permission==="denied"?"إعادة السماح من إعدادات المتصفح":"تفعيل إشعارات الصلاة";notificationButton.disabled=permission==="granted"||permission==="denied"}
  };
  notificationButton?.addEventListener("click",async()=>{
