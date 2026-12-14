@@ -11,15 +11,22 @@ import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import androidx.core.app.NotificationCompat;
-public class AdhanPlaybackService extends Service {
+public class AdhanPlaybackService extends Service implements SensorEventListener {
   private static final String CHANNEL="daleel_adhan_playback";
   private static final int NOTIFICATION_ID=9182;
   private static final String ACTION_STOP="dz.anrsh.daleelak.STOP_ADHAN";
   private MediaPlayer player;
-  public static void start(Context context,String url,float volume){
+  private SensorManager sensorManager;
+  private boolean stopOnFlip = false;
+  private int faceDownSamples = 0;
+  public static void start(Context context,String url,float volume,boolean stopOnFlip){
     Intent intent=new Intent(context,AdhanPlaybackService.class);
-    intent.putExtra("url",url); intent.putExtra("volume",Math.max(0f,Math.min(1f,volume)));
+    intent.putExtra("url",url); intent.putExtra("volume",Math.max(0f,Math.min(1f,volume))); intent.putExtra("stopOnFlip",stopOnFlip);
     if(Build.VERSION.SDK_INT>=26)context.startForegroundService(intent); else context.startService(intent);
   }
   @Override public int onStartCommand(Intent intent,int flags,int startId){
@@ -29,8 +36,11 @@ public class AdhanPlaybackService extends Service {
     }
     String url=intent==null?null:intent.getStringExtra("url");
     float volume=intent==null?1f:intent.getFloatExtra("volume",1f);
+    stopOnFlip=intent!=null&&intent.getBooleanExtra("stopOnFlip",false);
+    faceDownSamples=0;
     if(url==null || !url.startsWith("https://")){stopSelf();return START_NOT_STICKY;}
     startForeground(NOTIFICATION_ID,buildNotification());
+    if(stopOnFlip) startFlipSensor(); else stopFlipSensor();
     stopPlayer();
     try{
       player=new MediaPlayer();
@@ -59,7 +69,30 @@ public class AdhanPlaybackService extends Service {
       getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
   }
+  private void startFlipSensor(){
+    sensorManager=(SensorManager)getSystemService(Context.SENSOR_SERVICE);
+    if(sensorManager==null)return;
+    Sensor sensor=sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+    if(sensor!=null)sensorManager.registerListener(this,sensor,SensorManager.SENSOR_DELAY_NORMAL);
+  }
+  private void stopFlipSensor(){
+    if(sensorManager!=null){sensorManager.unregisterListener(this);sensorManager=null;}
+    faceDownSamples=0;
+  }
+  @Override public void onSensorChanged(SensorEvent event){
+    if(!stopOnFlip||event.sensor.getType()!=Sensor.TYPE_ACCELEROMETER||event.values.length<3)return;
+    if(event.values[2] < -7.5f){
+      faceDownSamples++;
+      if(faceDownSamples>=3){
+        stopPlayer();
+        stopForeground(true);
+        stopSelf();
+      }
+    }else faceDownSamples=0;
+  }
+  @Override public void onAccuracyChanged(Sensor sensor,int accuracy){}
   private void stopPlayer(){
+    stopFlipSensor();
     if(player!=null){try{if(player.isPlaying())player.stop();}catch(Exception ignored){}
       try{player.release();}catch(Exception ignored){} player=null;}
   }
