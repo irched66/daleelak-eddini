@@ -987,3 +987,44 @@ body{
 .content-panel .hajj-platform .hajj-action-links .button.primary{color:#142b38!important;background:#d8b66a!important}
 .content-panel .hajj-platform .hajj-action-links .button.outline{color:#123f67!important;background:#edf4f8!important;border-color:#b8cbd3!important}
 .content-panel .hajj-platform .hajj-media-launch{background:#eaf1f5!important;color:#18384d!important}
+
+
+/* Manual prayer-time editor: compact, closed card with a clear expand control. */
+.manual-prayer-settings{
+  margin:12px 0 16px;
+  padding:13px 16px;
+  border:1px solid #d8b66a88;
+  border-radius:15px;
+  background:linear-gradient(125deg,#0d3a50,#08283e);
+  box-shadow:0 6px 18px #0002;
+}
+.manual-prayer-settings>summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:28px;
+  cursor:pointer;
+  list-style:none;
+  color:#f4d995!important;
+  font-weight:800;
+  font-size:15px;
+}
+.manual-prayer-settings>summary::-webkit-details-marker{display:none}
+.manual-prayer-settings>summary::after{
+  content:'＋';
+  flex:0 0 auto;
+  color:#f4d995;
+  font-size:21px;
+  line-height:1;
+}
+.manual-prayer-settings[open]>summary::after{content:'−'}
+.manual-prayer-settings:not([open]){padding-block:13px}
+.manual-prayer-settings>p,
+.manual-prayer-settings .small-note{color:#f4f7fa!important}
+.manual-prayer-settings[open]>summary{padding-bottom:10px;border-bottom:1px solid #d8b66a55}
+.manual-prayer-settings .manual-prayer-list{margin-top:12px}
+@media(max-width:520px){
+  .manual-prayer-settings{margin:9px 0 12px;padding:12px 13px}
+  .manual-prayer-settings>summary{font-size:14px}
+}
