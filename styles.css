@@ -1132,3 +1132,11 @@ body{
 .platform-stats span{color:var(--muted);font-size:13px}
 .platform-stats strong{font-size:26px;color:var(--gold);font-variant-numeric:tabular-nums}
 @media(max-width:560px){.prayer-settings-grid{grid-template-columns:1fr 1fr}.manual-prayer-grid,.prayer-alert-grid{grid-template-columns:1fr 1fr}.prayer-settings-actions>*{flex:1 1 100%}}
+
+
+/* Always-visible prayer settings entry point, placed directly under prayer times. */
+.prayer-settings-shortcut{display:flex!important;width:100%;min-height:52px;align-items:center;justify-content:center;margin:14px 0 4px;padding:13px 16px;border:2px solid #e2bd67!important;border-radius:13px;background:linear-gradient(110deg,#f1d58c,#d8b66a)!important;color:#142b38!important;font-size:16px;font-weight:800;box-shadow:0 5px 16px #0003;white-space:normal;text-align:center}
+.prayer-settings-shortcut:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#prayerSettingsPanel{display:block!important;visibility:visible!important;opacity:1!important;scroll-margin-top:16px}
+#prayerSettingsBody[hidden]{display:none!important}
+@media(max-width:560px){.prayer-settings-shortcut{font-size:15px;min-height:54px;margin-top:12px}}
