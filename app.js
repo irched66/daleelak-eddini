@@ -767,14 +767,27 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
  const nativeSetup=$("#nativeAlarmSetup");
  nativeSetup?.addEventListener("click",async()=>{
   const native=nativePrayerPlugin(),label=$("#nativeAlarmStatus");
-  if(!native){if(label)label.textContent="هذه الخاصية متاحة داخل تطبيق Android المثبت، وليست في المتصفح.";return}
+  if(!native){if(label)label.textContent="هذه الخاصية تعمل في تطبيق Android المثبّت فقط؛ إشعارات Chrome تحتاج بقاء المنصة مفتوحة.";return}
+  nativeSetup.disabled=true;
   try{
    let permission=await native.status();
-   if(!permission.notificationsAllowed){await native.requestNotificationPermission();if(label)label.textContent="امنح إذن الإشعارات في نافذة Android ثم عُد إلى التطبيق."}
-   permission=await native.status();
-   if(!permission.exactAlarmAllowed){await native.openExactAlarmSettings();if(label)label.textContent="فعّل السماح بالتنبيهات الدقيقة لهذا التطبيق ثم عُد إليه."}
-   else if(permission.notificationsAllowed){await syncNativePrayerSchedule()}
-  }catch(error){if(label)label.textContent="تعذر فتح إعدادات التنبيه. تحقق من أذونات Android."}
+   if(!permission.notificationsAllowed){
+    const requested=await native.requestNotificationPermission();
+    permission=await native.status();
+    if(!permission.notificationsAllowed){
+     if(label)label.textContent=requested?.granted?"تم منح الإذن؛ أعد الضغط لإكمال التهيئة.":"لم يُمنح إذن الإشعارات. اسمح به من نافذة Android ثم أعد الضغط.";
+     return;
+    }
+   }
+   if(!permission.exactAlarmAllowed){
+    await native.openExactAlarmSettings();
+    if(label)label.textContent="فعّل «السماح بالتنبيهات الدقيقة» لهذا التطبيق، ثم ارجع واضغط تهيئة تنبيهات Android مرة أخرى.";
+    return;
+   }
+   await syncNativePrayerSchedule();
+   if(label&&!label.textContent.includes("تمت جدولة"))label.textContent="الأذونات جاهزة؛ جارٍ إعداد مواقيت الأيام السبعة القادمة.";
+  }catch(error){if(label)label.textContent="تعذر تهيئة التنبيهات: "+(error?.message||"تحقق من أذونات Android والاتصال بالإنترنت.");}
+  finally{nativeSetup.disabled=false;}
  });
 
  const iqamaToggle=$("#iqamaEnabled"),iqamaDelay=$("#iqamaDelay");
