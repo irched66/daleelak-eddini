@@ -141,7 +141,7 @@ const ADHAN_VOICES={
  egyptFajr:{label:"أذان الفجر · الجزائر",labelFr:"Adhan du Fajr · Algérie",labelEn:"Fajr Adhan · Algeria",url:"https://raw.githubusercontent.com/Kiwifu/adhan-mp3/main/"+encodeURIComponent("Adhan_Fajr_Algeria_(أذان_الفجر_الجزائر).mp3"),credit:"تسجيل أذان الفجر من الجزائر · مجموعة Kiwifu/adhan-mp3."}
 };
 let adhanPlayingPrayerKey=null;
-function syncPrayerStopButtons(){document.querySelectorAll("[data-prayer-stop]").forEach(button=>{button.hidden=adhanAudio.paused||button.dataset.prayerStop!==adhanPlayingPrayerKey;});}
+function syncPrayerStopButtons(){document.querySelectorAll("[data-prayer-stop]").forEach(button=>{button.hidden=adhanAudio.paused||button.dataset.prayerStop!==adhanPlayingPrayerKey;});const heroButton=$("#heroStopAdhan");if(heroButton)heroButton.hidden=adhanAudio.paused||!adhanPlayingPrayerKey;}
 let selectedAdhanVoice=localStorage.getItem("daleel-adhan-voice")||"sabah";
 if(!ADHAN_VOICES[selectedAdhanVoice])selectedAdhanVoice="classic";
 const adhanAudio=new Audio(ADHAN_VOICES[selectedAdhanVoice].url);adhanAudio.preload="auto";
@@ -158,6 +158,7 @@ function stopAdhanNow(){
  document.getElementById("prayerTimeAlert")?.classList.remove("is-visible");
 }
 adhanAudio.addEventListener("play",()=>{const b=$("#stopAdhanNow");if(b)b.hidden=false;syncPrayerStopButtons()});
+document.addEventListener("DOMContentLoaded",()=>{$("#heroStopAdhan")?.addEventListener("click",stopAdhanNow);syncPrayerStopButtons()});
 adhanAudio.addEventListener("pause",()=>{const b=$("#stopAdhanNow");if(b)b.hidden=true;adhanPlayingPrayerKey=null;syncPrayerStopButtons()});
 adhanAudio.addEventListener("ended",()=>{const b=$("#stopAdhanNow");if(b)b.hidden=true;adhanPlayingPrayerKey=null;syncPrayerStopButtons()});
 adhanAudio.volume=Math.min(1,Math.max(0,Number(localStorage.getItem("daleel-adhan-volume")??100)/100));adhanAudio.muted=localStorage.getItem("daleel-adhan-muted")==="1";
