@@ -36,7 +36,9 @@ export async function onRequest(context){
   }else{
    const city=String(url.searchParams.get("city")||"Constantine").trim();
    if(!/^[A-Za-z][A-Za-z .'-]{1,59}$/.test(city))return json({error:"اسم المدينة غير صالح."},400);
-   target.searchParams.set("city",city);target.searchParams.set("country","Algeria");
+   const country=String(url.searchParams.get("country")||"Algeria").trim();
+   if(!/^[A-Za-z][A-Za-z .'-]{1,59}$/.test(country))return json({error:"Invalid country."},400);
+   target.searchParams.set("city",city);target.searchParams.set("country",country);
   }
   target.searchParams.set("method",String(method));target.searchParams.set("school",String(school));
   try{
@@ -50,6 +52,20 @@ export async function onRequest(context){
   }
  }
 
+ if(path==="/api/stats"&&request.method==="GET"){
+  const rows=await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN ('stats_visitors','stats_downloads')").all();
+  const values=Object.fromEntries((rows.results||[]).map(x=>[x.setting_key,Number(x.setting_value)||0]));
+  return json({visitors:values.stats_visitors||0,downloads:values.stats_downloads||0},200,{"cache-control":"no-store"});
+ }
+ if(path==="/api/stats"&&request.method==="POST"){
+  const data=await request.json().catch(()=>null),action=String(data?.action||"");
+  const key=action==="visit"?"stats_visitors":action==="download"?"stats_downloads":"";
+  if(!key)return json({error:"Invalid stats action."},400);
+  await env.DB.prepare("INSERT INTO site_settings(setting_key,setting_value,updated_at) VALUES(?,?,datetime('now')) ON CONFLICT(setting_key) DO UPDATE SET setting_value=CAST(CAST(site_settings.setting_value AS INTEGER)+1 AS TEXT),updated_at=datetime('now')").bind(key,"1").run();
+  const rows=await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN ('stats_visitors','stats_downloads')").all();
+  const values=Object.fromEntries((rows.results||[]).map(x=>[x.setting_key,Number(x.setting_value)||0]));
+  return json({visitors:values.stats_visitors||0,downloads:values.stats_downloads||0},200,{"cache-control":"no-store"});
+ }
  if(path==="/api/ai/chat"&&request.method==="POST"){
   if(!originOK(request))return json({error:"مصدر الطلب غير مسموح."},403);
   if(!env.AI||typeof env.AI.run!=="function")return json({error:"خدمة الذكاء الاصطناعي غير مفعّلة بعد. أضف Workers AI binding باسم AI إلى إعدادات مشروع Pages ثم أعد النشر."},503);
