@@ -1152,3 +1152,14 @@ body{
 .prayer-time-alert__place{margin:0 0 18px;color:#f4d58c;font-size:clamp(17px,3.5vw,23px);font-weight:700}
 .prayer-time-alert__accept{margin:0;color:#fff;font-size:clamp(17px,3.5vw,23px);font-weight:700;line-height:1.9}
 @media(prefers-reduced-motion:reduce){.prayer-time-alert{transition:none}}
+
+
+/* Offline adhan and Quran library controls */
+.audio-offline-library{border-color:rgba(216,182,106,.65)}
+.audio-library-grid{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:12px;align-items:end}
+.audio-library-grid label,.audio-reciter-label{display:grid;gap:8px;color:var(--cream);font-weight:700}
+.audio-library-grid select,.audio-reciter-label select{width:100%;min-height:48px;padding:11px;border:1px solid var(--gold);border-radius:10px;background:#06273b;color:var(--cream);font:inherit}
+.audio-reciter-avatar{width:60px;height:60px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:50%;background:linear-gradient(145deg,#174b61,#08283e);font-size:30px}
+.audio-offline-library hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.audio-offline-library h4{color:var(--gold);margin:14px 0 8px}
+@media(max-width:480px){.audio-library-grid{grid-template-columns:minmax(0,1fr) 54px}.audio-reciter-avatar{width:52px;height:52px}}
