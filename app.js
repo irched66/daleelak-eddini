@@ -145,7 +145,11 @@ function syncPrayerStopButtons(){document.querySelectorAll("[data-prayer-stop]")
 let selectedAdhanVoice=localStorage.getItem("daleel-adhan-voice")||"sabah";
 if(!ADHAN_VOICES[selectedAdhanVoice])selectedAdhanVoice="classic";
 const adhanAudio=new Audio(ADHAN_VOICES[selectedAdhanVoice].url);adhanAudio.preload="auto";
+function vibrateForAdhan(){
+ try{if(typeof navigator!=="undefined"&&typeof navigator.vibrate==="function")navigator.vibrate([500,250,500,250,800]);}catch{}
+}
 function stopAdhanNow(){
+ try{if(typeof navigator!=="undefined"&&typeof navigator.vibrate==="function")navigator.vibrate(0)}catch{}
  adhanAudio.pause();adhanAudio.currentTime=0;adhanPlayPending=false;adhanPlayingPrayerKey=null;syncPrayerStopButtons();
  const stopButton=$("#stopAdhanNow");if(stopButton)stopButton.hidden=true;
  const testButton=$("#testAdhan");if(testButton){testButton.textContent="تجربة صوت الأذان";testButton.disabled=false}
@@ -433,6 +437,7 @@ function checkAdhan(){
   }
   adhanPlayPending=true;adhanAudio.currentTime=0;
   adhanAudio.play().then(()=>{
+   vibrateForAdhan();
    localStorage.setItem("daleel-last-adhan",eventKey);
    showPrayerNotification(match[0],eventKey);
    const status=$("#adhanStatus")||$("#adhanQuickStatus");
