@@ -187,15 +187,56 @@ function requestAdhanNotifications(){
  if(Notification.permission==="default")return Notification.requestPermission();
  return Promise.resolve(Notification.permission);
 }
+const MEDINA_PRAYER_IMAGE="https://commons.wikimedia.org/wiki/Special:FilePath/Green_Dome,_Masjid_Al_Nabawi.jpg?width=1600";
+let prayerAlertHideTimer=null,prayerAlertAudioKey=null;
+function prayerAlertText(prayerName){
+ const lang=(document.documentElement.lang||"ar").slice(0,2);
+ const key=({الفجر:"Fajr",الظهر:"Dhuhr",العصر:"Asr",المغرب:"Maghrib",العشاء:"Isha"})[prayerName]||prayerName;
+ const names={ar:{Fajr:"الفجر",Dhuhr:"الظهر",Asr:"العصر",Maghrib:"المغرب",Isha:"العشاء"},fr:{Fajr:"Fajr",Dhuhr:"Dhohr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Icha"},en:{Fajr:"Fajr",Dhuhr:"Dhuhr",Asr:"Asr",Maghrib:"Maghrib",Isha:"Isha"}};
+ const city=lang==="ar"?(state.city||"موقعكم الحالي"):(state.locationMode==="gps"?(lang==="fr"?"votre position actuelle":"your current location"):(state.cityLatin||state.city||"—"));
+ const p=(names[lang]||names.ar)[key]||prayerName;
+ const copy={
+  ar:{title:"حان الآن وقت صلاة "+p,place:"في "+city,accept:"تقبّل الله صلاتكم بمزيد من الأجر والثواب",verse:"إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا"},
+  fr:{title:"C’est l’heure de la prière de "+p,place:"À "+city,accept:"Qu’Allah accepte vos prières et vous accorde davantage de récompense.",verse:"La prière demeure, pour les croyants, une prescription à des temps déterminés."},
+  en:{title:"It is time for "+p+" prayer",place:"In "+city,accept:"May Allah accept your prayers and grant you greater reward.",verse:"Indeed, prayer has been decreed upon the believers at specified times."}
+ };
+ return (copy[lang]||copy.ar);
+}
+function showPrayerAlertCard(prayerName,eventKey){
+ let card=document.getElementById("prayerTimeAlert");
+ if(!card){
+  card=document.createElement("section");card.id="prayerTimeAlert";card.className="prayer-time-alert";card.setAttribute("role","status");card.setAttribute("aria-live","assertive");
+  card.innerHTML='<div class="prayer-time-alert__shade"></div><div class="prayer-time-alert__content"><p class="prayer-time-alert__verse"></p><h2 class="prayer-time-alert__title"></h2><p class="prayer-time-alert__place"></p><p class="prayer-time-alert__accept"></p></div>';
+  document.body.appendChild(card);
+ }
+ const copy=prayerAlertText(prayerName);
+ card.querySelector(".prayer-time-alert__verse").textContent=copy.verse;
+ card.querySelector(".prayer-time-alert__title").textContent=copy.title;
+ card.querySelector(".prayer-time-alert__place").textContent=copy.place;
+ card.querySelector(".prayer-time-alert__accept").textContent=copy.accept;
+ card.classList.add("is-visible");
+ clearTimeout(prayerAlertHideTimer);
+ if(!adhanAudio.paused){prayerAlertAudioKey=eventKey;}
+ else{prayerAlertAudioKey=null;prayerAlertHideTimer=setTimeout(()=>card.classList.remove("is-visible"),10000);}
+}
+adhanAudio.addEventListener("ended",()=>{
+ if(!prayerAlertAudioKey)return;
+ prayerAlertAudioKey=null;
+ clearTimeout(prayerAlertHideTimer);
+ prayerAlertHideTimer=setTimeout(()=>document.getElementById("prayerTimeAlert")?.classList.remove("is-visible"),10000);
+});
 async function showPrayerNotification(prayerName,eventKey){
- if(!("Notification" in window)||Notification.permission!=="granted"||localStorage.getItem("daleel-adhan-notice")===eventKey)return;
+ if(localStorage.getItem("daleel-adhan-notice")===eventKey)return;
  localStorage.setItem("daleel-adhan-notice",eventKey);
- const options={body:"حان الآن وقت صلاة "+prayerName,tag:eventKey,renotify:false,requireInteraction:false,vibrate:[250,120,250]};
+ showPrayerAlertCard(prayerName,eventKey);
+ if(!("Notification" in window)||Notification.permission!=="granted")return;
+ const copy=prayerAlertText(prayerName);
+ const options={body:copy.place+"\\n"+copy.accept,image:MEDINA_PRAYER_IMAGE,icon:"./icon-192.png",tag:eventKey,renotify:false,requireInteraction:false,vibrate:[250,120,250]};
  try{
   if("serviceWorker" in navigator){
    const registration=await navigator.serviceWorker.ready;
-   await registration.showNotification("دليلك الديني",options);
-  }else new Notification("دليلك الديني",options);
+   await registration.showNotification(copy.title,options);
+  }else new Notification(copy.title,options);
  }catch{}
 }
 let adhanEnabled=localStorage.getItem("daleel-adhan")!=="0";
@@ -381,6 +422,7 @@ function checkAdhan(){
   adhanPlayPending=true;adhanAudio.currentTime=0;
   adhanAudio.play().then(()=>{
    localStorage.setItem("daleel-last-adhan",eventKey);
+   showPrayerNotification(match[0],eventKey);
    const status=$("#adhanStatus")||$("#adhanQuickStatus");
    if(status)status.textContent="بدأ الأذان عند دخول وقت "+match[0]+".";
   }).catch(()=>{
