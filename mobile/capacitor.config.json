@@ -4,7 +4,7 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://android-mobile.dalilek-anrsh.pages.dev",
+    "url": "https://dalilek-anrsh.pages.dev",
     "cleartext": false,
     "allowNavigation": [
       "android-mobile.dalilek-anrsh.pages.dev"
