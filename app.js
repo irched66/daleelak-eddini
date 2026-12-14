@@ -859,6 +859,8 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   const city=$id("prayerCityManual"),country=$id("prayerCountryManual");
   if(city)city.placeholder=tr("cityPlaceholder");if(country)country.placeholder=tr("countryOther");
   const mode=$id("prayerLocationMode");if(mode){mode.options[0].text=tr("manual");mode.options[1].text=tr("gpsMode")}
+  const countrySelect=$id("prayerCountry");
+  if(countrySelect){const names={Algeria:["الجزائر","Algérie","Algeria"],France:["فرنسا","France","France"],"Saudi Arabia":["السعودية","Arabie saoudite","Saudi Arabia"],Morocco:["المغرب","Maroc","Morocco"],Tunisia:["تونس","Tunisie","Tunisia"],Egypt:["مصر","Égypte","Egypt"],"United Kingdom":["المملكة المتحدة","Royaume-Uni","United Kingdom"],"United States":["الولايات المتحدة","États-Unis","United States"],Turkey:["تركيا","Turquie","Türkiye"],Other:["دولة أخرى","Autre pays","Other country"]};for(const option of countrySelect.options){const row=names[option.value];if(row)option.text=row[currentLang==="ar"?0:currentLang==="fr"?1:2]}}
   const toggle=$id("prayerSettingsToggle");if(toggle)toggle.textContent=$id("prayerSettingsBody").hidden?tr("show"):tr("hide");
   document.querySelectorAll(".manual-prayer-row small").forEach(el=>el.textContent=currentLang==="ar"?"اتركه فارغاً لاستخدام الوقت التلقائي":currentLang==="fr"?"Laisser vide pour utiliser le calcul automatique":"Leave blank to use automatic calculation");
  }
@@ -881,6 +883,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   renderManualPrayerControls();renderAdhanRows();renderPrayerAlertSettings();
   const savedCountry=localStorage.getItem("daleel-country")||"Algeria",savedCity=localStorage.getItem("daleel-city")||"Constantine",savedMode=localStorage.getItem("daleel-location-mode")||"manual";
   const country=$id("prayerCountry"),countryManual=$id("prayerCountryManual"),city=$id("prayerCityManual"),mode=$id("prayerLocationMode");
+  country?.addEventListener("change",()=>{if(country.value!=="Other"&&countryManual)countryManual.value=""});
   if(country)country.value=[...country.options].some(o=>o.value===savedCountry)?savedCountry:"Other";
   if(countryManual)countryManual.value=country?.value==="Other"?savedCountry:"";
   if(city)city.value=savedCity;if(mode)mode.value=savedMode;
@@ -889,7 +892,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   const voice=$id("prayerAdhanVoice");if(voice)voice.value=localStorage.getItem("daleel-adhan-voice")||"sabah";
   $id("prayerSettingsToggle")?.addEventListener("click",()=>{const body=$id("prayerSettingsBody");body.hidden=!body.hidden;applyLanguage()});
   $id("prayerApplyLocation")?.addEventListener("click",async()=>{
-   const countryValue=country?.value==="Other"?(countryManual?.value||"").trim():country?.value||"Algeria",cityValue=(city?.value||"").trim();
+   const typedCountry=(countryManual?.value||"").trim(),countryValue=typedCountry||country?.value||"Algeria",cityValue=(city?.value||"").trim();
    if(!countryValue||!cityValue){$id("prayerSettingsStatus").textContent=currentLang==="ar"?"أدخل الدولة والمدينة أولاً.":"Enter both country and city first.";return}
    state.country=countryValue;state.cityLatin=cityValue;state.city=cityValue;state.locationMode="city";localStorage.removeItem("daleel-gps-lat");localStorage.removeItem("daleel-gps-lon");renderManualPrayerControls();renderAdhanRows();
    localStorage.setItem("daleel-country",countryValue);localStorage.setItem("daleel-city",cityValue);localStorage.setItem("daleel-location-mode","manual");
