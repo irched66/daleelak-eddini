@@ -7,16 +7,18 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
-import androidx.core.app.ActivityCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-@CapacitorPlugin(name = "PrayerAlarm")
+@CapacitorPlugin(name = "PrayerAlarm", permissions = {@Permission(alias = "notifications", strings = {Manifest.permission.POST_NOTIFICATIONS})})
 public class PrayerAlarmPlugin extends Plugin {
   @PluginMethod
   public void status(PluginCall call) {
@@ -34,8 +36,17 @@ public class PrayerAlarmPlugin extends Plugin {
         getContext().checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
       JSObject result = new JSObject(); result.put("granted", true); call.resolve(result); return;
     }
-    ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7401);
-    JSObject result = new JSObject(); result.put("requested", true); call.resolve(result);
+    requestPermissionForAlias("notifications", call, "notificationPermissionResult");
+  }
+
+  @PermissionCallback
+  private void notificationPermissionResult(PluginCall call) {
+    JSObject result = new JSObject();
+    boolean granted = Build.VERSION.SDK_INT < 33 ||
+      getPermissionState("notifications") == PermissionState.GRANTED;
+    result.put("granted", granted);
+    result.put("notificationsAllowed", granted);
+    call.resolve(result);
   }
 
   @PluginMethod
