@@ -1005,3 +1005,5 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});
   else install();
 })();
+
+// Notifications panel repair build marker: 2026-12-14.
