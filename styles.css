@@ -1112,3 +1112,23 @@ body{
   display:block!important;margin:4px 0 0!important;color:#36566b!important;
   line-height:1.9!important;
 }
+
+
+/* Rebuilt prayer settings and platform statistics */
+.prayer-settings-panel{margin:18px 0;border:1px solid rgba(216,182,106,.45)}
+.prayer-settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+.prayer-settings-grid>label{display:grid;gap:7px;color:var(--cream);font-size:14px}
+.prayer-settings-grid input,.prayer-settings-grid select,.manual-prayer-row input{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:#06273b;color:var(--cream);font:inherit}
+.prayer-settings-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.settings-subsection{margin:18px 0;padding:14px;border:1px solid var(--line);border-radius:13px;background:rgba(2,20,32,.28)}
+.settings-subsection h3{margin:0 0 8px;color:var(--gold)}
+.manual-prayer-grid,.prayer-alert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.manual-prayer-row{display:grid;gap:7px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#061f30a8;color:var(--cream)}
+.manual-prayer-row small{font-size:11px;color:var(--muted)}
+.settings-check{display:flex!important;align-items:center;gap:9px}
+.settings-check input{width:18px;height:18px;accent-color:var(--gold)}
+.platform-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.platform-stats>div{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:12px;background:rgba(4,31,48,.8);text-align:center}
+.platform-stats span{color:var(--muted);font-size:13px}
+.platform-stats strong{font-size:26px;color:var(--gold);font-variant-numeric:tabular-nums}
+@media(max-width:560px){.prayer-settings-grid{grid-template-columns:1fr 1fr}.manual-prayer-grid,.prayer-alert-grid{grid-template-columns:1fr 1fr}.prayer-settings-actions>*{flex:1 1 100%}}
