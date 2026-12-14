@@ -679,6 +679,20 @@ function initInstall(){let promptEvent;window.addEventListener("beforeinstallpro
 let prayerLoadDate=new Date().toDateString();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkAdhan();checkIqama();const today=new Date().toDateString();if(today!==prayerLoadDate){prayerLoadDate=today;loadPrayer()}}});
 document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(()=>{checkAdhan();checkIqama()},5000);populateWilayas();$("#city").addEventListener("change",e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";loadPrayer()});$("#gpsBtn").addEventListener("click",locate);$("#refreshPrayer").addEventListener("click",loadPrayer);$("#downloadPrayerWeek")?.addEventListener("click",downloadPrayerWeekOffline);$("#adhanQuickOpen")?.addEventListener("click",()=>openPanel("settings"));
+ const notificationButton=$("#enablePrayerNotifications"),notificationStatus=$("#prayerNotificationStatus");
+ const updateNotificationStatus=()=>{
+  if(!notificationStatus)return;
+  if(!("Notification" in window)){notificationStatus.textContent="هذا المتصفح لا يدعم إشعارات النظام.";if(notificationButton)notificationButton.disabled=true;return}
+  const permission=Notification.permission;
+  notificationStatus.textContent=permission==="granted"?"الإشععارات مفعّلة على هذا الجهاز.":permission==="denied"?"الإشعارات محظورة من إعدادات المتصفح؛ اسمح بها من إعدادات الموقع.":"الإشعارات غير مفعّلة بعد.";
+  if(notificationButton){notificationButton.textContent=permission==="granted"?"✓ الإشعارات مفعّلة":permission==="denied"?"إعادة السماح من إعدادات المتصفح":"تفعيل إشعارات الصلاة";notificationButton.disabled=permission==="granted"||permission==="denied"}
+ };
+ notificationButton?.addEventListener("click",async()=>{
+  if(!("Notification" in window)){updateNotificationStatus();return}
+  try{const permission=await requestAdhanNotifications();updateNotificationStatus();if(permission==="granted")notificationStatus.textContent="تم السماح بإشعارات الصلاة على هذا الجهاز."}
+  catch{notificationStatus.textContent="تعذر طلب الإذن. تحقق من إعدادات إشعارات المتصفح."}
+ });
+ updateNotificationStatus();
  const iqamaToggle=$("#iqamaEnabled"),iqamaDelay=$("#iqamaDelay");
  renderPrayerAlertSettings();
  if(iqamaToggle){iqamaToggle.checked=iqamaEnabled;iqamaToggle.addEventListener("change",()=>{iqamaEnabled=iqamaToggle.checked;localStorage.setItem("daleel-iqama",iqamaEnabled?"1":"0");if(!iqamaEnabled)saveIqamaPending(null);else requestAdhanNotifications();updateIqamaStatus()})}
