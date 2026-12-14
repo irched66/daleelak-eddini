@@ -3,7 +3,7 @@ name: Build Android debug APK
 on:
   push:
     branches:
-      - android-mobile
+      - android-mobile-repair
 
 permissions:
   contents: read
