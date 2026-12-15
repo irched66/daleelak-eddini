@@ -424,7 +424,7 @@ function updatePrayerDisplay(){
  const greg=$("#gregBar"),hijri=$("#hijriBar");
  $("#prayerHeroGregorian").textContent=greg?.textContent||"—";
  $("#prayerHeroHijri").textContent=hijri?.textContent||"—";
- $("#prayerHeroCity").textContent=language==="ar"?(state.city||"—"):(state.locationMode==="gps"?(language==="fr"?"Ma position actuelle":"My current location"):(state.cityLatin||state.city||"—"));
+ const placeLabel=state.locationMode==="gps"?(state.city&&state.city!=="موقعي الحالي"?[state.city,state.country].filter(Boolean).join(", "):(language==="fr"?"Ma position actuelle":"My current location")):(language==="ar"?(state.city||"—"):(state.cityLatin||state.city||"—"));$("#prayerHeroCity").textContent=placeLabel;
  if(state.times?.timings){
   const current=algeriaMinutesNow();
   const prayerTimes=PRAYERS.filter(([,key])=>key!=="Sunrise");
@@ -532,7 +532,26 @@ async function downloadPrayerWeekOffline(){
  finally{if(button)button.disabled=false}
 }
 async function loadPrayer(){const grid=$("#prayerGrid");grid.innerHTML='<p class="muted">جارٍ تحميل المواقيت…</p>';const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const url=new URL("./api/prayer",location.href);url.searchParams.set("mode",state.locationMode);if(state.locationMode==="gps"){url.searchParams.set("latitude",state.lat);url.searchParams.set("longitude",state.lon)}else{url.searchParams.set("city",state.cityLatin);url.searchParams.set("country",state.country||"Algeria")}url.searchParams.set("method",state.method);url.searchParams.set("school",state.school);const r=await fetch(url,{signal:controller.signal,cache:"no-store"});if(!r.ok)throw Error("تعذر الاتصال بمصدر المواقيت");const j=await r.json();if(j.code!==200||!j.data?.timings)throw Error("لم تصل بيانات المواقيت");renderPrayer(j.data);try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:algeriaDateKey(),data:j.data,city:state.city,mode:state.locationMode}))}catch{}}catch(e){const todayKey=algeriaDateKey();const cached=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-cache")||"null")}catch{return null}})();const week=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-week-v1")||"null")}catch{return null}})();const weeklyData=week?.days?.[todayKey];if(weeklyData?.timings){renderPrayer(weeklyData);$("#prayerNote").textContent+=" · مواقيت محفوظة دون اتصال"}else if(cached?.date===algeriaDateKey()&&cached.data?.timings){renderPrayer(cached.data);$("#prayerNote").textContent+=" · بيانات محفوظة دون اتصال"}else grid.innerHTML='<p class="muted">'+(e.name==="AbortError"?"انتهت مهلة تحميل المواقيت. تحقق من الإنترنت ثم اضغط تحديث.":'تعذر تحميل المواقيت لهذه المدينة حالياً. جرّب GPS أو مدينة أخرى.')+'</p>';$("#nextPrayer").textContent="المواقيت غير متاحة"}finally{clearTimeout(timer)}}
-function applyGpsPosition(p){state.lat=p.coords.latitude;state.lon=p.coords.longitude;state.city="موقعي الحالي";state.times=null;state.locationMode="gps";const status=$("#locationStatus");if(status)status.textContent="تم تحديث موقعك بنجاح؛ جارٍ تحديث مواقيت الصلاة حسب إحداثيات GPS.";loadPrayer().then(()=>{if(status)status.textContent="تم تحديث الموقع ومواقيت الصلاة حسب مكانك الحالي. لن يتم تتبع موقعك في الخلفية."})}function locate(){const status=$("#locationStatus");if(!navigator.geolocation){if(status)status.textContent="الموقع الجغرافي غير مدعوم في هذا الجهاز.";return}if(status)status.textContent="جارٍ تحديد موقعك؛ يرجى السماح للمتصفح باستخدام GPS.";navigator.geolocation.getCurrentPosition(applyGpsPosition,error=>{if(status)status.textContent=error.code===1?"لم تسمح بإذن الموقع. يمكنك اختيار الولاية يدوياً.":"تعذر تحديد الموقع حالياً. تحقق من GPS والصلاحيات ثم أعد المحاولة.";},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+async function applyGpsPosition(p){
+ state.lat=p.coords.latitude;state.lon=p.coords.longitude;state.city="موقعي الحالي";state.times=null;state.locationMode="gps";
+ const status=$("#locationStatus"),language=document.documentElement.lang||"ar";
+ if(status)status.textContent=language==="fr"?"Position GPS reçue ; actualisation des horaires et du nom de la ville…":language==="en"?"GPS location received; updating prayer times and city name…":"تم تحديد الموقع؛ جارٍ تحديث المواقيت واسم المدينة…";
+ const prayerTask=loadPrayer();
+ try{
+  const url=new URL("./api/location/reverse",location.href);
+  url.searchParams.set("latitude",String(state.lat));url.searchParams.set("longitude",String(state.lon));url.searchParams.set("lang",language);
+  const response=await fetch(url.toString(),{cache:"no-store"});
+  if(response.ok){
+   const place=await response.json();
+   if(place.city){state.city=place.city;state.cityLatin=place.city;}
+   if(place.country)state.country=place.country;
+   updatePrayerDisplay();
+  }
+ }catch(error){console.warn("Reverse geocoding unavailable:",error?.message||error)}
+ await prayerTask;
+ const placeLabel=[state.city,state.country].filter(Boolean).join(", ");
+ if(status)status.textContent=language==="fr"?"Horaires actualisés pour "+placeLabel+". Votre position ne sera pas suivie en arrière-plan.":language==="en"?"Prayer times updated for "+placeLabel+". Your location will not be tracked in the background.":"تم تحديث المواقيت في "+placeLabel+". لن يتم تتبع موقعك في الخلفية.";
+}function locate(){const status=$("#locationStatus");if(!navigator.geolocation){if(status)status.textContent="الموقع الجغرافي غير مدعوم في هذا الجهاز.";return}if(status)status.textContent="جارٍ تحديد موقعك؛ يرجى السماح للمتصفح باستخدام GPS.";navigator.geolocation.getCurrentPosition(applyGpsPosition,error=>{if(status)status.textContent=error.code===1?"لم تسمح بإذن الموقع. يمكنك اختيار الولاية يدوياً.":"تعذر تحديد الموقع حالياً. تحقق من GPS والصلاحيات ثم أعد المحاولة.";},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
 
 const LOCAL_ARCHIVE=[
 {title:"أركان الإسلام الخمسة",body:"شهادة أن لا إله إلا الله وأن محمداً رسول الله، وإقام الصلاة، وإيتاء الزكاة، وصوم رمضان، وحج البيت لمن استطاع إليه سبيلاً. المصدر: صحيح البخاري، كتاب الإيمان؛ وصحيح مسلم."},
