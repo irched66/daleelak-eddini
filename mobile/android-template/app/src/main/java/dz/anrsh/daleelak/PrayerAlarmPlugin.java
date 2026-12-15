@@ -84,6 +84,14 @@ public class PrayerAlarmPlugin extends Plugin {
   }
 
   @PluginMethod
+  public void stopAdhan(PluginCall call) {
+    AdhanPlaybackService.stop(getContext());
+    JSObject result = new JSObject();
+    result.put("stopping", true);
+    call.resolve(result);
+  }
+
+  @PluginMethod
   public void cancelAll(PluginCall call) {
     PrayerAlarmScheduler.cancel(getContext());
     getContext().getSharedPreferences(PrayerAlarmScheduler.PREFS, Context.MODE_PRIVATE)
