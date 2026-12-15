@@ -219,6 +219,7 @@ function savePrayerAlertSetting(key,patch){
  syncNativePrayerSchedule();
 }
 let nativePrayerSyncBusy=false;
+let nativePrayerSyncRequested=false;
 function nativePrayerPlugin(){return window.Capacitor?.Plugins?.PrayerAlarm||null}
 function zonedPrayerTimestamp(dateText,timeText,timeZone){
  const [year,month,day]=dateText.split("-").map(Number),[hour,minute]=timeText.split(":").map(Number);
@@ -234,16 +235,24 @@ function zonedPrayerTimestamp(dateText,timeText,timeZone){
 }
 async function syncNativePrayerSchedule(){
  const native=nativePrayerPlugin();
- if(!native||!state.times?.timings||nativePrayerSyncBusy)return;
+ if(!native)return;
+ if(nativePrayerSyncBusy){nativePrayerSyncRequested=true;return}
+ if(!state.times?.timings)return;
  nativePrayerSyncBusy=true;
  try{
   const status=await native.status();
-  if(!status?.exactAlarmAllowed||!status?.notificationsAllowed)return;
+  if(!status?.exactAlarmAllowed||!status?.notificationsAllowed){
+   // A revoked permission must not leave a previously saved location's alarms behind.
+   await native.cancelAll();
+   const label=$("#nativeAlarmStatus");
+   if(label)label.textContent="اسمح بالإشعارات والتنبيهات الدقيقة ثم أعد التهيئة.";
+   return;
+  }
   const zone=state.times?.meta?.timezone||"Africa/Algiers";
   const today=prayerClockParts().date;
   const [year,month,dayNum]=today.split("-").map(Number);
-  const months=[{year,month}],end=new Date(year,month-1,dayNum+6);
-  if(end.getMonth()+1!==month)months.push({year:end.getFullYear(),month:end.getMonth()+1});
+  const months=[{year,month}],end=new Date(Date.UTC(year,month-1,dayNum+6));
+  if(end.getUTCMonth()+1!==month)months.push({year:end.getUTCFullYear(),month:end.getUTCMonth()+1});
   const days=[];
   for(const item of months){
    const url=new URL("./api/prayer",location.href);
@@ -262,9 +271,10 @@ async function syncNativePrayerSchedule(){
    const raw=String(day.date?.gregorian?.date||""),match=raw.match(/^(\d{2})-(\d{2})-(\d{4})$/);
    if(!match)continue;
    const dateText=match[3]+"-"+match[2]+"-"+match[1];
-   const dayDate=new Date(Number(match[3]),Number(match[2])-1,Number(match[1]));
-   const todayDate=new Date(year,month-1,dayNum);
-   const delta=Math.floor((dayDate-todayDate)/86400000);if(delta<0||delta>6)continue;
+   // Compare calendar dates in UTC so device DST changes cannot shift the 7-day window.
+   const dayDate=Date.UTC(Number(match[3]),Number(match[2])-1,Number(match[1]));
+   const todayDate=Date.UTC(year,month-1,dayNum);
+   const delta=Math.round((dayDate-todayDate)/86400000);if(delta<0||delta>6)continue;
    const timings={...(day.timings||{})};
    if(dateText===today){const manual=getManualPrayerTimes();for(const key of ["Fajr","Dhuhr","Asr","Maghrib","Isha"])if(manual[key])timings[key]=manual[key]}
    for(const [name,key] of PRAYERS.filter(x=>x[1]!=="Sunrise")){
@@ -277,7 +287,13 @@ async function syncNativePrayerSchedule(){
   if(events.length)await native.scheduleEvents({events});else await native.cancelAll();
   const label=$("#nativeAlarmStatus");if(label)label.textContent="تمت جدولة "+events.length+" تنبيهاً أصلياً للأيام السبعة القادمة.";
  }catch(error){const label=$("#nativeAlarmStatus");if(label)label.textContent="تعذر تحديث تنبيهات Android. افتح المنصة مع اتصال بالإنترنت ثم أعد المحاولة."}
- finally{nativePrayerSyncBusy=false}
+ finally{
+  nativePrayerSyncBusy=false;
+  if(nativePrayerSyncRequested){
+   nativePrayerSyncRequested=false;
+   setTimeout(()=>syncNativePrayerSchedule(),0);
+  }
+ }
 }
 
 document.addEventListener("daleelak-native-ready",()=>syncNativePrayerSchedule());
