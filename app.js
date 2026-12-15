@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
 const PRAYERS=[["الفجر","Fajr"],["الشروق","Sunrise"],["الظهر","Dhuhr"],["العصر","Asr"],["المغرب","Maghrib"],["العشاء","Isha"]];
 const WILAYAS=[["01","أدرار","Adrar"],["02","الشلف","Chlef"],["03","الأغواط","Laghouat"],["04","أم البواقي","Oum El Bouaghi"],["05","باتنة","Batna"],["06","بجاية","Bejaia"],["07","بسكرة","Biskra"],["08","بشار","Bechar"],["09","البليدة","Blida"],["10","البويرة","Bouira"],["11","تمنراست","Tamanrasset"],["12","تبسة","Tebessa"],["13","تلمسان","Tlemcen"],["14","تيارت","Tiaret"],["15","تيزي وزو","Tizi Ouzou"],["16","الجزائر","Algiers"],["17","الجلفة","Djelfa"],["18","جيجل","Jijel"],["19","سطيف","Setif"],["20","سعيدة","Saida"],["21","سكيكدة","Skikda"],["22","سيدي بلعباس","Sidi Bel Abbes"],["23","عنابة","Annaba"],["24","قالمة","Guelma"],["25","قسنطينة","Constantine"],["26","المدية","Medea"],["27","مستغانم","Mostaganem"],["28","المسيلة","M'Sila"],["29","معسكر","Mascara"],["30","ورقلة","Ouargla"],["31","وهران","Oran"],["32","البيض","El Bayadh"],["33","إليزي","Illizi"],["34","برج بوعريريج","Bordj Bou Arreridj"],["35","بومرداس","Boumerdes"],["36","الطارف","El Tarf"],["37","تندوف","Tindouf"],["38","تيسمسيلت","Tissemsilt"],["39","الوادي","El Oued"],["40","خنشلة","Khenchela"],["41","سوق أهراس","Souk Ahras"],["42","تيبازة","Tipaza"],["43","ميلة","Mila"],["44","عين الدفلى","Ain Defla"],["45","النعامة","Naama"],["46","عين تموشنت","Ain Temouchent"],["47","غرداية","Ghardaia"],["48","غليزان","Relizane"],["49","تيميمون","Timimoun"],["50","برج باجي مختار","Bordj Badji Mokhtar"],["51","أولاد جلال","Ouled Djellal"],["52","بني عباس","Beni Abbes"],["53","عين صالح","In Salah"],["54","عين قزام","In Guezzam"],["55","تقرت","Touggourt"],["56","جانت","Djanet"],["57","المغير","El M'Ghair"],["58","المنيعة","El Meniaa"],["59","أفلو","Aflou"],["60","بريكة","Barika"],["61","القنطرة","El Kantara"],["62","بئر العاتر","Bir El Ater"],["63","العريشة","El Aricha"],["64","قصر الشلالة","Ksar Chellala"],["65","عين وسارة","Ain Oussera"],["66","مسعد","Messaad"],["67","قصر البخاري","Ksar El Boukhari"],["68","بوسعادة","Bou Saada"],["69","الأبيض سيدي الشيخ","El Abiodh Sidi Cheikh"]];
-const state={lat:36.365,lon:6.6147,city:"قسنطينة",cityLatin:"Constantine",wilayaCode:"25",locationMode:"city",method:19,school:0,times:null};
+const state={lat:36.365,lon:6.6147,city:"قسنطينة",cityLatin:"Constantine",country:"Algeria",wilayaCode:"25",locationMode:"city",method:19,school:0,times:null};
 
 /* Independent prayer-time and city recovery.
    This safety net runs even if a later optional UI initializer fails. */
@@ -22,7 +22,7 @@ const state={lat:36.365,lon:6.6147,city:"قسنطينة",cityLatin:"Constantine"
     url.searchParams.set("longitude",String(state.lon));
    }else{
     url.searchParams.set("city",state.cityLatin||"Constantine");
-    url.searchParams.set("country","Algeria");
+    url.searchParams.set("country",state.country||"Algeria");
    }
    url.searchParams.set("method",String(state.method||19));
    url.searchParams.set("school",String(state.school||0));
@@ -75,10 +75,12 @@ const state={lat:36.365,lon:6.6147,city:"قسنطينة",cityLatin:"Constantine"
    const previous=state.times;
    const selected=WILAYAS.find(w=>w[0]===city.value);
    if(selected){
-    state.wilayaCode=selected[0];state.city=selected[1];state.cityLatin=selected[2];state.locationMode="city";
+    state.wilayaCode=selected[0];state.city=selected[1];state.cityLatin=selected[2];state.country="Algeria";state.locationMode="city";
    }
    setTimeout(()=>{if(state.times===previous||!hasTimes())recover(true)},2200);
   });
+  const applyGlobal=document.querySelector("#applyGlobalCity");
+  applyGlobal?.addEventListener("click",()=>{const cityName=String(document.querySelector("#globalCity")?.value||"").trim();const countryName=String(document.querySelector("#globalCountry")?.value||"").trim();if(!cityName||!countryName){const status=document.querySelector("#locationStatus");if(status)status.textContent="أدخل اسم المدينة واسم الدولة أولاً.";return}state.city=cityName;state.cityLatin=cityName;state.country=countryName;state.wilayaCode="";state.locationMode="city";state.times=null;const status=document.querySelector("#locationStatus");if(status)status.textContent="جارٍ تحميل مواقيت "+cityName+"، "+countryName+"…";recover(true)});
   const refresh=document.querySelector("#refreshPrayer");
   refresh?.addEventListener("click",()=>{
    const previous=state.times;
@@ -410,10 +412,11 @@ async function findNearbyMosques(lat,lon,radius){
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 // لا توقف صوت الأذان عند تدوير الهاتف؛ تغيير اتجاه الشاشة لا يعني طلب إيقاف الصوت.
 const ALGERIA_TIME_ZONE="Africa/Algiers";
-function algeriaTimeParts(date=new Date()){const p=new Intl.DateTimeFormat("en-GB",{timeZone:ALGERIA_TIME_ZONE,hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);return Object.fromEntries(p.map(x=>[x.type,x.value]))}
+function prayerTimeZone(){const zone=state.times?.meta?.timezone;if(zone){try{new Intl.DateTimeFormat("en",{timeZone:zone});return zone}catch{}}return Intl.DateTimeFormat().resolvedOptions().timeZone||ALGERIA_TIME_ZONE}
+function algeriaTimeParts(date=new Date()){const p=new Intl.DateTimeFormat("en-GB",{timeZone:prayerTimeZone(),hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);return Object.fromEntries(p.map(x=>[x.type,x.value]))}
 function algeriaMinutesNow(){const p=algeriaTimeParts();return Number(p.hour)*60+Number(p.minute)}
-function algeriaDateKey(date=new Date()){const p=new Intl.DateTimeFormat("en-CA",{timeZone:ALGERIA_TIME_ZONE,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const v=Object.fromEntries(p.map(x=>[x.type,x.value]));return v.year+"-"+v.month+"-"+v.day}
-function updateClock(){const now=new Date(),language=document.documentElement.lang||"ar",locale=language==="fr"?"fr-FR":language==="en"?"en-GB":"ar-DZ",dateOptions={timeZone:ALGERIA_TIME_ZONE,weekday:"long",day:"numeric",month:"long",year:"numeric",numberingSystem:"latn"};$("#clockBar").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:ALGERIA_TIME_ZONE,hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23",numberingSystem:"latn"}).format(now);$("#gregBar").textContent=new Intl.DateTimeFormat(locale+"-u-nu-latn",dateOptions).format(now);try{const hijriLocale=language==="fr"?"fr-FR-u-ca-islamic-nu-latn":language==="en"?"en-US-u-ca-islamic-nu-latn":"ar-SA-u-ca-islamic-nu-latn";$("#hijriBar").textContent=new Intl.DateTimeFormat(hijriLocale,dateOptions).format(now)}catch{$("#hijriBar").textContent="—"}$("#todayLabel").textContent=new Intl.DateTimeFormat(locale,{timeZone:ALGERIA_TIME_ZONE,weekday:"long"}).format(now);updatePrayerDisplay()}
+function algeriaDateKey(date=new Date()){const p=new Intl.DateTimeFormat("en-CA",{timeZone:prayerTimeZone(),year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const v=Object.fromEntries(p.map(x=>[x.type,x.value]));return v.year+"-"+v.month+"-"+v.day}
+function updateClock(){const now=new Date(),timeZone=prayerTimeZone(),language=document.documentElement.lang||"ar",locale=language==="fr"?"fr-FR":language==="en"?"en-GB":"ar-DZ",dateOptions={timeZone,weekday:"long",day:"numeric",month:"long",year:"numeric",numberingSystem:"latn"};$("#clockBar").textContent=new Intl.DateTimeFormat("en-GB",{timeZone,hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23",numberingSystem:"latn"}).format(now);$("#gregBar").textContent=new Intl.DateTimeFormat(locale+"-u-nu-latn",dateOptions).format(now);try{const hijriLocale=language==="fr"?"fr-FR-u-ca-islamic-nu-latn":language==="en"?"en-US-u-ca-islamic-nu-latn":"ar-SA-u-ca-islamic-nu-latn";$("#hijriBar").textContent=new Intl.DateTimeFormat(hijriLocale,dateOptions).format(now)}catch{$("#hijriBar").textContent="—"}$("#todayLabel").textContent=new Intl.DateTimeFormat(locale,{timeZone,weekday:"long"}).format(now);updatePrayerDisplay()}
 function updatePrayerDisplay(){
  const clock=$("#prayerHeroClock");if(!clock)return;
  const now=new Date(),language=document.documentElement.lang||"ar",locale=language==="fr"?"fr-FR":language==="en"?"en-GB":"ar-DZ";
@@ -430,7 +433,7 @@ function updatePrayerDisplay(){
   const currentPrayer=[...prayerTimes].reverse().find(([,key])=>minutes(state.times.timings[key])<=current);
   $("#prayerHeroStatus").textContent=exact?"حان الآن وقت صلاة":currentPrayer?"وقت صلاة":"الصلاة القادمة";
   $("#prayerHeroName").textContent=(exact||currentPrayer||next)[0];
-  const secondsNow=Number(new Intl.DateTimeFormat("en-GB",{timeZone:ALGERIA_TIME_ZONE,second:"2-digit",numberingSystem:"latn"}).format(now));
+  const secondsNow=Number(new Intl.DateTimeFormat("en-GB",{timeZone:prayerTimeZone(),second:"2-digit",numberingSystem:"latn"}).format(now));
   let remaining=minutes(state.times.timings[next[1]])*60-(current*60+secondsNow);
   if(remaining<=0)remaining+=24*60*60;
   const hh=String(Math.floor(remaining/3600)).padStart(2,"0"),mm=String(Math.floor((remaining%3600)/60)).padStart(2,"0"),ss=String(remaining%60).padStart(2,"0");
@@ -453,8 +456,8 @@ function updatePrayerHeroControls(){
  const settings=$("#adhanEnabled");if(settings)settings.checked=adhanEnabled;
 }
 function manualPrayerStorageKey(){
- const date=new Intl.DateTimeFormat("en-CA",{timeZone:ALGERIA_TIME_ZONE,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
- const place=state.locationMode==="gps"?(Number(state.lat).toFixed(3)+","+Number(state.lon).toFixed(3)):(state.wilayaCode||state.cityLatin||"city");
+ const date=new Intl.DateTimeFormat("en-CA",{timeZone:prayerTimeZone(),year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const place=state.locationMode==="gps"?(Number(state.lat).toFixed(3)+","+Number(state.lon).toFixed(3)):(state.wilayaCode||(state.country+"-"+state.cityLatin)||"city");
  return "daleel-manual-prayer-times-v1:"+date+":"+place;
 }
 function getManualPrayerTimes(){
@@ -503,7 +506,7 @@ async function downloadPrayerWeekOffline(){
    }else{
     url=new URL("./api/prayer",location.href);
     url.searchParams.set("kind","calendar");url.searchParams.set("year",String(year));url.searchParams.set("month",String(m));url.searchParams.set("mode","city");
-    url.searchParams.set("city",state.cityLatin);url.searchParams.set("country","Algeria");
+    url.searchParams.set("city",state.cityLatin);url.searchParams.set("country",state.country||"Algeria");
    }
    url.searchParams.set("method",state.method);url.searchParams.set("school",state.school);
    const response=await fetch(url.toString(),{cache:"no-store"});
@@ -512,7 +515,7 @@ async function downloadPrayerWeekOffline(){
    all.push(...json.data);
   }
   const start=new Date(today);start.setHours(0,0,0,0);
-  const saved={location:state.locationMode==="gps"?{mode:"gps",lat:state.lat,lon:state.lon}:{mode:"city",city:state.city,cityLatin:state.cityLatin},method:state.method,school:state.school,days:{}};
+  const saved={location:state.locationMode==="gps"?{mode:"gps",lat:state.lat,lon:state.lon}:{mode:"city",city:state.city,cityLatin:state.cityLatin,country:state.country||"Algeria"},method:state.method,school:state.school,days:{}};
   for(const day of all){
    const parts=String(day.date?.gregorian?.date||"").split("-");
    if(parts.length!==3)continue;
@@ -527,8 +530,8 @@ async function downloadPrayerWeekOffline(){
  }catch(e){if(status)status.textContent=e.message||"تعذر حفظ مواقيت الأسبوع. تحقق من الإنترنت ثم أعد المحاولة."}
  finally{if(button)button.disabled=false}
 }
-async function loadPrayer(){const grid=$("#prayerGrid");grid.innerHTML='<p class="muted">جارٍ تحميل المواقيت…</p>';const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const url=new URL("./api/prayer",location.href);url.searchParams.set("mode",state.locationMode);if(state.locationMode==="gps"){url.searchParams.set("latitude",state.lat);url.searchParams.set("longitude",state.lon)}else{url.searchParams.set("city",state.cityLatin);url.searchParams.set("country","Algeria")}url.searchParams.set("method",state.method);url.searchParams.set("school",state.school);const r=await fetch(url,{signal:controller.signal,cache:"no-store"});if(!r.ok)throw Error("تعذر الاتصال بمصدر المواقيت");const j=await r.json();if(j.code!==200||!j.data?.timings)throw Error("لم تصل بيانات المواقيت");renderPrayer(j.data);try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:new Date().toISOString().slice(0,10),data:j.data,city:state.city,mode:state.locationMode}))}catch{}}catch(e){const todayKey=(()=>{const d=new Date();return String(d.getFullYear())+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();const cached=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-cache")||"null")}catch{return null}})();const week=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-week-v1")||"null")}catch{return null}})();const weeklyData=week?.days?.[todayKey];if(weeklyData?.timings){renderPrayer(weeklyData);$("#prayerNote").textContent+=" · مواقيت محفوظة دون اتصال"}else if(cached?.date===new Date().toISOString().slice(0,10)&&cached.data?.timings){renderPrayer(cached.data);$("#prayerNote").textContent+=" · بيانات محفوظة دون اتصال"}else grid.innerHTML='<p class="muted">'+(e.name==="AbortError"?"انتهت مهلة تحميل المواقيت. تحقق من الإنترنت ثم اضغط تحديث.":'تعذر تحميل المواقيت لهذه المدينة حالياً. جرّب GPS أو مدينة أخرى.')+'</p>';$("#nextPrayer").textContent="المواقيت غير متاحة"}finally{clearTimeout(timer)}}
-function applyGpsPosition(p){state.lat=p.coords.latitude;state.lon=p.coords.longitude;state.city="موقعي الحالي";state.locationMode="gps";const status=$("#locationStatus");if(status)status.textContent="تم تحديث موقعك بنجاح؛ جارٍ تحديث مواقيت الصلاة حسب إحداثيات GPS.";loadPrayer().then(()=>{if(status)status.textContent="تم تحديث الموقع ومواقيت الصلاة حسب مكانك الحالي. لن يتم تتبع موقعك في الخلفية."})}function locate(){const status=$("#locationStatus");if(!navigator.geolocation){if(status)status.textContent="الموقع الجغرافي غير مدعوم في هذا الجهاز.";return}if(status)status.textContent="جارٍ تحديد موقعك؛ يرجى السماح للمتصفح باستخدام GPS.";navigator.geolocation.getCurrentPosition(applyGpsPosition,error=>{if(status)status.textContent=error.code===1?"لم تسمح بإذن الموقع. يمكنك اختيار الولاية يدوياً.":"تعذر تحديد الموقع حالياً. تحقق من GPS والصلاحيات ثم أعد المحاولة.";},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+async function loadPrayer(){const grid=$("#prayerGrid");grid.innerHTML='<p class="muted">جارٍ تحميل المواقيت…</p>';const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const url=new URL("./api/prayer",location.href);url.searchParams.set("mode",state.locationMode);if(state.locationMode==="gps"){url.searchParams.set("latitude",state.lat);url.searchParams.set("longitude",state.lon)}else{url.searchParams.set("city",state.cityLatin);url.searchParams.set("country",state.country||"Algeria")}url.searchParams.set("method",state.method);url.searchParams.set("school",state.school);const r=await fetch(url,{signal:controller.signal,cache:"no-store"});if(!r.ok)throw Error("تعذر الاتصال بمصدر المواقيت");const j=await r.json();if(j.code!==200||!j.data?.timings)throw Error("لم تصل بيانات المواقيت");renderPrayer(j.data);try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:new Date().toISOString().slice(0,10),data:j.data,city:state.city,mode:state.locationMode}))}catch{}}catch(e){const todayKey=(()=>{const d=new Date();return String(d.getFullYear())+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})();const cached=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-cache")||"null")}catch{return null}})();const week=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-week-v1")||"null")}catch{return null}})();const weeklyData=week?.days?.[todayKey];if(weeklyData?.timings){renderPrayer(weeklyData);$("#prayerNote").textContent+=" · مواقيت محفوظة دون اتصال"}else if(cached?.date===new Date().toISOString().slice(0,10)&&cached.data?.timings){renderPrayer(cached.data);$("#prayerNote").textContent+=" · بيانات محفوظة دون اتصال"}else grid.innerHTML='<p class="muted">'+(e.name==="AbortError"?"انتهت مهلة تحميل المواقيت. تحقق من الإنترنت ثم اضغط تحديث.":'تعذر تحميل المواقيت لهذه المدينة حالياً. جرّب GPS أو مدينة أخرى.')+'</p>';$("#nextPrayer").textContent="المواقيت غير متاحة"}finally{clearTimeout(timer)}}
+function applyGpsPosition(p){state.lat=p.coords.latitude;state.lon=p.coords.longitude;state.city="موقعي الحالي";state.times=null;state.locationMode="gps";const status=$("#locationStatus");if(status)status.textContent="تم تحديث موقعك بنجاح؛ جارٍ تحديث مواقيت الصلاة حسب إحداثيات GPS.";loadPrayer().then(()=>{if(status)status.textContent="تم تحديث الموقع ومواقيت الصلاة حسب مكانك الحالي. لن يتم تتبع موقعك في الخلفية."})}function locate(){const status=$("#locationStatus");if(!navigator.geolocation){if(status)status.textContent="الموقع الجغرافي غير مدعوم في هذا الجهاز.";return}if(status)status.textContent="جارٍ تحديد موقعك؛ يرجى السماح للمتصفح باستخدام GPS.";navigator.geolocation.getCurrentPosition(applyGpsPosition,error=>{if(status)status.textContent=error.code===1?"لم تسمح بإذن الموقع. يمكنك اختيار الولاية يدوياً.":"تعذر تحديد الموقع حالياً. تحقق من GPS والصلاحيات ثم أعد المحاولة.";},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
 
 const LOCAL_ARCHIVE=[
 {title:"أركان الإسلام الخمسة",body:"شهادة أن لا إله إلا الله وأن محمداً رسول الله، وإقام الصلاة، وإيتاء الزكاة، وصوم رمضان، وحج البيت لمن استطاع إليه سبيلاً. المصدر: صحيح البخاري، كتاب الإيمان؛ وصحيح مسلم."},
@@ -909,10 +912,11 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   }catch(error){console.warn("Prayer loader retry:",error?.message||"failed")}
   try{
    const city=(typeof state!=="undefined"&&state.cityLatin)||"Constantine";
+   const country=(typeof state!=="undefined"&&state.country)||"Algeria";
    const method=(typeof state!=="undefined"&&state.method)||19;
    const school=(typeof state!=="undefined"&&state.school)||0;
    const url=new URL("https://api.aladhan.com/v1/timingsByCity");
-   url.searchParams.set("city",city);url.searchParams.set("country","Algeria");
+   url.searchParams.set("city",city);url.searchParams.set("country",country);
    url.searchParams.set("method",String(method));url.searchParams.set("school",String(school));
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
    let response;
