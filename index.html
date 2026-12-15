@@ -162,10 +162,13 @@
         </div>
         <details class="location-settings" open>
           <summary>📍 GPS أو اختيار الموقع يدوياً</summary>
-          <p class="small-note">افتح هذه الخانة عند الانتقال إلى مدينة أخرى. حدّد موقعك عبر GPS لتحديث مواقيت الصلاة تلقائياً حسب مكانك الحالي، أو اختر الولاية يدوياً. لا يُطلب موقعك إلا عند الضغط على الزر.</p>
+          <p class="small-note">اختر ولاية جزائرية من القائمة، أو أدخل أي مدينة ودولة في العالم. استخدم اسم المدينة والدولة كما يكتبان عادةً، ويفضل بالحروف اللاتينية. لا نطلب موقعك إلا عند الضغط على زر GPS.</p>
           <div class="location-row">
             <label for="city">الولاية / المدينة</label>
-            <select id="city" aria-label="اختر الولاية" title="اختر الولاية"></select>
+            <select id="city" aria-label="اختر الولاية الجزائرية" title="اختر الولاية الجزائرية"></select>
+            <label for="globalCity">مدينة في العالم</label><input id="globalCity" type="text" maxlength="60" autocomplete="address-level2" placeholder="مثال: Paris">
+            <label for="globalCountry">الدولة</label><input id="globalCountry" type="text" maxlength="60" autocomplete="country-name" placeholder="مثال: France" value="Algeria">
+            <button id="applyGlobalCity" class="button primary" type="button">اعتماد المدينة والدولة</button>
             <button id="gpsBtn" class="button outline" type="button">تحديد موقعي</button>
             <button id="refreshPrayer" class="button outline" type="button">تحديث المواقيت</button>
             <button id="downloadPrayerWeek" class="button outline" type="button">⬇ حفظ مواقيت 7 أيام دون إنترنت</button>
