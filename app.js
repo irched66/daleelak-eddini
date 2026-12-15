@@ -51,7 +51,7 @@ const state={lat:Number(localStorage.getItem("daleel-gps-lat"))||36.365,lon:Numb
     const heroCity=document.querySelector("#prayerHeroCity");
     if(heroCity)heroCity.textContent=state.locationMode==="gps"?"موقعي الحالي":state.city;
    }
-   try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:algeriaDateKey(),data:payload.data,city:state.city,mode:state.locationMode}))}catch{}
+   try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:algeriaDateKey(),data:payload.data,city:state.city,cityLatin:state.cityLatin,country:state.country,mode:state.locationMode,latitude:state.locationMode==="gps"?state.lat:null,longitude:state.locationMode==="gps"?state.lon:null,method:state.method,school:state.school}))}catch{}
    const status=document.querySelector("#locationStatus");
    if(status)status.textContent="تم تحديث مواقيت الصلاة بنجاح.";
   }catch(error){
@@ -509,12 +509,12 @@ async function downloadPrayerWeekOffline(){
  if(button)button.disabled=true;
  try{
   const dateParts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:prayerTimeZone(),year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).map(part=>[part.type,part.value]));
-  const today=new Date(Number(dateParts.year),Number(dateParts.month)-1,Number(dateParts.day)),months=[new Date(today.getFullYear(),today.getMonth(),1)];
-  const end=new Date(today);end.setDate(end.getDate()+6);
-  if(end.getMonth()!==today.getMonth())months.push(new Date(end.getFullYear(),end.getMonth(),1));
+  const today=new Date(Date.UTC(Number(dateParts.year),Number(dateParts.month)-1,Number(dateParts.day))),months=[new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),1))];
+  const end=new Date(today);end.setUTCDate(end.getUTCDate()+6);
+  if(end.getUTCMonth()!==today.getUTCMonth())months.push(new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth(),1)));
   const all=[];
   for(const month of months){
-   const year=month.getFullYear(),m=month.getMonth()+1;
+   const year=month.getUTCFullYear(),m=month.getUTCMonth()+1;
    let url;
    if(state.locationMode==="gps"){
     url=new URL("./api/prayer",location.href);
@@ -531,14 +531,14 @@ async function downloadPrayerWeekOffline(){
    const json=await response.json();if(json.code!==200||!Array.isArray(json.data))throw Error("لم تصل بيانات التقويم.");
    all.push(...json.data);
   }
-  const start=new Date(today);start.setHours(0,0,0,0);
+  const start=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate());
   const saved={location:state.locationMode==="gps"?{mode:"gps",lat:state.lat,lon:state.lon}:{mode:"city",city:state.city,cityLatin:state.cityLatin,country:state.country||"Algeria"},method:state.method,school:state.school,days:{}};
   for(const day of all){
    const parts=String(day.date?.gregorian?.date||"").split("-");
    if(parts.length!==3)continue;
    const key=parts[2]+"-"+parts[1]+"-"+parts[0];
-   const date=new Date(Number(parts[2]),Number(parts[1])-1,Number(parts[0]));
-   const delta=Math.floor((date-start)/86400000);
+   const date=Date.UTC(Number(parts[2]),Number(parts[1])-1,Number(parts[0]));
+   const delta=Math.round((date-start)/86400000);
    if(delta>=0&&delta<7)saved.days[key]=day;
   }
   if(Object.keys(saved.days).length<6)throw Error("لم تكتمل بيانات الأيام السبعة.");
@@ -547,7 +547,41 @@ async function downloadPrayerWeekOffline(){
  }catch(e){if(status)status.textContent=e.message||"تعذر حفظ مواقيت الأسبوع. تحقق من الإنترنت ثم أعد المحاولة."}
  finally{if(button)button.disabled=false}
 }
-async function loadPrayer(){const grid=$("#prayerGrid");grid.innerHTML='<p class="muted">جارٍ تحميل المواقيت…</p>';const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const url=new URL("./api/prayer",location.href);url.searchParams.set("mode",state.locationMode);if(state.locationMode==="gps"){url.searchParams.set("latitude",state.lat);url.searchParams.set("longitude",state.lon)}else{url.searchParams.set("city",state.cityLatin);url.searchParams.set("country",state.country||"Algeria")}url.searchParams.set("method",state.method);url.searchParams.set("school",state.school);const r=await fetch(url,{signal:controller.signal,cache:"no-store"});if(!r.ok)throw Error("تعذر الاتصال بمصدر المواقيت");const j=await r.json();if(j.code!==200||!j.data?.timings)throw Error("لم تصل بيانات المواقيت");renderPrayer(j.data);try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:algeriaDateKey(),data:j.data,city:state.city,mode:state.locationMode}))}catch{}}catch(e){const todayKey=algeriaDateKey();const cached=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-cache")||"null")}catch{return null}})();const week=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-week-v1")||"null")}catch{return null}})();const weeklyData=week?.days?.[todayKey];if(weeklyData?.timings){renderPrayer(weeklyData);$("#prayerNote").textContent+=" · مواقيت محفوظة دون اتصال"}else if(cached?.date===algeriaDateKey()&&cached.data?.timings){renderPrayer(cached.data);$("#prayerNote").textContent+=" · بيانات محفوظة دون اتصال"}else grid.innerHTML='<p class="muted">'+(e.name==="AbortError"?"انتهت مهلة تحميل المواقيت. تحقق من الإنترنت ثم اضغط تحديث.":'تعذر تحميل المواقيت لهذه المدينة حالياً. جرّب GPS أو مدينة أخرى.')+'</p>';$("#nextPrayer").textContent="المواقيت غير متاحة"}finally{clearTimeout(timer)}}
+function prayerLocationMatches(saved){
+ if(!saved||saved.mode!==state.locationMode)return false;
+ if(state.locationMode==="gps")return Number(saved.lat??saved.latitude)===Number(state.lat)&&Number(saved.lon??saved.longitude)===Number(state.lon);
+ return saved.cityLatin===state.cityLatin&&(saved.country||"Algeria")===(state.country||"Algeria");
+}
+function prayerCacheMatches(saved){
+ return !!saved&&saved.mode===state.locationMode&&saved.method===state.method&&saved.school===state.school&&
+  (state.locationMode==="gps"?Number(saved.latitude)===Number(state.lat)&&Number(saved.longitude)===Number(state.lon):
+   saved.cityLatin===state.cityLatin&&(saved.country||"Algeria")===(state.country||"Algeria"));
+}
+async function loadPrayer(){
+ const grid=$("#prayerGrid");grid.innerHTML='<p class="muted">جارٍ تحميل المواقيت…</p>';
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ try{
+  const url=new URL("./api/prayer",location.href);url.searchParams.set("mode",state.locationMode);
+  if(state.locationMode==="gps"){url.searchParams.set("latitude",state.lat);url.searchParams.set("longitude",state.lon)}
+  else{url.searchParams.set("city",state.cityLatin);url.searchParams.set("country",state.country||"Algeria")}
+  url.searchParams.set("method",state.method);url.searchParams.set("school",state.school);
+  const r=await fetch(url,{signal:controller.signal,cache:"no-store"});
+  if(!r.ok)throw Error("تعذر الاتصال بمصدر المواقيت");
+  const j=await r.json();if(j.code!==200||!j.data?.timings)throw Error("لم تصل بيانات المواقيت");
+  renderPrayer(j.data);
+  try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:algeriaDateKey(),data:j.data,city:state.city,cityLatin:state.cityLatin,country:state.country,mode:state.locationMode,latitude:state.locationMode==="gps"?state.lat:null,longitude:state.locationMode==="gps"?state.lon:null,method:state.method,school:state.school}))}catch{}
+ }catch(e){
+  const todayKey=algeriaDateKey();
+  const cached=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-cache")||"null")}catch{return null}})();
+  const week=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-week-v1")||"null")}catch{return null}})();
+  const weekMatches=week&&week.method===state.method&&week.school===state.school&&prayerLocationMatches(week.location);
+  const weeklyData=weekMatches?week.days?.[todayKey]:null;
+  if(weeklyData?.timings){renderPrayer(weeklyData);$("#prayerNote").textContent+=" · مواقيت محفوظة دون اتصال"}
+  else if(cached?.date===todayKey&&prayerCacheMatches(cached)&&cached.data?.timings){renderPrayer(cached.data);$("#prayerNote").textContent+=" · بيانات محفوظة دون اتصال"}
+  else grid.innerHTML='<p class="muted">'+(e.name==="AbortError"?"انتهت مهلة تحميل المواقيت. تحقق من الإنترنت ثم اضغط تحديث.":'تعذر تحميل المواقيت لهذه المدينة حالياً. جرّب GPS أو مدينة أخرى.')+'</p>';
+  $("#nextPrayer").textContent="المواقيت غير متاحة";
+ }finally{clearTimeout(timer)}
+}
 async function applyGpsPosition(p){
  state.lat=p.coords.latitude;state.lon=p.coords.longitude;state.city="موقعي الحالي";state.times=null;state.locationMode="gps";
  try{localStorage.setItem("daleel-location-mode","gps");localStorage.setItem("daleel-gps-lat",String(state.lat));localStorage.setItem("daleel-gps-lon",String(state.lon))}catch{}
