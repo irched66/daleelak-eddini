@@ -887,6 +887,26 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   "رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ":"Seigneur, pardonne-moi, ainsi qu’à mes parents et aux croyants, le Jour où se dressera le compte.",
   "ربنا اغفر لي ولوالدي وللمؤمنين يوم يقوم الحساب.":"Seigneur, pardonne-moi, ainsi qu’à mes parents et aux croyants, le Jour où se dressera le compte."
  });
+ Object.assign(dict,{
+  "اختر ولاية جزائرية من القائمة، أو أدخل أي مدينة ودولة في العالم. استخدم اسم المدينة والدولة كما يكتبان عادةً، ويفضل بالحروف اللاتينية. لا نطلب موقعك إلا عند الضغط على زر GPS.":"Choose an Algerian wilaya from the list, or enter any city and country worldwide. Use the usual spelling, preferably in Latin letters. Your location is requested only when you press GPS.",
+  "مدينة في العالم":"City worldwide",
+  "الدولة":"Country",
+  "مثال: Paris":"e.g. Paris",
+  "مثال: France":"e.g. France",
+  "اعتماد المدينة والدولة":"Apply city and country",
+  "أدخل اسم المدينة واسم الدولة أولاً.":"Enter a city and country first.",
+  "جارٍ تحميل مواقيت ":"Loading prayer times for "
+ });
+ Object.assign(frDict,{
+  "اختر ولاية جزائرية من القائمة، أو أدخل أي مدينة ودولة في العالم. استخدم اسم المدينة والدولة كما يكتبان عادةً، ويفضل بالحروف اللاتينية. لا نطلب موقعك إلا عند الضغط على زر GPS.":"Choisissez une wilaya algérienne dans la liste, ou saisissez n’importe quelle ville et pays. Utilisez l’orthographe habituelle, de préférence en lettres latines. Votre position n’est demandée qu’après avoir appuyé sur GPS.",
+  "مدينة في العالم":"Ville dans le monde",
+  "الدولة":"Pays",
+  "مثال: Paris":"Ex. : Paris",
+  "مثال: France":"Ex. : France",
+  "اعتماد المدينة والدولة":"Appliquer la ville et le pays",
+  "أدخل اسم المدينة واسم الدولة أولاً.":"Saisissez d’abord une ville et un pays.",
+  "جارٍ تحميل مواقيت ":"Chargement des horaires pour "
+ });
  const mapText=(value)=>{if(lang==="ar")return value;const trimmed=value.trim();if(!trimmed)return value;const activeDict=lang==="fr"?frDict:dict;const mapped=activeDict[trimmed];if(mapped)return value.replace(trimmed,mapped);let out=value;for(const [ar,to] of Object.entries(activeDict).sort((a,b)=>b[0].length-a[0].length))out=out.split(ar).join(to);return out};
  function walk(root){if(!root||busy)return;busy=true;try{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!originals.has(n))originals.set(n,n.nodeValue);const original=originals.get(n);n.nodeValue=lang==="ar"?original:mapText(original)};root.querySelectorAll?.("[placeholder],[aria-label],[title]").forEach(el=>{for(const attr of ["placeholder","aria-label","title"]){if(!el.hasAttribute(attr))continue;const key=attr+":"+el.getAttribute(attr);if(!el.dataset["orig"+attr.replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase())])el.dataset["orig"+attr.replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase())]=el.getAttribute(attr);el.setAttribute(attr,lang==="ar"?el.dataset["orig"+attr.replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase())]:mapText(el.dataset["orig"+attr.replace(/-([a-z])/g,(_,letter)=>letter.toUpperCase())]))}})}finally{busy=false}}
  function setLanguage(next){lang=next;document.documentElement.lang=next;document.documentElement.dir=next==="ar"?"rtl":"ltr";document.body.dir=document.documentElement.dir;buttons.forEach(b=>{const active=b.dataset.language===next;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))});const install=$("#installBtn");if(install)install.textContent=next==="fr"?"⬇ Installer l’application":next==="en"?"⬇ Install app":"⬇ تثبيت التطبيق";try{localStorage.setItem("daleel-language",next)}catch(e){};walk(document.body);if(typeof updateClock==="function")updateClock()}
