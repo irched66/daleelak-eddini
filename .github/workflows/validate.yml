@@ -13,6 +13,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check sw.js
           node --check worker/index.js
           node --check 'functions/api/[[path]].js'
           node --check scripts/verify-prayer-cities.mjs
