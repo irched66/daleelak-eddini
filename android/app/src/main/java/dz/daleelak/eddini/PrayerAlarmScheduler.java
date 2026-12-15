@@ -4,6 +4,7 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -19,25 +20,31 @@ final class PrayerAlarmScheduler {
         AlarmManager manager = context.getSystemService(AlarmManager.class);
         if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms())
             throw new IllegalStateException("Exact alarms permission is not granted");
-        // Replace the previous schedule atomically from the app's point of view:
-        // cancel every previously registered PendingIntent before storing the new IDs.
+
+        // Replace the old schedule. Each event also gets a unique Intent data URI,
+        // so PendingIntent identity does not depend on a potentially-colliding hashCode.
         cancelPendingAlarms(context, manager);
         Set<String> ids = new HashSet<>();
-        for (int i = 0; i < events.length(); i++) {
-            JSONObject event = events.getJSONObject(i);
-            String id = event.optString("id", "");
-            long at = event.optLong("at", 0L);
-            if (id.isEmpty() || at <= System.currentTimeMillis()) continue;
-            ids.add(id);
-            Intent intent = new Intent(context, PrayerAlarmReceiver.class);
-            intent.setAction("dz.daleelak.eddini.PRAYER_ALARM");
-            intent.putExtra("event", event.toString());
-            PendingIntent pending = PendingIntent.getBroadcast(context, id.hashCode(), intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
+        try {
+            for (int i = 0; i < events.length(); i++) {
+                JSONObject event = events.getJSONObject(i);
+                String id = event.optString("id", "");
+                long at = event.optLong("at", 0L);
+                if (id.isEmpty() || at <= System.currentTimeMillis()) continue;
+                if (!ids.add(id)) continue;
+
+                PendingIntent pending = pendingIntent(context, id,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
+            }
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putStringSet(IDS, new HashSet<>(ids)).putString("events", events.toString()).apply();
+        } catch (Exception failure) {
+            // Do not leave alarms scheduled but absent from the persisted ID registry.
+            cancelPendingAlarms(context, manager, ids);
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply();
+            throw failure;
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putStringSet(IDS, ids).putString("events", events.toString()).apply();
     }
 
     static void cancelAll(Context context) {
@@ -46,13 +53,22 @@ final class PrayerAlarmScheduler {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply();
     }
 
+    private static PendingIntent pendingIntent(Context context, String id, int flags) {
+        Intent intent = new Intent(context, PrayerAlarmReceiver.class);
+        intent.setAction("dz.daleelak.eddini.PRAYER_ALARM");
+        intent.setData(Uri.parse("daleelak://prayer-alarm/" + Uri.encode(id)));
+        return PendingIntent.getBroadcast(context, id.hashCode(), intent, flags);
+    }
+
     private static void cancelPendingAlarms(Context context, AlarmManager manager) {
         Set<String> ids = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getStringSet(IDS, new HashSet<>());
-        if (ids != null) for (String id : new HashSet<>(ids)) {
-            Intent intent = new Intent(context, PrayerAlarmReceiver.class);
-            intent.setAction("dz.daleelak.eddini.PRAYER_ALARM");
-            PendingIntent pending = PendingIntent.getBroadcast(context, id.hashCode(), intent,
+        if (ids != null) cancelPendingAlarms(context, manager, new HashSet<>(ids));
+    }
+
+    private static void cancelPendingAlarms(Context context, AlarmManager manager, Set<String> ids) {
+        for (String id : ids) {
+            PendingIntent pending = pendingIntent(context, id,
                 PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
             if (pending != null) { manager.cancel(pending); pending.cancel(); }
         }
