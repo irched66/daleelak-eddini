@@ -278,6 +278,8 @@ async function syncNativePrayerSchedule(){
  finally{nativePrayerSyncBusy=false}
 }
 
+document.addEventListener("daleelak-native-ready",()=>syncNativePrayerSchedule());
+
 function renderPrayerAlertSettings(){
  const root=$("#prayerAlertRows");if(!root)return;
  root.innerHTML=PRAYERS.filter(([,key])=>key!=="Sunrise").map(([name,key])=>{
