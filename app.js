@@ -284,7 +284,10 @@ async function syncNativePrayerSchedule(){
     if(iqamaEnabled&&cfg.iqama){const iqamaAt=at+cfg.delay*60000;if(iqamaAt>Date.now()+1000)events.push({id:eventBase+"-iqama",at:iqamaAt,prayer:name,type:"iqama"})}
    }
   }
-  if(events.length)await native.scheduleEvents({events});else await native.cancelAll();
+  if(events.length){
+   const scheduled=await native.scheduleEvents({events});
+   if(scheduled?.success!==true)throw new Error("native_schedule_failed");
+  }else await native.cancelAll();
   const label=$("#nativeAlarmStatus");if(label)label.textContent="تمت جدولة "+events.length+" تنبيهاً أصلياً للأيام السبعة القادمة.";
  }catch(error){const label=$("#nativeAlarmStatus");if(label)label.textContent="تعذر تحديث تنبيهات Android. افتح المنصة مع اتصال بالإنترنت ثم أعد المحاولة."}
  finally{
