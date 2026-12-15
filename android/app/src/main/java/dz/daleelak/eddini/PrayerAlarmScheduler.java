@@ -25,24 +25,31 @@ final class PrayerAlarmScheduler {
         // so PendingIntent identity does not depend on a potentially-colliding hashCode.
         cancelPendingAlarms(context, manager);
         Set<String> ids = new HashSet<>();
+        JSONArray accepted = new JSONArray();
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < events.length(); i++) {
+            JSONObject event = events.getJSONObject(i);
+            String id = event.optString("id", "");
+            long at = event.optLong("at", 0L);
+            if (id.isEmpty() || at <= now || !ids.add(id)) continue;
+            accepted.put(event);
+        }
+        // Persist the recovery plan before registering the first alarm.
+        boolean saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putStringSet(IDS, new HashSet<>(ids)).putString("events", accepted.toString()).commit();
+        if (!saved) throw new IllegalStateException("Could not persist prayer alarm schedule");
         try {
-            for (int i = 0; i < events.length(); i++) {
-                JSONObject event = events.getJSONObject(i);
-                String id = event.optString("id", "");
-                long at = event.optLong("at", 0L);
-                if (id.isEmpty() || at <= System.currentTimeMillis()) continue;
-                if (!ids.add(id)) continue;
-
+            for (int i = 0; i < accepted.length(); i++) {
+                JSONObject event = accepted.getJSONObject(i);
+                String id = event.getString("id");
+                long at = event.getLong("at");
                 PendingIntent pending = pendingIntent(context, id,
-                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE, event.toString());
                 manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
             }
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putStringSet(IDS, new HashSet<>(ids)).putString("events", events.toString()).apply();
         } catch (Exception failure) {
-            // Do not leave alarms scheduled but absent from the persisted ID registry.
             cancelPendingAlarms(context, manager, ids);
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply();
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit();
             throw failure;
         }
     }
@@ -54,9 +61,14 @@ final class PrayerAlarmScheduler {
     }
 
     private static PendingIntent pendingIntent(Context context, String id, int flags) {
+        return pendingIntent(context, id, flags, null);
+    }
+
+    private static PendingIntent pendingIntent(Context context, String id, int flags, String eventJson) {
         Intent intent = new Intent(context, PrayerAlarmReceiver.class);
         intent.setAction("dz.daleelak.eddini.PRAYER_ALARM");
         intent.setData(Uri.parse("daleelak://prayer-alarm/" + Uri.encode(id)));
+        if (eventJson != null) intent.putExtra("event", eventJson);
         return PendingIntent.getBroadcast(context, id.hashCode(), intent, flags);
     }
 
