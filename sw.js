@@ -1,4 +1,4 @@
-const CACHE="daleelak-shell-v94";
+const CACHE="daleelak-shell-v95";
 const CORE=["./","./index.html","./styles.css?v=67","./app.js?v=72","./manifest.webmanifest?v=3","./icon.svg","./icon-192.png","./assets/backgrounds/images/images%20(2).jpg","./assets/backgrounds/images/approved-home-reference.webp","./assets/backgrounds/images/daleelak-intro-silent.mp4"];
 
 self.addEventListener("install",event=>{
@@ -26,6 +26,9 @@ self.addEventListener("fetch",event=>{
   if(req.destination==="video"||req.destination==="audio"||req.headers.has("range"))return;
   const url=new URL(req.url);
   const sameOrigin=url.origin===self.location.origin;
+  // Dynamic API responses (especially prayer times) must never be served cache-first.
+  // The app keeps its own dated offline prayer cache and refreshes live data on travel.
+  if(sameOrigin&&url.pathname.startsWith("/api/"))return;
   const remoteCacheable=!sameOrigin&&["api.alquran.cloud","cdn.islamic.network","api.aladhan.com","upload.wikimedia.org","commons.wikimedia.org","raw.githubusercontent.com"].includes(url.hostname);
   if(!sameOrigin&&!remoteCacheable)return;
 
