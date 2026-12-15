@@ -23,5 +23,29 @@ for (const [city] of wilayas) {
   } catch (error) { failed.push({city,error:String(error)}); }
   await new Promise(resolve => setTimeout(resolve,250));
 }
-console.log(`Checked ${wilayas.length} wilayas for ${datePath}; failures: ${failed.length}`);
+const globalPlaces = [
+  ["Paris","France"],
+  ["London","United Kingdom"],
+  ["Tokyo","Japan"],
+  ["New York","United States"],
+  ["Dubai","United Arab Emirates"],
+  ["Jakarta","Indonesia"]
+];
+for (const [city,country] of globalPlaces) {
+  const url = new URL("https://api.aladhan.com/v1/timingsByCity");
+  url.searchParams.set("city", city);
+  url.searchParams.set("country", country);
+  url.searchParams.set("method", "3");
+  url.searchParams.set("school", "0");
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    const payload = await response.json();
+    const timings = payload?.data?.timings;
+    const valid = response.ok && payload?.code === 200 && ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(k => /^\d{2}:\d{2}/.test(timings?.[k] || ""));
+    if (!valid) failed.push({city,country,status:response.status,apiCode:payload?.code,message:payload?.status});
+    else console.log(`Global city OK: ${city}, ${country} · timezone: ${payload?.data?.meta?.timezone || "not supplied"}`);
+  } catch (error) { failed.push({city,country,error:String(error)}); }
+  await new Promise(resolve => setTimeout(resolve,250));
+}
+console.log(`Checked ${wilayas.length} Algerian wilayas and ${globalPlaces.length} international cities for prayer-time coverage; failures: ${failed.length}`);
 if (failed.length) { console.error(JSON.stringify(failed,null,2)); process.exit(1); }

@@ -1058,3 +1058,6 @@ body{
 #contentBody #prayerSettingsMount input,
 #contentBody #prayerSettingsMount button{visibility:visible!important;opacity:1!important}
 #contentBody #prayerSettingsMount .manual-prayer-row{display:grid!important;grid-template-columns:minmax(75px,1fr) minmax(120px,1.2fr)!important;gap:8px;align-items:center}
+
+/* Worldwide manual city and country inputs */
+.location-row input{flex:1 1 150px;min-width:140px;max-width:100%;padding:10px 12px;border:1px solid #c8d9e4;border-radius:12px;background:#f7fafc;color:#18384d;font:inherit}

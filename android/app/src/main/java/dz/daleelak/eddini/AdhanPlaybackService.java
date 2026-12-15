@@ -31,6 +31,10 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        releasePlayer();
+        if (sensorManager != null) sensorManager.unregisterListener(this);
+        sensorManager = null;
+        accelerometer = null;
         String raw = intent == null ? null : intent.getStringExtra("event");
         if (raw == null) { stopSelf(); return START_NOT_STICKY; }
         try {
@@ -47,24 +51,30 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
             }
             String url = event.optString("audioUrl", "");
             if (url.isEmpty()) { stopSelf(); return START_NOT_STICKY; }
-            player = new MediaPlayer();
-            player.setAudioAttributes(new AudioAttributes.Builder()
+            final MediaPlayer currentPlayer = new MediaPlayer();
+            player = currentPlayer;
+            currentPlayer.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
             float volume = (float)Math.max(0, Math.min(1, event.optDouble("volume", 1.0)));
-            player.setVolume(volume, volume);
-            player.setDataSource(url);
-            player.setOnPreparedListener(mp -> mp.start());
-            player.setOnCompletionListener(mp -> stopSelf());
-            player.setOnErrorListener((mp, what, extra) -> { stopSelf(); return true; });
-            player.prepareAsync();
+            currentPlayer.setVolume(volume, volume);
+            currentPlayer.setDataSource(url);
+            currentPlayer.setOnPreparedListener(mp -> {
+                if (player == mp) mp.start();
+            });
+            currentPlayer.setOnCompletionListener(mp -> { if (player == mp) stopSelf(startId); });
+            currentPlayer.setOnErrorListener((mp, what, extra) -> {
+                if (player == mp) stopSelf(startId);
+                return true;
+            });
+            currentPlayer.prepareAsync();
         } catch (Exception e) { stopSelf(); }
         return START_NOT_STICKY;
     }
 
     private Notification buildNotification(String prayer) {
         Intent open = getPackageManager().getLaunchIntentForPackage(getPackageName());
-        PendingIntent pi = PendingIntent.getActivity(this, 1, open,
+        PendingIntent pi = open == null ? null : PendingIntent.getActivity(this, 1, open,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
@@ -74,18 +84,21 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
     }
 
     static void postIqamaNotification(Context context, String prayer) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager == null) return;
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationManager manager = context.getSystemService(NotificationManager.class);
             NotificationChannel channel = new NotificationChannel("daleelak_iqama",
                 "تنبيهات الإقامة", NotificationManager.IMPORTANCE_HIGH);
             manager.createNotificationChannel(channel);
-            Notification notification = new NotificationCompat.Builder(context, "daleelak_iqama")
-                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle("موعد الإقامة")
-                .setContentText("حان موعد إقامة صلاة " + prayer)
-                .setAutoCancel(true).build();
-            manager.notify(prayer.hashCode(), notification);
         }
+        // NotificationCompat also supports the app's minSdk (23); do not silently
+        // disable iqama reminders on Android versions below API 26.
+        Notification notification = new NotificationCompat.Builder(context, "daleelak_iqama")
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle("موعد الإقامة")
+            .setContentText("حان موعد إقامة صلاة " + prayer)
+            .setAutoCancel(true).build();
+        manager.notify(prayer.hashCode(), notification);
     }
 
     private void createChannel() {
@@ -105,12 +118,19 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
 
     @Override public void onAccuracyChanged(Sensor sensor, int accuracy) {}
 
+    private void releasePlayer() {
+        MediaPlayer old = player;
+        player = null;
+        if (old != null) {
+            try { if (old.isPlaying()) old.stop(); } catch (Exception ignored) {}
+            try { old.reset(); } catch (Exception ignored) {}
+            try { old.release(); } catch (Exception ignored) {}
+        }
+    }
+
     @Override public void onDestroy() {
         if (sensorManager != null) sensorManager.unregisterListener(this);
-        if (player != null) {
-            try { if (player.isPlaying()) player.stop(); } catch (Exception ignored) {}
-            player.release(); player = null;
-        }
+        releasePlayer();
         stopForeground(true);
         super.onDestroy();
     }

@@ -30,6 +30,10 @@ public class MainActivity extends Activity {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        if (Build.VERSION.SDK_INT >= 26) settings.setSafeBrowsingEnabled(true);
         webView.addJavascriptInterface(bridge, "DaleelakAndroid");
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
@@ -45,7 +49,9 @@ public class MainActivity extends Activity {
             @Override public void onPageFinished(WebView view, String url) {
                 Uri current = Uri.parse(url);
                 Uri home = Uri.parse(BuildConfig.SITE_URL);
-                if (current.getHost() == null || !current.getHost().equalsIgnoreCase(home.getHost())) return;
+                if (!"https".equalsIgnoreCase(current.getScheme()) ||
+                    current.getHost() == null || home.getHost() == null ||
+                    !current.getHost().equalsIgnoreCase(home.getHost())) return;
                 String shim = "(function(){"
                     + "if(window.__daleelakNativeReady)return;window.__daleelakNativeReady=true;"
                     + "window.Capacitor=window.Capacitor||{};"
@@ -54,7 +60,7 @@ public class MainActivity extends Activity {
                     + "status:async()=>JSON.parse(DaleelakAndroid.status()),"
                     + "requestNotificationPermission:async()=>JSON.parse(DaleelakAndroid.requestNotificationPermission()),"
                     + "openExactAlarmSettings:async()=>DaleelakAndroid.openExactAlarmSettings(),"
-                    + "scheduleEvents:async(o)=>DaleelakAndroid.scheduleEvents(JSON.stringify(o.events||[])),"
+                    + "scheduleEvents:async(o)=>JSON.parse(DaleelakAndroid.scheduleEvents(JSON.stringify(o.events||[]))),"
                     + "cancelAll:async()=>DaleelakAndroid.cancelAll()"
                     + "};"
                     + "document.dispatchEvent(new Event('daleelak-native-ready'));"

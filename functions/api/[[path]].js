@@ -35,8 +35,10 @@ export async function onRequest(context){
    target.searchParams.set("latitude",String(lat));target.searchParams.set("longitude",String(lon));
   }else{
    const city=String(url.searchParams.get("city")||"Constantine").trim();
-   if(!/^[A-Za-z][A-Za-z .'-]{1,59}$/.test(city))return json({error:"اسم المدينة غير صالح."},400);
-   target.searchParams.set("city",city);target.searchParams.set("country","Algeria");
+   const country=String(url.searchParams.get("country")||"Algeria").trim();
+   const validPlaceName=value=>value.length>=2&&value.length<=80&&value.indexOf("<")<0&&value.indexOf(">")<0;
+   if(!validPlaceName(city)||!validPlaceName(country))return json({error:"اسم المدينة أو الدولة غير صالح."},400);
+   target.searchParams.set("city",city);target.searchParams.set("country",country);
   }
   target.searchParams.set("method",String(method));target.searchParams.set("school",String(school));
   try{
@@ -47,6 +49,26 @@ export async function onRequest(context){
   }catch(error){
    console.error("PRAYER_PROVIDER_FAILURE",error?.name||"Error");
    return json({error:"مصدر مواقيت الصلاة غير متاح مؤقتاً."},502);
+  }
+ }
+
+ if(path==="/api/location/reverse"&&request.method==="GET"){
+  const lat=Number(url.searchParams.get("latitude")),lon=Number(url.searchParams.get("longitude"));
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return json({error:"إحداثيات الموقع غير صالحة."},400);
+  const target=new URL("https://nominatim.openstreetmap.org/reverse");
+  target.searchParams.set("format","jsonv2");target.searchParams.set("lat",String(lat));target.searchParams.set("lon",String(lon));target.searchParams.set("zoom","10");target.searchParams.set("addressdetails","1");
+  const language=["ar","fr","en"].includes(url.searchParams.get("lang"))?url.searchParams.get("lang"):"ar";
+  try{
+   const upstream=await fetch(target.toString(),{headers:{Accept:"application/json","Accept-Language":language+",en;q=0.8","User-Agent":"DaleelakEddini/1.2 (https://dalilek-anrsh.pages.dev)"},signal:AbortSignal.timeout(9000)});
+   const payload=await upstream.json().catch(()=>null);
+   if(!upstream.ok||!payload?.address)return json({error:"تعذر تحديد اسم المدينة والدولة حالياً."},502);
+   const address=payload.address;
+   const city=address.city||address.town||address.village||address.municipality||address.county||address.state_district||address.state||"";
+   const country=address.country||"";
+   return json({city,country,display_name:payload.display_name||""},200,{"cache-control":"public, max-age=3600"});
+  }catch(error){
+   console.warn("LOCATION_REVERSE_LOOKUP_FAILED",error?.name||"Error");
+   return json({error:"خدمة تحديد اسم المدينة غير متاحة مؤقتاً."},502);
   }
  }
 
