@@ -3,6 +3,8 @@ name: Build Daleelak Android APK
 on:
   push:
     branches: [feat/android-adhan-app]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       site_url:
