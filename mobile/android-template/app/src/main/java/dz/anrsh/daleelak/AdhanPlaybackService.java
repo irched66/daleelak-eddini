@@ -11,6 +11,9 @@ import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -22,11 +25,16 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
   private static final String ACTION_STOP="dz.anrsh.daleelak.STOP_ADHAN";
   private MediaPlayer player;
   private SensorManager sensorManager;
+  private Vibrator vibrator;
   private boolean stopOnFlip = false;
   private int faceDownSamples = 0;
   public static void start(Context context,String url,float volume,boolean stopOnFlip){
     Intent intent=new Intent(context,AdhanPlaybackService.class);
     intent.putExtra("url",url); intent.putExtra("volume",Math.max(0f,Math.min(1f,volume))); intent.putExtra("stopOnFlip",stopOnFlip);
+    if(Build.VERSION.SDK_INT>=26)context.startForegroundService(intent); else context.startService(intent);
+  }
+  public static void stop(Context context){
+    Intent intent=new Intent(context,AdhanPlaybackService.class).setAction(ACTION_STOP);
     if(Build.VERSION.SDK_INT>=26)context.startForegroundService(intent); else context.startService(intent);
   }
   @Override public int onStartCommand(Intent intent,int flags,int startId){
@@ -41,6 +49,7 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
     if(url==null || !url.startsWith("https://")){stopSelf();return START_NOT_STICKY;}
     startForeground(NOTIFICATION_ID,buildNotification());
     stopPlayer();
+    startVibration();
     if(stopOnFlip) startFlipSensor();
     try{
       player=new MediaPlayer();
@@ -69,6 +78,22 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
       getSystemService(NotificationManager.class).createNotificationChannel(channel);
     }
   }
+  private void startVibration(){
+    try{
+      if(Build.VERSION.SDK_INT>=31){
+        VibratorManager manager=(VibratorManager)getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+        vibrator=manager==null?null:manager.getDefaultVibrator();
+      }else vibrator=(Vibrator)getSystemService(Context.VIBRATOR_SERVICE);
+      if(vibrator==null||!vibrator.hasVibrator())return;
+      long[] pattern={0,650,350,650,700};
+      if(Build.VERSION.SDK_INT>=26)vibrator.vibrate(VibrationEffect.createWaveform(pattern,0));
+      else vibrator.vibrate(pattern,0);
+    }catch(Exception ignored){}
+  }
+  private void stopVibration(){
+    try{if(vibrator!=null)vibrator.cancel();}catch(Exception ignored){}
+    vibrator=null;
+  }
   private void startFlipSensor(){
     sensorManager=(SensorManager)getSystemService(Context.SENSOR_SERVICE);
     if(sensorManager==null)return;
@@ -93,6 +118,7 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
   @Override public void onAccuracyChanged(Sensor sensor,int accuracy){}
   private void stopPlayer(){
     stopFlipSensor();
+    stopVibration();
     if(player!=null){try{if(player.isPlaying())player.stop();}catch(Exception ignored){}
       try{player.release();}catch(Exception ignored){} player=null;}
   }
