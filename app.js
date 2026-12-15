@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s);const $=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
 let daleelInstallPrompt=null;
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();daleelInstallPrompt=event;document.querySelector("#installBtn")?.removeAttribute("hidden")});
 window.addEventListener("appinstalled",()=>{daleelInstallPrompt=null});
