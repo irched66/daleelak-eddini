@@ -6,6 +6,7 @@ const calls = [];
 globalThis.fetch = async input => {
   const url = new URL(input);
   calls.push(url);
+  if (url.hostname === "nominatim.openstreetmap.org") return new Response(JSON.stringify({ address: { city: "Paris", country: "France" }, display_name: "Paris, France" }), { status: 200, headers: { "content-type": "application/json" } });
   return new Response(JSON.stringify({
     code: 200,
     data: {
@@ -46,7 +47,14 @@ try {
   assert.equal(calls[beforeInvalid].searchParams.get("latitude"), "48.85");
   assert.equal(calls[beforeInvalid].searchParams.get("longitude"), "2.35");
 
-  console.log("Prayer API proxy tests passed: global city, calendar, input validation, and GPS.");
+  const reverseRequest = new Request("https://daleelak.test/api/location/reverse?latitude=48.85&longitude=2.35&lang=fr");
+  const reverseResponse = await onRequest({ request: reverseRequest, env: {} });
+  assert.equal(reverseResponse.status, 200, "reverse geocoding should succeed");
+  const reversePayload = await reverseResponse.json();
+  assert.equal(reversePayload.city, "Paris");
+  assert.equal(reversePayload.country, "France");
+
+  console.log("Prayer API tests passed: global city, calendar, input validation, GPS, and reverse geocoding.");
 } finally {
   globalThis.fetch = originalFetch;
 }
