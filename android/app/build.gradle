@@ -17,6 +17,7 @@ android {
         buildConfigField 'String', 'SITE_URL', '"' + siteUrl.replace('\\', '\\\\').replace('"', '\\"') + '"'
     }
     buildFeatures { buildConfig true }
+    dependencies { implementation 'androidx.core:core:1.15.0' }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
