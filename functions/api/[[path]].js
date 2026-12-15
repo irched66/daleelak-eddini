@@ -52,6 +52,25 @@ export async function onRequest(context){
   }
  }
 
+ if(path==="/api/location/reverse"&&request.method==="GET"){
+  const lat=Number(url.searchParams.get("latitude")),lon=Number(url.searchParams.get("longitude"));
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return json({error:"إحداثيات الموقع غير صالحة."},400);
+  const target=new URL("https://nominatim.openstreetmap.org/reverse");
+  target.searchParams.set("format","jsonv2");target.searchParams.set("lat",String(lat));target.searchParams.set("lon",String(lon));target.searchParams.set("zoom","10");target.searchParams.set("addressdetails","1");
+  try{
+   const upstream=await fetch(target.toString(),{headers:{Accept:"application/json","Accept-Language":"ar,en;q=0.8","User-Agent":"DaleelakEddini/1.2 (https://dalilek-anrsh.pages.dev)"},signal:AbortSignal.timeout(9000)});
+   const payload=await upstream.json().catch(()=>null);
+   if(!upstream.ok||!payload?.address)return json({error:"تعذر تحديد اسم المدينة والدولة حالياً."},502);
+   const address=payload.address;
+   const city=address.city||address.town||address.village||address.municipality||address.county||address.state_district||address.state||"";
+   const country=address.country||"";
+   return json({city,country,display_name:payload.display_name||""},200,{"cache-control":"public, max-age=3600"});
+  }catch(error){
+   console.warn("LOCATION_REVERSE_LOOKUP_FAILED",error?.name||"Error");
+   return json({error:"خدمة تحديد اسم المدينة غير متاحة مؤقتاً."},502);
+  }
+ }
+
  if(path==="/api/ai/chat"&&request.method==="POST"){
   if(!originOK(request))return json({error:"مصدر الطلب غير مسموح."},403);
   if(!env.AI||typeof env.AI.run!=="function")return json({error:"خدمة الذكاء الاصطناعي غير مفعّلة بعد. أضف Workers AI binding باسم AI إلى إعدادات مشروع Pages ثم أعد النشر."},503);
