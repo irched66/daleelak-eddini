@@ -80,7 +80,7 @@ const state={lat:Number(localStorage.getItem("daleel-gps-lat"))||36.365,lon:Numb
    setTimeout(()=>{if(state.times===previous||!hasTimes())recover(true)},2200);
   });
   const applyGlobal=document.querySelector("#applyGlobalCity");
-  applyGlobal?.addEventListener("click",async()=>{const cityName=String(document.querySelector("#globalCity")?.value||"").trim();const countryName=String(document.querySelector("#globalCountry")?.value||"").trim();if(!cityName||!countryName){const status=document.querySelector("#locationStatus");if(status)status.textContent="أدخل اسم المدينة واسم الدولة أولاً.";return}state.city=cityName;state.cityLatin=cityName;state.country=countryName;state.wilayaCode="";state.locationMode="city";state.times=null;localStorage.setItem("daleel-location-mode","city");localStorage.removeItem("daleel-gps-lat");localStorage.removeItem("daleel-gps-lon");try{localStorage.setItem("daleel-city-display",cityName);localStorage.setItem("daleel-city-latin",cityName);localStorage.setItem("daleel-country",countryName);localStorage.removeItem("daleel-wilaya")}catch{}const status=document.querySelector("#locationStatus");if(status)status.textContent="جارٍ تحميل مواقيت "+cityName+"، "+countryName+"…";await cancelNativePrayerScheduleForLocationChange();recover(true)});
+  applyGlobal?.addEventListener("click",async()=>{const cityName=String(document.querySelector("#globalCity")?.value||"").trim();const countryName=String(document.querySelector("#globalCountry")?.value||"").trim();if(!cityName||!countryName){const status=document.querySelector("#locationStatus");if(status)status.textContent="أدخل اسم المدينة واسم الدولة أولاً.";return}state.city=cityName;state.cityLatin=cityName;state.country=countryName;state.wilayaCode="";state.locationMode="city";state.times=null;localStorage.setItem("daleel-location-mode","city");localStorage.removeItem("daleel-gps-lat");localStorage.removeItem("daleel-gps-lon");try{localStorage.setItem("daleel-city-display",cityName);localStorage.setItem("daleel-city-latin",cityName);localStorage.setItem("daleel-country",countryName);localStorage.removeItem("daleel-wilaya")}catch{}const status=document.querySelector("#locationStatus");if(status)status.textContent="جارٍ تحميل مواقيت "+cityName+"، "+countryName+"…";stopForegroundGpsWatch();await cancelNativePrayerScheduleForLocationChange();recover(true)});
   const refresh=document.querySelector("#refreshPrayer");
   refresh?.addEventListener("click",()=>{
    const previous=state.times;
@@ -611,8 +611,43 @@ async function applyGpsPosition(p){
  await prayerTask;
  const placeLabel=[state.city,state.country].filter(Boolean).join(", "),success=!!state.times?.timings;
  if(status)status.textContent=success?(language==="fr"?"Horaires actualisés pour "+placeLabel+". Votre position ne sera pas suivie en arrière-plan.":language==="en"?"Prayer times updated for "+placeLabel+". Your location will not be tracked in the background.":"تم تحديث المواقيت في "+placeLabel+". لن يتم تتبع موقعك في الخلفية."):(language==="fr"?"Position détectée, mais les horaires ne sont pas disponibles. Réessayez.":language==="en"?"Location detected, but prayer times are unavailable. Please retry.":"تم تحديد الموقع، لكن تعذر تحميل المواقيت. أعد المحاولة.");
+ if(success)startForegroundGpsWatch();
 }function locate(){const status=$("#locationStatus");if(!navigator.geolocation){if(status)status.textContent="الموقع الجغرافي غير مدعوم في هذا الجهاز.";return}if(status)status.textContent="جارٍ تحديد موقعك؛ يرجى السماح للمتصفح باستخدام GPS.";navigator.geolocation.getCurrentPosition(applyGpsPosition,error=>{if(status)status.textContent=error.code===1?"لم تسمح بإذن الموقع. يمكنك اختيار الولاية يدوياً.":"تعذر تحديد الموقع حالياً. تحقق من GPS والصلاحيات ثم أعد المحاولة.";},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
-async function refreshSavedGpsIfGranted(){if(state.locationMode!=="gps"||!navigator.geolocation||!navigator.permissions?.query)return;try{const permission=await navigator.permissions.query({name:"geolocation"});if(permission.state!=="granted")return;navigator.geolocation.getCurrentPosition(applyGpsPosition,()=>{},{enableHighAccuracy:true,timeout:12000,maximumAge:30000})}catch(error){console.info("Saved GPS refresh unavailable:",error?.name||"permission-query-failed")}}
+let foregroundGpsWatchId=null;
+function stopForegroundGpsWatch(){
+ if(foregroundGpsWatchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(foregroundGpsWatchId);foregroundGpsWatchId=null}
+}
+function distanceBetweenMeters(lat1,lon1,lat2,lon2){
+ const rad=value=>value*Math.PI/180,dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
+ const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+ return 6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+async function startForegroundGpsWatch(){
+ if(state.locationMode!=="gps"||foregroundGpsWatchId!==null||!navigator.geolocation||document.hidden||!navigator.permissions?.query)return;
+ try{
+  const permission=await navigator.permissions.query({name:"geolocation"});
+  if(permission.state!=="granted"||document.hidden||state.locationMode!=="gps")return;
+  foregroundGpsWatchId=navigator.geolocation.watchPosition(position=>{
+   if(state.locationMode!=="gps")return;
+   const next=position.coords;
+   if(distanceBetweenMeters(state.lat,state.lon,next.latitude,next.longitude)<1500)return;
+   applyGpsPosition(position);
+  },error=>{
+   if(error?.code===1)stopForegroundGpsWatch();
+  },{enableHighAccuracy:false,maximumAge:30000,timeout:30000});
+ }catch(error){console.info("Foreground GPS watch unavailable:",error?.name||"permission-query-failed")}
+}
+async function refreshSavedGpsIfGranted(){
+ if(state.locationMode!=="gps"||!navigator.geolocation||!navigator.permissions?.query)return;
+ try{
+  const permission=await navigator.permissions.query({name:"geolocation"});
+  if(permission.state!=="granted")return;
+  navigator.geolocation.getCurrentPosition(position=>{
+   applyGpsPosition(position);
+   startForegroundGpsWatch();
+  },()=>{}, {enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+ }catch(error){console.info("Saved GPS refresh unavailable:",error?.name||"permission-query-failed")}
+}
 
 const LOCAL_ARCHIVE=[
 {title:"أركان الإسلام الخمسة",body:"شهادة أن لا إله إلا الله وأن محمداً رسول الله، وإقام الصلاة، وإيتاء الزكاة، وصوم رمضان، وحج البيت لمن استطاع إليه سبيلاً. المصدر: صحيح البخاري، كتاب الإيمان؛ وصحيح مسلم."},
@@ -833,8 +868,8 @@ function populateWilayas(){const select=$("#city");select.innerHTML=WILAYAS.map(
 function initDaily(){const checks=$$(".daily-check");checks.forEach((c,i)=>{c.checked=localStorage.getItem("daleel-daily-"+new Date().toDateString()+"-"+i)==="1";c.addEventListener("change",()=>{localStorage.setItem("daleel-daily-"+new Date().toDateString()+"-"+i,c.checked?"1":"0");progress()})});function progress(){$("#dailyProgress").textContent=checks.filter(c=>c.checked).length+" / "+checks.length}progress()}
 function initInstall(){let promptEvent=null;const top=$("#installBtn"),dock=$("#dockInstall");const setLabel=()=>{const l=document.documentElement.lang||"ar";if(top)top.textContent=l==="fr"?"⬇ Installer l’application":l==="en"?"⬇ Install app":"⬇ تثبيت التطبيق"};window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();promptEvent=e;if(top)top.hidden=false});window.addEventListener("appinstalled",()=>{promptEvent=null;if(top){top.textContent=document.documentElement.lang==="fr"?"Application installée":document.documentElement.lang==="en"?"App installed":"تم تثبيت التطبيق";top.disabled=true}});async function install(){if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone){alert(document.documentElement.lang==="fr"?"L’application est déjà installée.":document.documentElement.lang==="en"?"The app is already installed.":"التطبيق مثبت بالفعل على هذا الجهاز.");return}if(promptEvent){const p=promptEvent;promptEvent=null;try{await p.prompt();const choice=await p.userChoice;if(choice&&choice.outcome==="accepted"){if(top)top.disabled=true}}catch(err){console.warn("Install prompt failed",err);showManual()}return}showManual()}function showManual(){const l=document.documentElement.lang||"ar";const msg=l==="fr"?"Ouvrez cette plateforme dans Google Chrome, appuyez sur ⋮ puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».":l==="en"?"Open this platform in Google Chrome, tap ⋮, then choose “Install app” or “Add to Home screen”.":"افتح المنصة مباشرةً في Google Chrome، اضغط على ⋮ أعلى المتصفح، ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم يظهر الخيار، حدّث الصفحة وانتظر قليلاً ثم أعد المحاولة.";alert(msg)}if(top)top.addEventListener("click",install);if(dock)dock.addEventListener("click",install);setLabel()}
 let prayerLoadDate=new Date().toDateString();
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkAdhan();checkIqama();syncNativePrayerSchedule();refreshSavedGpsIfGranted();const today=new Date().toDateString();if(today!==prayerLoadDate){prayerLoadDate=today;loadPrayer()}}});
-document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(()=>{checkAdhan();checkIqama()},5000);populateWilayas();$("#city").value=state.wilayaCode||"25";if($("#globalCity"))$("#globalCity").value=state.cityLatin||"";if($("#globalCountry"))$("#globalCountry").value=state.country||"Algeria";$("#city").addEventListener("change",async e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";localStorage.setItem("daleel-location-mode","city");localStorage.removeItem("daleel-gps-lat");localStorage.removeItem("daleel-gps-lon");await cancelNativePrayerScheduleForLocationChange();loadPrayer()});$("#gpsBtn").addEventListener("click",locate);if(state.locationMode==="gps")refreshSavedGpsIfGranted();$("#refreshPrayer").addEventListener("click",loadPrayer);$("#downloadPrayerWeek")?.addEventListener("click",downloadPrayerWeekOffline);$("#adhanQuickOpen")?.addEventListener("click",()=>openPanel("settings"));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkAdhan();checkIqama();syncNativePrayerSchedule();refreshSavedGpsIfGranted();const today=new Date().toDateString();if(today!==prayerLoadDate){prayerLoadDate=today;loadPrayer()}}else stopForegroundGpsWatch()});
+document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(()=>{checkAdhan();checkIqama()},5000);populateWilayas();$("#city").value=state.wilayaCode||"25";if($("#globalCity"))$("#globalCity").value=state.cityLatin||"";if($("#globalCountry"))$("#globalCountry").value=state.country||"Algeria";$("#city").addEventListener("change",async e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";localStorage.setItem("daleel-location-mode","city");localStorage.removeItem("daleel-gps-lat");localStorage.removeItem("daleel-gps-lon");stopForegroundGpsWatch();await cancelNativePrayerScheduleForLocationChange();loadPrayer()});$("#gpsBtn").addEventListener("click",locate);if(state.locationMode==="gps")refreshSavedGpsIfGranted();$("#refreshPrayer").addEventListener("click",loadPrayer);$("#downloadPrayerWeek")?.addEventListener("click",downloadPrayerWeekOffline);$("#adhanQuickOpen")?.addEventListener("click",()=>openPanel("settings"));
  const notificationButton=$("#enablePrayerNotifications"),notificationStatus=$("#prayerNotificationStatus");
  const updateNotificationStatus=()=>{
   if(!notificationStatus)return;
