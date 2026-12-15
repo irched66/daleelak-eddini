@@ -19,6 +19,9 @@ final class PrayerAlarmScheduler {
         AlarmManager manager = context.getSystemService(AlarmManager.class);
         if (Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms())
             throw new IllegalStateException("Exact alarms permission is not granted");
+        // Replace the previous schedule atomically from the app's point of view:
+        // cancel every previously registered PendingIntent before storing the new IDs.
+        cancelPendingAlarms(context, manager);
         Set<String> ids = new HashSet<>();
         for (int i = 0; i < events.length(); i++) {
             JSONObject event = events.getJSONObject(i);
@@ -39,15 +42,20 @@ final class PrayerAlarmScheduler {
 
     static void cancelAll(Context context) {
         AlarmManager manager = context.getSystemService(AlarmManager.class);
-        Set<String> ids = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(IDS, new HashSet<>());
-        if (ids != null) for (String id : ids) {
+        cancelPendingAlarms(context, manager);
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply();
+    }
+
+    private static void cancelPendingAlarms(Context context, AlarmManager manager) {
+        Set<String> ids = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getStringSet(IDS, new HashSet<>());
+        if (ids != null) for (String id : new HashSet<>(ids)) {
             Intent intent = new Intent(context, PrayerAlarmReceiver.class);
             intent.setAction("dz.daleelak.eddini.PRAYER_ALARM");
             PendingIntent pending = PendingIntent.getBroadcast(context, id.hashCode(), intent,
                 PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
             if (pending != null) { manager.cancel(pending); pending.cancel(); }
         }
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply();
     }
 
     static void restore(Context context) {
