@@ -96,8 +96,10 @@ final class PrayerAlarmScheduler {
                 JSONObject event = saved.getJSONObject(i);
                 if (event.optLong("at", 0L) > now) future.put(event);
             }
-            cancelAll(context);
+            // Keep the persisted recovery plan if exact-alarm permission was revoked.
+            // schedule() checks permission before replacing the saved registry.
             if (future.length() > 0) schedule(context, future);
+            else cancelAll(context);
         } catch (Exception ignored) {}
     }
 }
