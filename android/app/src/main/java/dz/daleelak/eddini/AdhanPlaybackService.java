@@ -74,18 +74,21 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
     }
 
     static void postIqamaNotification(Context context, String prayer) {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager == null) return;
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationManager manager = context.getSystemService(NotificationManager.class);
             NotificationChannel channel = new NotificationChannel("daleelak_iqama",
                 "تنبيهات الإقامة", NotificationManager.IMPORTANCE_HIGH);
             manager.createNotificationChannel(channel);
-            Notification notification = new NotificationCompat.Builder(context, "daleelak_iqama")
-                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle("موعد الإقامة")
-                .setContentText("حان موعد إقامة صلاة " + prayer)
-                .setAutoCancel(true).build();
-            manager.notify(prayer.hashCode(), notification);
         }
+        // NotificationCompat also supports the app's minSdk (23); do not silently
+        // disable iqama reminders on Android versions below API 26.
+        Notification notification = new NotificationCompat.Builder(context, "daleelak_iqama")
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle("موعد الإقامة")
+            .setContentText("حان موعد إقامة صلاة " + prayer)
+            .setAutoCancel(true).build();
+        manager.notify(prayer.hashCode(), notification);
     }
 
     private void createChannel() {
