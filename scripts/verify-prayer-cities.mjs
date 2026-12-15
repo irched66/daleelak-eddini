@@ -41,7 +41,7 @@ for (const [city,country] of globalPlaces) {
     const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
     const payload = await response.json();
     const timings = payload?.data?.timings;
-    const valid = response.ok && payload?.code === 200 && ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(k => /^\\d{2}:\\d{2}/.test(timings?.[k] || ""));
+    const valid = response.ok && payload?.code === 200 && ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(k => /^\d{2}:\d{2}/.test(timings?.[k] || ""));
     if (!valid) failed.push({city,country,status:response.status,apiCode:payload?.code,message:payload?.status});
     else console.log(`Global city OK: ${city}, ${country} · timezone: ${payload?.data?.meta?.timezone || "not supplied"}`);
   } catch (error) { failed.push({city,country,error:String(error)}); }
