@@ -59,7 +59,7 @@
 - خارطة التطوير: https://github.com/irched66/daleelak-eddini/blob/daleelak-2027-worldwide-foundation/docs/DALEELAK_2027_ROADMAP.md
 - طلب السحب التجريبي رقم 19: https://github.com/irched66/daleelak-eddini/pull/19
 - فحص 69 ولاية و6 مدن عالمية: https://github.com/irched66/daleelak-eddini/actions/runs/49630332764
-- بناء APK التجريبي الأخير: https://github.com/irched66/daleelak-eddini/actions/runs/49629167786
+- بناء APK التجريبي الأخير: https://github.com/irched66/daleelak-eddini/actions/runs/49630332763
 - سجل التحقق والنشر: https://github.com/irched66/daleelak-eddini/actions/runs/49621599153
 
 لتحميل APK: افتح صفحة بناء Android أعلاه، ثم قسم Artifacts، واختر `daleelak-eddini-android-debug`. رابط Artifact مؤقت وقد تنتهي صلاحيته وفق إعداد الاحتفاظ في GitHub Actions.
