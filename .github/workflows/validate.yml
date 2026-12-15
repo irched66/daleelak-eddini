@@ -16,10 +16,13 @@ jobs:
           node --check worker/index.js
           node --check 'functions/api/[[path]].js'
           node --check scripts/verify-prayer-cities.mjs
+          node --check scripts/test-prayer-api-proxy.mjs
       - name: Validate PWA manifest
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifest valid')"
       - name: Verify prayer API coverage for all 69 wilayas
         run: node scripts/verify-prayer-cities.mjs
+      - name: Test worldwide prayer API proxy
+        run: node scripts/test-prayer-api-proxy.mjs
       - name: Check required app files
         run: |
           test -s index.html
