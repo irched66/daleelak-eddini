@@ -9,15 +9,21 @@ import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.os.Build;
 import android.os.IBinder;
 import androidx.core.app.NotificationCompat;
 import org.json.JSONObject;
 
-public class AdhanPlaybackService extends Service {
+public class AdhanPlaybackService extends Service implements SensorEventListener {
     private static final String CHANNEL = "daleelak_adhan_playback";
     private static final int NOTIFICATION_ID = 702;
     private MediaPlayer player;
+    private SensorManager sensorManager;
+    private Sensor accelerometer;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -30,6 +36,11 @@ public class AdhanPlaybackService extends Service {
         try {
             JSONObject event = new JSONObject(raw);
             String prayer = event.optString("prayer", "الصلاة");
+            if (event.optBoolean("stopOnFlip", false)) {
+                sensorManager = (SensorManager)getSystemService(SENSOR_SERVICE);
+                accelerometer = sensorManager == null ? null : sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+                if (accelerometer != null) sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_NORMAL);
+            }
             startForeground(NOTIFICATION_ID, buildNotification(prayer));
             if (event.optBoolean("muted", false) || event.optDouble("volume", 1.0) <= 0) {
                 stopSelf(); return START_NOT_STICKY;
@@ -88,7 +99,14 @@ public class AdhanPlaybackService extends Service {
         }
     }
 
+    @Override public void onSensorChanged(SensorEvent event) {
+        if (event.values != null && event.values.length >= 3 && event.values[2] < -7.5f) stopSelf();
+    }
+
+    @Override public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+
     @Override public void onDestroy() {
+        if (sensorManager != null) sensorManager.unregisterListener(this);
         if (player != null) {
             try { if (player.isPlaying()) player.stop(); } catch (Exception ignored) {}
             player.release(); player = null;
