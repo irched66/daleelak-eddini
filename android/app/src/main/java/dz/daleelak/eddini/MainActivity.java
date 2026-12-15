@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
                     + "status:async()=>JSON.parse(DaleelakAndroid.status()),"
                     + "requestNotificationPermission:async()=>JSON.parse(DaleelakAndroid.requestNotificationPermission()),"
                     + "openExactAlarmSettings:async()=>DaleelakAndroid.openExactAlarmSettings(),"
-                    + "scheduleEvents:async(o)=>DaleelakAndroid.scheduleEvents(JSON.stringify(o.events||[])),"
+                    + "scheduleEvents:async(o)=>JSON.parse(DaleelakAndroid.scheduleEvents(JSON.stringify(o.events||[]))),"
                     + "cancelAll:async()=>DaleelakAndroid.cancelAll()"
                     + "};"
                     + "document.dispatchEvent(new Event('daleelak-native-ready'));"
