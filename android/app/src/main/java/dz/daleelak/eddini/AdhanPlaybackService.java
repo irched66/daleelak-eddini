@@ -61,7 +61,6 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
             currentPlayer.setDataSource(url);
             currentPlayer.setOnPreparedListener(mp -> {
                 if (player == mp) mp.start();
-                else mp.release();
             });
             currentPlayer.setOnCompletionListener(mp -> { if (player == mp) stopSelf(startId); });
             currentPlayer.setOnErrorListener((mp, what, extra) -> {
