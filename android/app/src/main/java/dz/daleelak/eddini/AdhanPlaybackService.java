@@ -93,7 +93,7 @@ public class AdhanPlaybackService extends Service {
             try { if (player.isPlaying()) player.stop(); } catch (Exception ignored) {}
             player.release(); player = null;
         }
-        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopForeground(true);
         super.onDestroy();
     }
 
