@@ -57,8 +57,9 @@ export async function onRequest(context){
   if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return json({error:"إحداثيات الموقع غير صالحة."},400);
   const target=new URL("https://nominatim.openstreetmap.org/reverse");
   target.searchParams.set("format","jsonv2");target.searchParams.set("lat",String(lat));target.searchParams.set("lon",String(lon));target.searchParams.set("zoom","10");target.searchParams.set("addressdetails","1");
+  const language=["ar","fr","en"].includes(url.searchParams.get("lang"))?url.searchParams.get("lang"):"ar";
   try{
-   const upstream=await fetch(target.toString(),{headers:{Accept:"application/json","Accept-Language":"ar,en;q=0.8","User-Agent":"DaleelakEddini/1.2 (https://dalilek-anrsh.pages.dev)"},signal:AbortSignal.timeout(9000)});
+   const upstream=await fetch(target.toString(),{headers:{Accept:"application/json","Accept-Language":language+",en;q=0.8","User-Agent":"DaleelakEddini/1.2 (https://dalilek-anrsh.pages.dev)"},signal:AbortSignal.timeout(9000)});
    const payload=await upstream.json().catch(()=>null);
    if(!upstream.ok||!payload?.address)return json({error:"تعذر تحديد اسم المدينة والدولة حالياً."},502);
    const address=payload.address;
