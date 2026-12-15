@@ -31,7 +31,19 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(bridge, "DaleelakAndroid");
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                Uri target = Uri.parse(url);
+                Uri home = Uri.parse(BuildConfig.SITE_URL);
+                boolean sameHost = target.getScheme() != null && target.getScheme().equals("https")
+                    && target.getHost() != null && target.getHost().equalsIgnoreCase(home.getHost());
+                if (sameHost) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, target)); } catch (Exception ignored) {}
+                return true;
+            }
             @Override public void onPageFinished(WebView view, String url) {
+                Uri current = Uri.parse(url);
+                Uri home = Uri.parse(BuildConfig.SITE_URL);
+                if (current.getHost() == null || !current.getHost().equalsIgnoreCase(home.getHost())) return;
                 String shim = "(function(){"
                     + "if(window.__daleelakNativeReady)return;window.__daleelakNativeReady=true;"
                     + "window.Capacitor=window.Capacitor||{};"
