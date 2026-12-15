@@ -1,0 +1,85 @@
+package dz.daleelak.eddini;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+import android.view.ViewGroup;
+
+public class MainActivity extends Activity {
+    private WebView webView;
+    private final PrayerAlarmBridge bridge = new PrayerAlarmBridge(this);
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        webView = new WebView(this);
+        webView.setLayoutParams(new ViewGroup.LayoutParams(-1, -1));
+        setContentView(webView);
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        webView.addJavascriptInterface(bridge, "DaleelakAndroid");
+        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                Uri target = Uri.parse(url);
+                Uri home = Uri.parse(BuildConfig.SITE_URL);
+                boolean sameHost = target.getScheme() != null && target.getScheme().equals("https")
+                    && target.getHost() != null && target.getHost().equalsIgnoreCase(home.getHost());
+                if (sameHost) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, target)); } catch (Exception ignored) {}
+                return true;
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                Uri current = Uri.parse(url);
+                Uri home = Uri.parse(BuildConfig.SITE_URL);
+                if (current.getHost() == null || !current.getHost().equalsIgnoreCase(home.getHost())) return;
+                String shim = "(function(){"
+                    + "if(window.__daleelakNativeReady)return;window.__daleelakNativeReady=true;"
+                    + "window.Capacitor=window.Capacitor||{};"
+                    + "window.Capacitor.Plugins=window.Capacitor.Plugins||{};"
+                    + "window.Capacitor.Plugins.PrayerAlarm={"
+                    + "status:async()=>JSON.parse(DaleelakAndroid.status()),"
+                    + "requestNotificationPermission:async()=>JSON.parse(DaleelakAndroid.requestNotificationPermission()),"
+                    + "openExactAlarmSettings:async()=>DaleelakAndroid.openExactAlarmSettings(),"
+                    + "scheduleEvents:async(o)=>DaleelakAndroid.scheduleEvents(JSON.stringify(o.events||[])),"
+                    + "cancelAll:async()=>DaleelakAndroid.cancelAll()"
+                    + "};"
+                    + "document.dispatchEvent(new Event('daleelak-native-ready'));"
+                    + "})();";
+                view.evaluateJavascript(shim, null);
+            }
+        });
+        webView.loadUrl(BuildConfig.SITE_URL);
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == PrayerAlarmBridge.NOTIFICATION_REQUEST) {
+            Toast.makeText(this, results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED
+                ? "تم السماح بإشعارات الصلاة" : "لم يتم السماح بالإشعارات", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override protected void onDestroy() {
+        if (webView != null) { webView.removeJavascriptInterface("DaleelakAndroid"); webView.destroy(); }
+        super.onDestroy();
+    }
+}
