@@ -549,8 +549,8 @@ async function applyGpsPosition(p){
   }
  }catch(error){console.warn("Reverse geocoding unavailable:",error?.message||error)}
  await prayerTask;
- const placeLabel=[state.city,state.country].filter(Boolean).join(", ");
- if(status)status.textContent=language==="fr"?"Horaires actualisés pour "+placeLabel+". Votre position ne sera pas suivie en arrière-plan.":language==="en"?"Prayer times updated for "+placeLabel+". Your location will not be tracked in the background.":"تم تحديث المواقيت في "+placeLabel+". لن يتم تتبع موقعك في الخلفية.";
+ const placeLabel=[state.city,state.country].filter(Boolean).join(", "),success=!!state.times?.timings;
+ if(status)status.textContent=success?(language==="fr"?"Horaires actualisés pour "+placeLabel+". Votre position ne sera pas suivie en arrière-plan.":language==="en"?"Prayer times updated for "+placeLabel+". Your location will not be tracked in the background.":"تم تحديث المواقيت في "+placeLabel+". لن يتم تتبع موقعك في الخلفية."):(language==="fr"?"Position détectée, mais les horaires ne sont pas disponibles. Réessayez.":language==="en"?"Location detected, but prayer times are unavailable. Please retry.":"تم تحديد الموقع، لكن تعذر تحميل المواقيت. أعد المحاولة.");
 }function locate(){const status=$("#locationStatus");if(!navigator.geolocation){if(status)status.textContent="الموقع الجغرافي غير مدعوم في هذا الجهاز.";return}if(status)status.textContent="جارٍ تحديد موقعك؛ يرجى السماح للمتصفح باستخدام GPS.";navigator.geolocation.getCurrentPosition(applyGpsPosition,error=>{if(status)status.textContent=error.code===1?"لم تسمح بإذن الموقع. يمكنك اختيار الولاية يدوياً.":"تعذر تحديد الموقع حالياً. تحقق من GPS والصلاحيات ثم أعد المحاولة.";},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
 
 const LOCAL_ARCHIVE=[
