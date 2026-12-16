@@ -285,7 +285,7 @@ function announceIqama(pending){
    window.speechSynthesis.speak(utterance);
   }catch{}
  }
- showIqamaNotification(pending);
+
 }
 function checkIqama(){
  const pending=getIqamaPending();let changed=false;
