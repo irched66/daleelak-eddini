@@ -53,9 +53,9 @@ public class PrayerAlarmBridge {
         try {
             JSONArray events = new JSONArray(json);
             PrayerAlarmScheduler.schedule(activity, events);
-            return "{\"success\":" + ok + "}";
+            return "{\"success\":true}";
         } catch (Exception e) {
-            return "{\"success\":" + ok + "}";
+            return "{\"success\":false,\"error\":\"schedule_failed\"}";
         }
     }
 
