@@ -31,10 +31,12 @@ public class PrayerAlarmBridge {
     }
 
     @JavascriptInterface public String requestNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        boolean needsRequest = Build.VERSION.SDK_INT >= 33 &&
+            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED;
+        if (needsRequest) {
             activity.runOnUiThread(() -> activity.requestPermissions(
                 new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_REQUEST));
+            return "{\"requested\":true}";
         }
         return status();
     }

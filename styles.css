@@ -303,23 +303,6 @@ body{
 }
 
 
-/* 2027 prayer panel: prominent adhan voice access */
-.adhan-quick-access{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0;padding:13px 15px;border:1px solid var(--gold);border-radius:13px;background:linear-gradient(110deg,rgba(8,45,67,.94),rgba(20,75,95,.88));color:var(--cream)}
-.adhan-quick-access span{font-weight:700;color:var(--gold)}
-.adhan-quick-access .button{white-space:nowrap}
-@media(max-width:480px){.adhan-quick-access{align-items:stretch}.adhan-quick-access .button{width:100%}}
-
-/* Direct adhan controls in the prayer dashboard */
-.adhan-quick-access{display:grid;grid-template-columns:1fr;gap:9px;margin:14px 0;padding:14px;border:1px solid var(--gold);border-radius:14px;background:linear-gradient(115deg,rgba(8,45,67,.96),rgba(20,75,95,.92));color:var(--cream)}
-.adhan-quick-access>strong{color:var(--gold);font-size:1.05rem}
-.adhan-quick-label,.adhan-quick-toggle{font-weight:700}
-.adhan-quick-access select{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--gold);border-radius:9px;background:#fff;color:#123247;font:inherit}
-.adhan-quick-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.adhan-quick-toggle{display:inline-flex;align-items:center;gap:8px}
-.adhan-quick-toggle input{width:19px;height:19px;accent-color:var(--gold)}
-#adhanQuickStatus{margin:0;color:var(--cream)}
-@media(min-width:650px){.adhan-quick-access{grid-template-columns:auto minmax(180px,1fr);align-items:center}.adhan-quick-access>strong{grid-column:1/-1}.adhan-quick-label{grid-column:1}.adhan-quick-access select{grid-column:2;grid-row:2}.adhan-quick-actions,.adhan-quick-access #adhanQuickStatus{grid-column:1/-1}}
-
 .mosque-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:14px 0}.mosque-tools label{flex:1 1 150px;min-width:130px}.mosque-tools input,.mosque-tools select{width:100%;min-height:44px}.rituals-guide form#religiousBotForm{display:grid;gap:10px;margin:16px 0}.rituals-guide #religiousBotQuestion{width:100%;box-sizing:border-box;min-height:90px;border:1px solid var(--line,#d9e2ec);border-radius:12px;padding:12px;font:inherit}.rituals-guide #religiousBotAnswer{padding:14px;border-radius:12px;background:var(--soft,#f3f6fa);line-height:1.9;white-space:pre-wrap}
 
 /* Collapsible adhan voice settings: stay compact until opened. */
@@ -1030,31 +1013,28 @@ body{
 }
 
 
-/* Ensure prayer settings content is visible after being moved into the settings panel. */
-#contentBody #prayerSettingsMount{display:block!important;width:100%;min-width:0}
-#contentBody #prayerSettingsMount>.adhan-quick-access{display:block!important;width:100%;min-width:0;overflow:visible}
-#contentBody #prayerSettingsMount>.adhan-quick-access>.adhan-quick-content{display:block!important;width:100%;min-width:0;visibility:visible;opacity:1}
-#contentBody #prayerSettingsMount .notification-settings,
-#contentBody #prayerSettingsMount .iqama-settings,
-#contentBody #prayerSettingsMount .location-settings,
-#contentBody #prayerSettingsMount .manual-prayer-settings{display:block!important;width:100%;min-width:0;visibility:visible;opacity:1}
-#contentBody #prayerSettingsMount .adhan-quick-access>summary{display:flex!important}
-#contentBody #prayerSettingsMount .adhan-quick-access[open]>.adhan-quick-content{display:block!important}
+/* Prayer countdown and verified end-of-audio message. */
+.prayer-after-adhan{margin:12px auto 4px;padding:11px 16px;max-width:680px;border:1px solid #d8b66a;border-radius:14px;background:linear-gradient(120deg,#f8f0d9,#fffaf0);color:#17465a;font-weight:800;text-align:center;line-height:1.8}
+.prayer-quran-verse{margin:12px auto 0;max-width:720px;color:#f7e8bb;text-align:center;font-size:clamp(15px,2.4vw,19px);font-weight:700;line-height:2}
+.prayer-quran-verse span{display:block;font-size:12px;font-weight:600;opacity:.9}
 
-/* Prayer settings: keep every control visible in the settings panel on mobile and desktop. */
-#contentBody .settings-prayer-container,
-#contentBody #prayerSettingsMount,
-#contentBody #prayerSettingsMount .adhan-quick-access,
-#contentBody #prayerSettingsMount .adhan-quick-content,
-#contentBody #prayerSettingsMount .notification-settings,
-#contentBody #prayerSettingsMount .iqama-settings,
-#contentBody #prayerSettingsMount .location-settings,
-#contentBody #prayerSettingsMount .manual-prayer-settings{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
-#contentBody #prayerSettingsMount .adhan-quick-access>summary,
-#contentBody #prayerSettingsMount .location-settings>summary,
-#contentBody #prayerSettingsMount .manual-prayer-settings>summary{display:flex!important}
-#contentBody #prayerSettingsMount label,
-#contentBody #prayerSettingsMount select,
-#contentBody #prayerSettingsMount input,
-#contentBody #prayerSettingsMount button{visibility:visible!important;opacity:1!important}
-#contentBody #prayerSettingsMount .manual-prayer-row{display:grid!important;grid-template-columns:minmax(75px,1fr) minmax(120px,1.2fr)!important;gap:8px;align-items:center}
+/* Clear, honest install guidance; no non-functional install button. */
+.install-help{display:inline-block;color:#e9d8aa;font-size:12px;line-height:1.6;padding:7px 10px;border:1px solid var(--line);border-radius:10px}
+.notification-settings-note{padding:14px;border:1px solid rgba(216,182,106,.35);border-radius:12px;background:rgba(255,255,255,.045);margin:12px 0}
+
+/* Rebuilt single-mount prayer settings */
+.prayer-settings-v2{display:grid;gap:16px;padding:clamp(14px,3vw,22px);direction:rtl}
+.prayer-settings-v2>h3{margin:0;color:var(--gold)}
+.prayer-settings-v2 .settings-group{display:grid;gap:10px;padding:15px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035)}
+.prayer-settings-v2 .settings-group h4{margin:0 0 4px}
+.prayer-settings-v2 label{display:block;font-weight:650}
+.prayer-settings-v2 input:not([type=checkbox]),.prayer-settings-v2 select{box-sizing:border-box;width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.prayer-settings-v2 .settings-check{display:flex;align-items:center;gap:9px}
+.prayer-settings-v2 .settings-check input{width:19px;height:19px;accent-color:var(--gold)}
+.prayer-settings-v2 .settings-actions{display:flex;flex-wrap:wrap;gap:9px}
+.prayer-settings-v2 .settings-actions .button{flex:1 1 170px}
+.prayer-settings-v2 .small-note{margin:2px 0;line-height:1.7}
+.prayer-settings-v2 .prayer-alert-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.prayer-settings-v2 .manual-prayer-row{display:grid;grid-template-columns:90px minmax(120px,1fr);gap:8px;align-items:center;padding:7px 0}
+.prayer-settings-v2 .manual-prayer-row small{grid-column:1/-1}
+@media(max-width:420px){.prayer-settings-v2 .prayer-alert-row{grid-template-columns:1fr 1fr}.prayer-settings-v2 .prayer-alert-row strong{grid-column:1/-1}}

@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
                     + "window.Capacitor.Plugins=window.Capacitor.Plugins||{};"
                     + "window.Capacitor.Plugins.PrayerAlarm={"
                     + "status:async()=>JSON.parse(DaleelakAndroid.status()),"
-                    + "requestNotificationPermission:async()=>JSON.parse(DaleelakAndroid.requestNotificationPermission()),"
+                    + "requestNotificationPermission:()=>new Promise(resolve=>{let settled=false;const finish=event=>{if(settled)return;settled=true;window.removeEventListener('daleelak-notification-permission',finish);resolve({granted:!!event.detail?.granted,requested:true});};window.addEventListener('daleelak-notification-permission',finish,{once:true});const result=JSON.parse(DaleelakAndroid.requestNotificationPermission());if(!result.requested){window.removeEventListener('daleelak-notification-permission',finish);settled=true;resolve({granted:!!result.notificationsAllowed,requested:false});}setTimeout(()=>{if(!settled){settled=true;window.removeEventListener('daleelak-notification-permission',finish);resolve({granted:!!JSON.parse(DaleelakAndroid.status()).notificationsAllowed,requested:true});}},30000);}),"
                     + "openExactAlarmSettings:async()=>DaleelakAndroid.openExactAlarmSettings(),"
                     + "scheduleEvents:async(o)=>DaleelakAndroid.scheduleEvents(JSON.stringify(o.events||[])),"
                     + "cancelAll:async()=>DaleelakAndroid.cancelAll()"
@@ -104,8 +104,12 @@ public class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
         if (requestCode == PrayerAlarmBridge.NOTIFICATION_REQUEST) {
-            Toast.makeText(this, results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED
-                ? "تم السماح بإشعارات الصلاة" : "لم يتم السماح بالإشعارات", Toast.LENGTH_SHORT).show();
+            boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+            Toast.makeText(this, granted ? "تم السماح بإشعارات الصلاة" : "لم يتم السماح بالإشعارات", Toast.LENGTH_SHORT).show();
+            if (webView != null) {
+                String script = "window.dispatchEvent(new CustomEvent('daleelak-notification-permission',{detail:{granted:" + granted + "}}));";
+                webView.post(() -> webView.evaluateJavascript(script, null));
+            }
         } else if (requestCode == LOCATION_REQUEST) {
             boolean granted = hasLocationPermission();
             if (pendingGeoCallback != null && pendingGeoOrigin != null) {
