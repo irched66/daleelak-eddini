@@ -61,6 +61,13 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle -p android bundleRelease -PSITE_URL="$SITE_URL"
 
+      - name: Verify the embedded WebView origin
+        env:
+          SITE_URL: ${{ inputs.site_url }}
+        run: |
+          set -euo pipefail
+          grep -F "SITE_URL = \"$SITE_URL\";" android/app/build/generated/source/buildConfig/release/dz/daleelak/eddini/BuildConfig.java
+
       - name: Verify AAB exists
         run: test -s android/app/build/outputs/bundle/release/app-release.aab
 
