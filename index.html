@@ -123,15 +123,15 @@
 
     <div id="prayerSettingsParking" hidden>
       <details class="adhan-quick-access" open>
-        <summary>🔔 الإشعارات وإعدادات الصلاة <span>إظهار / إغلاق</span></summary>
+        <summary>⚙️ إعدادات الموقع والصلاة والأذان <span>عرض التفاصيل</span></summary>
         <div class="adhan-quick-content">
         <section class="notification-settings" aria-labelledby="prayerNotificationHeading">
           <strong id="prayerNotificationHeading">🔔 إشعارات مواقيت الصلاة</strong>
-          <p class="small-note">فعّل إذن الإشعارات ليعرض الهاتف تنبيهاً عند دخول وقت الصلاة. يمكنك ضبط الأذان والإقامة لكل صلاة أدناه.</p>
+          <p class="small-note">يضبط هذا القسم الموقع ومواقيت الصلاة والأذان والإقامة والصوت والتنبيهات من مكان واحد. يحاول التطبيق تشغيل الأذان تلقائياً عند دخول الوقت؛ وقد يطلب Android تفعيل إذن التنبيهات الدقيقة والإشعارات مرة واحدة لجدولة الأذان الأصلي.</p>
           <button id="enablePrayerNotifications" class="button primary" type="button">تفعيل إشعارات الصلاة</button>
           <p id="prayerNotificationStatus" class="small-note" role="status" aria-live="polite">لم يتم التحقق من إذن الإشعارات بعد.</p>
-          <button id="nativeAlarmSetup" class="button outline" type="button">تهيئة تنبيهات Android الأصلية</button>
-          <p id="nativeAlarmStatus" class="small-note" role="status" aria-live="polite">تعمل هذه الخاصية في نسخة Android بعد تثبيتها ومنح الأذونات المطلوبة.</p>
+          <button id="nativeAlarmSetup" class="button outline" type="button">إعداد الأذان التلقائي على Android</button>
+          <p id="nativeAlarmStatus" class="small-note" role="status" aria-live="polite">لجدولة الأذان حتى عند انتقال التطبيق إلى الخلفية، يلزم السماح بإشعارات التطبيق والتنبيهات الدقيقة من إعدادات Android.</p>
           <label class="adhan-quick-toggle"><input id="stopAdhanOnFlip" type="checkbox"> إسكات الأذان عند قلب الهاتف على الشاشة</label>
           <p class="small-note">في تطبيق Android، يؤدي وضع الهاتف على وجهه إلى إيقاف الأذان الجاري فقط؛ تبقى مواعيد الصلوات التالية مجدولة.</p>
         </section>
@@ -163,7 +163,7 @@
         </div>
         <details class="location-settings" open>
           <summary>📍 GPS أو اختيار الموقع يدوياً</summary>
-          <p class="small-note">افتح هذه الخانة عند الانتقال إلى مدينة أخرى. حدّد موقعك عبر GPS لتحديث مواقيت الصلاة تلقائياً حسب مكانك الحالي، أو اختر الولاية يدوياً. لا يُطلب موقعك إلا عند الضغط على الزر.</p>
+          <p class="small-note">اختر الدولة والمدينة أو الولاية، أو حدّد موقعك عبر GPS لتحديث المواقيت وفق مكانك الحالي. لا يُستخدم GPS في الخلفية دون موافقتك.</p>
           <div class="location-row">
             <label for="countrySelect">الدولة</label><select id="countrySelect" aria-label="اختر الدولة"></select><label for="globalCityInput">المدينة (للدول الأخرى)</label><input id="globalCityInput" type="text" maxlength="80" autocomplete="address-level2" placeholder="اكتب اسم المدينة"><label for="city">الولاية الجزائرية</label>
             <select id="city" aria-label="اختر الولاية" title="اختر الولاية"></select>
