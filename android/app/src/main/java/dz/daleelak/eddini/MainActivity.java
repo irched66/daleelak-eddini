@@ -42,10 +42,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(bridge, "DaleelakAndroid");
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                Uri requested = Uri.parse(origin);
-                Uri trusted = Uri.parse(BuildConfig.SITE_URL);
-                if (!"https".equalsIgnoreCase(requested.getScheme()) || requested.getHost() == null ||
-                    trusted.getHost() == null || !requested.getHost().equalsIgnoreCase(trusted.getHost())) {
+                if (!isTrustedOrigin(origin)) {
                     callback.invoke(origin, false, false);
                     return;
                 }
@@ -69,11 +66,7 @@ public class MainActivity extends Activity {
         });
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                Uri target = Uri.parse(url);
-                Uri home = Uri.parse(BuildConfig.SITE_URL);
-                boolean sameHost = target.getScheme() != null && target.getScheme().equals("https")
-                    && target.getHost() != null && target.getHost().equalsIgnoreCase(home.getHost());
-                if (sameHost) return false;
+                if (isTrustedOrigin(url)) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, target)); } catch (Exception ignored) {}
                 return true;
             }
@@ -104,6 +97,22 @@ public class MainActivity extends Activity {
             }
         });
         webView.loadUrl(BuildConfig.SITE_URL);
+    }
+
+    private boolean isTrustedOrigin(String value) {
+        try {
+            Uri requested = Uri.parse(value);
+            Uri trusted = Uri.parse(BuildConfig.SITE_URL);
+            int requestedPort = requested.getPort() == -1 ? 443 : requested.getPort();
+            int trustedPort = trusted.getPort() == -1 ? 443 : trusted.getPort();
+            return "https".equalsIgnoreCase(requested.getScheme()) &&
+                "https".equalsIgnoreCase(trusted.getScheme()) &&
+                requested.getHost() != null && trusted.getHost() != null &&
+                requested.getHost().equalsIgnoreCase(trusted.getHost()) &&
+                requestedPort == trustedPort && requested.getUserInfo() == null;
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
