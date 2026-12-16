@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=68">
+  <link rel="stylesheet" href="./styles.css?v=69">
 </head>
 <body>
   <div id="siteBackground" class="media-background-layer" aria-hidden="true"></div>
@@ -47,7 +47,7 @@
     <div class="header-tools">
       <span id="gregBar" class="date-chip">--</span>
       <span id="hijriBar" class="date-chip">--</span>
-      <button id="installBtn" class="button primary small install-top" type="button">⬇ تثبيت التطبيق</button>
+      <span class="install-help" title="يمكن إضافة المنصة من قائمة المتصفح">لإضافة المنصة: قائمة Chrome ⋮ ثم «إضافة إلى الشاشة الرئيسية»</span>
     </div>
   </header>
 
@@ -128,10 +128,10 @@
         <section class="notification-settings" aria-labelledby="prayerNotificationHeading">
           <strong id="prayerNotificationHeading">🔔 إشعارات مواقيت الصلاة</strong>
           <p class="small-note">يضبط هذا القسم الموقع ومواقيت الصلاة والأذان والإقامة والصوت والتنبيهات من مكان واحد. يحاول التطبيق تشغيل الأذان تلقائياً عند دخول الوقت؛ وقد يطلب Android تفعيل إذن التنبيهات الدقيقة والإشعارات مرة واحدة لجدولة الأذان الأصلي.</p>
-          <button id="enablePrayerNotifications" class="button primary" type="button">تفعيل إشعارات الصلاة</button>
-          <p id="prayerNotificationStatus" class="small-note" role="status" aria-live="polite">لم يتم التحقق من إذن الإشعارات بعد.</p>
-          <button id="nativeAlarmSetup" class="button outline" type="button">إعداد الأذان التلقائي على Android</button>
-          <p id="nativeAlarmStatus" class="small-note" role="status" aria-live="polite">لجدولة الأذان حتى عند انتقال التطبيق إلى الخلفية، يلزم السماح بإشعارات التطبيق والتنبيهات الدقيقة من إعدادات Android.</p>
+          <div class="notification-settings-note" role="note">
+            <strong>🔔 تنبيه الصلاة داخل المنصة</strong>
+            <p class="small-note">يعمل التنبيه الصوتي عند إبقاء المنصة مفتوحة والسماح بتشغيل الصوت. لا نعرض زر إشعارات نظام غير مضمون؛ تنبيهات الخلفية بعد إغلاق المنصة غير مفعّلة في هذا الإصدار.</p>
+          </div>
           <label class="adhan-quick-toggle"><input id="stopAdhanOnFlip" type="checkbox"> إسكات الأذان عند قلب الهاتف على الشاشة</label>
           <p class="small-note">في تطبيق Android، يؤدي وضع الهاتف على وجهه إلى إيقاف الأذان الجاري فقط؛ تبقى مواعيد الصلوات التالية مجدولة.</p>
         </section>
@@ -271,6 +271,6 @@
     <button data-panel="quran" type="button">★<span>القرآن</span></button>
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
   </nav>
-  <script src="./app.js?v=77" defer></script>
+  <script src="./app.js?v=78" defer></script>
 </body>
 </html>
