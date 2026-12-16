@@ -40,6 +40,12 @@ jobs:
         env:
           SITE_URL: ${{ inputs.site_url || 'https://dalilek-anrsh.pages.dev' }}
         run: gradle -p android assembleDebug -PSITE_URL="$SITE_URL"
+      - name: Verify the embedded WebView origin
+        env:
+          SITE_URL: ${{ inputs.site_url || 'https://dalilek-anrsh.pages.dev' }}
+        run: |
+          set -euo pipefail
+          grep -F "SITE_URL = \"$SITE_URL\";" android/app/build/generated/source/buildConfig/debug/dz/daleelak/eddini/BuildConfig.java
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
