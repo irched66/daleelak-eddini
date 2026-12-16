@@ -1058,3 +1058,6 @@ body{
 #contentBody #prayerSettingsMount input,
 #contentBody #prayerSettingsMount button{visibility:visible!important;opacity:1!important}
 #contentBody #prayerSettingsMount .manual-prayer-row{display:grid!important;grid-template-columns:minmax(75px,1fr) minmax(120px,1.2fr)!important;gap:8px;align-items:center}
+
+/* Keep essential settings and notification shortcuts visible in the mobile dock. */
+@media(max-width:760px){.mobile-dock{gap:2px}.mobile-dock button{flex:1 1 0;min-width:0;padding:4px 1px;font-size:17px}.mobile-dock span{font-size:9px;white-space:nowrap}}
