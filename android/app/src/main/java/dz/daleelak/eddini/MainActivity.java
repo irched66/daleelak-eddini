@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
                     + "cancelAll:async()=>DaleelakAndroid.cancelAll(),"
                     + "mosqueModeStatus:async()=>JSON.parse(DaleelakAndroid.mosqueModeStatus()),"
                     + "openMosqueModeSettings:async()=>DaleelakAndroid.openMosqueModeSettings(),"
-                    + "startMosqueMode:async(minutes)=>JSON.parse(DaleelakAndroid.startMosqueMode(minutes)),">
+                    + "startMosqueMode:async(minutes)=>JSON.parse(DaleelakAndroid.startMosqueMode(minutes)),"
                     + "stopMosqueMode:async()=>JSON.parse(DaleelakAndroid.stopMosqueMode())"
                     + "};"
                     + "document.dispatchEvent(new Event('daleelak-native-ready'));"
