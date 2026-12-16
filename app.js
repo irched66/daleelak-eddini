@@ -913,6 +913,51 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   finally{nativeSetup.disabled=false;}
  });
 
+
+ const mosqueModeStatus=$("#mosqueModeStatus");
+ const mosqueModeStart=$("#mosqueModeStart"),mosqueModeStop=$("#mosqueModeStop"),mosqueModeSettings=$("#mosqueModeSettings");
+ async function refreshMosqueModeStatus(){
+  const native=nativePrayerPlugin();
+  if(!mosqueModeStatus)return;
+  if(!native?.mosqueModeStatus){mosqueModeStatus.textContent="وضع المسجد متاح داخل تطبيق Android المثبّت فقط.";return}
+  try{
+   const state=await native.mosqueModeStatus();
+   if(!state.supported)mosqueModeStatus.textContent="هذا الإصدار من Android لا يدعم وضع المسجد.";
+   else if(!state.policyAccess)mosqueModeStatus.textContent="امنح التطبيق إذن «عدم الإزعاج» أولاً من إعدادات Android.";
+   else if(state.active&&state.endAt>Date.now())mosqueModeStatus.textContent="وضع المسجد مفعّل حتى "+new Date(state.endAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+".";
+   else mosqueModeStatus.textContent="وضع المسجد غير مفعّل. سيُستعاد وضع الهاتف السابق بعد كل جلسة.";
+  }catch{mosqueModeStatus.textContent="تعذر قراءة حالة وضع المسجد."}
+ }
+ mosqueModeSettings?.addEventListener("click",async()=>{
+  const native=nativePrayerPlugin();
+  if(!native?.openMosqueModeSettings){if(mosqueModeStatus)mosqueModeStatus.textContent="افتح هذه الخاصية من تطبيق Android المثبّت.";return}
+  await native.openMosqueModeSettings();
+  if(mosqueModeStatus)mosqueModeStatus.textContent="فعّل السماح لـ«دليلك الديني» بالوصول إلى «عدم الإزعاج»، ثم ارجع إلى التطبيق.";
+ });
+ mosqueModeStart?.addEventListener("click",async()=>{
+  const native=nativePrayerPlugin();
+  if(!native?.mosqueModeStatus){if(mosqueModeStatus)mosqueModeStatus.textContent="هذه الخاصية تعمل في تطبيق Android المثبّت فقط.";return}
+  mosqueModeStart.disabled=true;
+  try{
+   const state=await native.mosqueModeStatus();
+   if(!state.policyAccess){await native.openMosqueModeSettings();if(mosqueModeStatus)mosqueModeStatus.textContent="امنح إذن «عدم الإزعاج» من إعدادات Android، ثم ارجع واضغط التفعيل.";return}
+   const minutes=Math.max(5,Math.min(240,Number($("#mosqueModeDuration")?.value)||30));
+   const result=await native.startMosqueMode(minutes);
+   if(mosqueModeStatus)mosqueModeStatus.textContent=result?.success?"تم تفعيل وضع المسجد لمدة "+minutes+" دقيقة، وسيُستعاد الوضع السابق تلقائياً.":"تعذر تفعيل وضع المسجد؛ تحقق من إذن «عدم الإزعاج».";
+  }catch{if(mosqueModeStatus)mosqueModeStatus.textContent="تعذر تفعيل وضع المسجد على هذا الجهاز."}
+  finally{mosqueModeStart.disabled=false;await refreshMosqueModeStatus()}
+ });
+ mosqueModeStop?.addEventListener("click",async()=>{
+  const native=nativePrayerPlugin();
+  if(!native?.stopMosqueMode){if(mosqueModeStatus)mosqueModeStatus.textContent="هذه الخاصية تعمل في تطبيق Android المثبّت فقط.";return}
+  try{
+   const result=await native.stopMosqueMode();
+   if(mosqueModeStatus)mosqueModeStatus.textContent=result?.success?"تم إيقاف وضع المسجد واستعادة إعداد عدم الإزعاج السابق.":"لم يمكن استعادة الوضع السابق؛ تحقق من إذن «عدم الإزعاج» في إعدادات Android.";
+  }catch{if(mosqueModeStatus)mosqueModeStatus.textContent="تعذر إيقاف وضع المسجد."}
+  await refreshMosqueModeStatus();
+ });
+ refreshMosqueModeStatus();
+
  const iqamaToggle=$("#iqamaEnabled"),iqamaDelay=$("#iqamaDelay");
  renderPrayerAlertSettings();
  if(iqamaToggle){iqamaToggle.checked=iqamaEnabled;iqamaToggle.addEventListener("change",()=>{iqamaEnabled=iqamaToggle.checked;localStorage.setItem("daleel-iqama",iqamaEnabled?"1":"0");if(!iqamaEnabled)saveIqamaPending(null);else requestAdhanNotifications();updateIqamaStatus();syncNativePrayerSchedule()})}
