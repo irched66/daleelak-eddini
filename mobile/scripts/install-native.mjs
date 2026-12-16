@@ -9,8 +9,17 @@ const files = ['MainActivity.java', 'PrayerAlarmPlugin.java', 'PrayerAlarmSchedu
 mkdirSync(target, { recursive: true });
 for (const file of files) cpSync(resolve(source, file), resolve(target, file));
 
+const logoSvgPath = resolve(here, 'www/brand-logo.svg');
+const logoSvg = readFileSync(logoSvgPath, 'utf8');
+const logoMatch = logoSvg.match(/href="data:image\\/jpeg;base64,([^"]+)"/);
+if (!logoMatch) throw new Error('Approved ANRSH logo image is missing from brand-logo.svg');
+const drawableDir = resolve(here, 'android/app/src/main/res/drawable-nodpi');
+mkdirSync(drawableDir, { recursive: true });
+writeFileSync(resolve(drawableDir, 'ic_launcher.jpg'), Buffer.from(logoMatch[1], 'base64'));
+
 const manifestPath = resolve(here, 'android/app/src/main/AndroidManifest.xml');
 let manifest = readFileSync(manifestPath, 'utf8');
+manifest = manifest.replaceAll('android:icon="@mipmap/ic_launcher"', 'android:icon="@drawable/ic_launcher"').replaceAll('android:roundIcon="@mipmap/ic_launcher"', 'android:roundIcon="@drawable/ic_launcher"');
 const permissions = [
   '  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />',
   '  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />',
@@ -39,4 +48,4 @@ if (!manifest.includes('dz.anrsh.daleelak.PrayerAlarmReceiver')) {
   manifest = manifest.replace('</application>', receivers + '\n    </application>');
 }
 writeFileSync(manifestPath, manifest);
-console.log('Installed native prayer alarm sources and merged manifest permissions/receivers.');
+console.log('Installed the approved ANRSH launcher logo, native prayer alarms, and manifest permissions/receivers.');
