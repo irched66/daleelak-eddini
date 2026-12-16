@@ -72,11 +72,7 @@ public class MainActivity extends Activity {
                 return true;
             }
             @Override public void onPageFinished(WebView view, String url) {
-                Uri current = Uri.parse(url);
-                Uri home = Uri.parse(BuildConfig.SITE_URL);
-                if (!"https".equalsIgnoreCase(current.getScheme()) ||
-                    current.getHost() == null || home.getHost() == null ||
-                    !current.getHost().equalsIgnoreCase(home.getHost())) return;
+                if (!isTrustedOrigin(url)) return;
                 String shim = "(function(){"
                     + "if(window.__daleelakNativeReady)return;window.__daleelakNativeReady=true;"
                     + "window.Capacitor=window.Capacitor||{};"
