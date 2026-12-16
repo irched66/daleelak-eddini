@@ -61,7 +61,11 @@ public class MainActivity extends Activity {
                     + "requestNotificationPermission:async()=>JSON.parse(DaleelakAndroid.requestNotificationPermission()),"
                     + "openExactAlarmSettings:async()=>DaleelakAndroid.openExactAlarmSettings(),"
                     + "scheduleEvents:async(o)=>JSON.parse(DaleelakAndroid.scheduleEvents(JSON.stringify(o.events||[]))),"
-                    + "cancelAll:async()=>DaleelakAndroid.cancelAll()",\n                    + "mosqueModeStatus:async()=>JSON.parse(DaleelakAndroid.mosqueModeStatus()),"\n                    + "openMosqueModeSettings:async()=>DaleelakAndroid.openMosqueModeSettings(),"\n                    + "startMosqueMode:async(minutes)=>JSON.parse(DaleelakAndroid.startMosqueMode(minutes)),"\n                    + "stopMosqueMode:async()=>JSON.parse(DaleelakAndroid.stopMosqueMode())"
+                    + "cancelAll:async()=>DaleelakAndroid.cancelAll(),"
+                    + "mosqueModeStatus:async()=>JSON.parse(DaleelakAndroid.mosqueModeStatus()),"
+                    + "openMosqueModeSettings:async()=>DaleelakAndroid.openMosqueModeSettings(),"
+                    + "startMosqueMode:async(minutes)=>JSON.parse(DaleelakAndroid.startMosqueMode(minutes)),">
+                    + "stopMosqueMode:async()=>JSON.parse(DaleelakAndroid.stopMosqueMode())"
                     + "};"
                     + "document.dispatchEvent(new Event('daleelak-native-ready'));"
                     + "})();";
