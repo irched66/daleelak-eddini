@@ -194,22 +194,6 @@ function prayerClockParts(date=new Date()){
  return {date:value("year")+"-"+value("month")+"-"+value("day"),hour:Number(value("hour")),minute:Number(value("minute")),second:Number(value("second"))};
 }
 let adhanPlayPending=false;
-function requestAdhanNotifications(){
- if(!("Notification" in window))return Promise.resolve("unsupported");
- if(Notification.permission==="default")return Notification.requestPermission();
- return Promise.resolve(Notification.permission);
-}
-async function showPrayerNotification(prayerName,eventKey){
- if(!("Notification" in window)||Notification.permission!=="granted"||localStorage.getItem("daleel-adhan-notice")===eventKey)return;
- localStorage.setItem("daleel-adhan-notice",eventKey);
- const options={body:"حان الآن وقت صلاة "+prayerName,tag:eventKey,renotify:false,requireInteraction:false,vibrate:[250,120,250]};
- try{
-  if("serviceWorker" in navigator){
-   const registration=await navigator.serviceWorker.ready;
-   await registration.showNotification("دليلك الديني",options);
-  }else new Notification("دليلك الديني",options);
- }catch{}
-}
 let adhanEnabled=localStorage.getItem("daleel-adhan")!=="0";
 let iqamaEnabled=localStorage.getItem("daleel-iqama")!=="0";
 let iqamaDelayMinutes=Math.min(60,Math.max(1,Number(localStorage.getItem("daleel-iqama-delay")||10)));
@@ -286,21 +270,6 @@ function scheduleIqama(prayerName,eventKey,prayerKey){
  saveIqamaPending(all);
  updateIqamaStatus();
 }
-async function showIqamaNotification(pending){
- const noticeKey="daleel-iqama-notice";
- if(localStorage.getItem(noticeKey)===pending.key)return;
- localStorage.setItem(noticeKey,pending.key);
- const title="دليلك الديني";
- const body="حان الآن وقت إقامة صلاة "+pending.prayer;
- try{
-  if("Notification" in window&&Notification.permission==="granted"&&"serviceWorker" in navigator){
-   const registration=await navigator.serviceWorker.ready;
-   await registration.showNotification(title,{body,tag:"iqama-"+pending.key,renotify:false,requireInteraction:true,vibrate:[300,150,300]});
-  }else if("Notification" in window&&Notification.permission==="granted"){
-   new Notification(title,{body,tag:"iqama-"+pending.key});
-  }
- }catch{}
-}
 function announceIqama(pending){
  const message="حان الآن وقت إقامة صلاة "+pending.prayer;
  const status=$("#iqamaStatus");
@@ -356,7 +325,7 @@ function checkAdhan(){
   }).catch(()=>{
    const status=$("#adhanStatus")||$("#adhanQuickStatus");
    if(status)status.textContent="حان وقت "+match[0]+". منع النظام التشغيل التلقائي للصوت؛ افتح المنصة والمس الشاشة مرة واحدة ثم أعد تجربة الصوت.";
-   showPrayerNotification(match[0],eventKey);
+
   }).finally(()=>{adhanPlayPending=false});
  }
  return;
@@ -738,47 +707,8 @@ function initInstall(){let promptEvent=null;const top=$("#installBtn"),dock=$("#
 let prayerLoadDate=new Date().toDateString();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkAdhan();checkIqama();syncNativePrayerSchedule();const today=new Date().toDateString();if(today!==prayerLoadDate){prayerLoadDate=today;loadPrayer()}}});
 document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Number(localStorage.getItem("daleel-method")||19);state.school=Number(localStorage.getItem("daleel-school")||0);updateClock();setInterval(updateClock,1000);setInterval(()=>{checkAdhan();checkIqama()},5000);populateWilayas();$("#city").addEventListener("change",e=>{const w=WILAYAS.find(x=>x[0]===e.target.value);if(!w)return;state.wilayaCode=w[0];state.city=w[1];state.cityLatin=w[2];state.locationMode="city";loadPrayer()});$("#gpsBtn").addEventListener("click",locate);$("#refreshPrayer").addEventListener("click",loadPrayer);$("#downloadPrayerWeek")?.addEventListener("click",downloadPrayerWeekOffline);$("#adhanQuickOpen")?.addEventListener("click",()=>openPanel("settings"));
- const notificationButton=$("#enablePrayerNotifications"),notificationStatus=$("#prayerNotificationStatus");
- const updateNotificationStatus=()=>{
-  if(!notificationStatus)return;
-  if(!("Notification" in window)){notificationStatus.textContent="هذا المتصفح لا يدعم إشعارات النظام.";if(notificationButton)notificationButton.disabled=true;return}
-  const permission=Notification.permission;
-  notificationStatus.textContent=permission==="granted"?"الإشعارات مفعّلة على هذا الجهاز.":permission==="denied"?"الإشعارات محظورة من إعدادات المتصفح؛ اسمح بها من إعدادات الموقع.":"الإشعارات غير مفعّلة بعد.";
-  if(notificationButton){notificationButton.textContent=permission==="granted"?"✓ الإشعارات مفعّلة":permission==="denied"?"إعادة السماح من إعدادات المتصفح":"تفعيل إشعارات الصلاة";notificationButton.disabled=permission==="granted"||permission==="denied"}
- };
- notificationButton?.addEventListener("click",async()=>{
-  try{const native=nativePrayerPlugin();if(native){let status=await native.status();if(!status.notificationsAllowed){const result=await native.requestNotificationPermission();status=await native.status();if(!status.notificationsAllowed){notificationStatus.textContent=result?.requested?"اختر «سماح» في نافذة Android ثم أعد المحاولة.":"لم يُمنح إذن الإشعارات؛ فعّله من إعدادات التطبيق.";return}}notificationStatus.textContent="تم تفعيل إذن إشعارات Android. أكمل تهيئة التنبيهات أدناه.";if(notificationButton)notificationButton.textContent="✓ الإشعارات مفعّلة";return}if(!("Notification" in window)){updateNotificationStatus();return}const permission=await requestAdhanNotifications();updateNotificationStatus();if(permission==="granted")notificationStatus.textContent="تم السماح بإشعارات الصلاة على هذا الجهاز."}
-  catch{notificationStatus.textContent="تعذر طلب الإذن. تحقق من إعدادات إشعارات الجهاز."}
- });
- updateNotificationStatus();
  const flipToggle=$("#stopAdhanOnFlip");
  if(flipToggle){flipToggle.checked=localStorage.getItem("daleel-stop-on-flip")==="1";flipToggle.addEventListener("change",()=>{localStorage.setItem("daleel-stop-on-flip",flipToggle.checked?"1":"0");syncNativePrayerSchedule();});}
-
- const nativeSetup=$("#nativeAlarmSetup");
- nativeSetup?.addEventListener("click",async()=>{
-  const native=nativePrayerPlugin(),label=$("#nativeAlarmStatus");
-  if(!native){if(label)label.textContent="هذه الخاصية تعمل في تطبيق Android المثبّت فقط؛ إشعارات Chrome تحتاج بقاء المنصة مفتوحة.";return}
-  nativeSetup.disabled=true;
-  try{
-   let permission=await native.status();
-   if(!permission.notificationsAllowed){
-    const requested=await native.requestNotificationPermission();
-    permission=await native.status();
-    if(!permission.notificationsAllowed){
-     if(label)label.textContent=requested?.requested?"اختر «سماح» في نافذة Android ثم اضغط تهيئة التنبيهات مرة أخرى.":"لم يُمنح إذن الإشعارات. فعّله من إعدادات التطبيق ثم أعد المحاولة.";
-     return;
-    }
-   }
-   if(!permission.exactAlarmAllowed){
-    await native.openExactAlarmSettings();
-    if(label)label.textContent="فعّل «السماح بالتنبيهات الدقيقة» لهذا التطبيق، ثم ارجع واضغط تهيئة تنبيهات Android مرة أخرى.";
-    return;
-   }
-   await syncNativePrayerSchedule();
-   if(label&&!label.textContent.includes("تمت جدولة"))label.textContent="الأذونات جاهزة؛ جارٍ إعداد مواقيت الأيام السبعة القادمة.";
-  }catch(error){if(label)label.textContent="تعذر تهيئة التنبيهات: "+(error?.message||"تحقق من أذونات Android والاتصال بالإنترنت.");}
-  finally{nativeSetup.disabled=false;}
- });
 
  const iqamaToggle=$("#iqamaEnabled"),iqamaDelay=$("#iqamaDelay");
  renderPrayerAlertSettings();
