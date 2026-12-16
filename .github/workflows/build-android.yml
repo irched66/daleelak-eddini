@@ -2,7 +2,7 @@ name: Build Daleelak Android APK
 
 on:
   push:
-    branches: [feat/android-adhan-app]
+    branches: [main, daleelak-2027-worldwide-foundation, fix/daleelak-android-readiness]
   pull_request:
     branches: [main]
   workflow_dispatch:
