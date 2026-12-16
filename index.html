@@ -56,7 +56,7 @@
       <div>
         <p class="eyebrow">مرحباً بكم في</p>
         <h1>دليلك الديني</h1>
-        <p>رفيقك اليومي للعبادة والمعرفة والذكر.</p><p class="platform-dedication">مؤسس المنصة: علاوة العيد فيصل<br>صدقة جارية على روح الوالدين</p>
+        <p>رفيقك اليومي للعبادة والمعرفة والذكر.</p><p class="platform-dedication">مؤسس المنصة: علاوة العيد فيصل<br>صدقة جارية عن والدينا رحمهما الله</p>
       </div>
       <div class="clock-wrap">
         <span class="clock-label">التوقيت المحلي</span>
@@ -131,6 +131,20 @@
           <p id="prayerNotificationStatus" class="small-note" role="status" aria-live="polite">لم يتم التحقق من إذن الإشعارات بعد.</p>
           <button id="nativeAlarmSetup" class="button outline" type="button">تهيئة تنبيهات Android الأصلية</button>
           <p id="nativeAlarmStatus" class="small-note" role="status" aria-live="polite">تعمل هذه الخاصية في نسخة Android بعد تثبيتها ومنح الأذونات المطلوبة.</p>
+          <div class="mosque-mode-panel" aria-labelledby="mosqueModeHeading">
+            <h3 id="mosqueModeHeading">🕌 وضع المسجد — كتم الهاتف مؤقتاً</h3>
+            <p class="small-note">ميزة اختيارية لتفعيل «عدم الإزعاج» على Android أثناء الصلاة، مع استعادة وضع الهاتف السابق تلقائياً عند انتهاء المدة. تتطلب منح إذن سياسة الإشعارات من إعدادات Android.</p>
+            <label for="mosqueModeDuration">مدة وضع المسجد</label>
+            <select id="mosqueModeDuration">
+              <option value="15">15 دقيقة</option><option value="30" selected>30 دقيقة</option><option value="45">45 دقيقة</option><option value="60">ساعة</option><option value="90">ساعة ونصف</option><option value="120">ساعتان</option>
+            </select>
+            <div class="button-row">
+              <button id="mosqueModeStart" class="button primary" type="button">تفعيل وضع المسجد</button>
+              <button id="mosqueModeStop" class="button outline" type="button">إيقاف واستعادة الصوت</button>
+              <button id="mosqueModeSettings" class="button outline" type="button">إذن عدم الإزعاج</button>
+            </div>
+            <p id="mosqueModeStatus" class="small-note" role="status" aria-live="polite">وضع المسجد غير مفعّل.</p>
+          </div>
           <label class="adhan-quick-toggle"><input id="stopAdhanOnFlip" type="checkbox"> إسكات الأذان عند قلب الهاتف على الشاشة</label>
           <p class="small-note">في تطبيق Android، يؤدي وضع الهاتف على وجهه إلى إيقاف الأذان الجاري فقط؛ تبقى مواعيد الصلوات التالية مجدولة.</p>
         </section>
@@ -273,6 +287,6 @@
     <button data-panel="quran" type="button">★<span>القرآن</span></button>
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
   </nav>
-  <script src="./app.js?v=72" defer></script>
+  <script src="./app.js?v=74" defer></script>
 </body>
 </html>

@@ -2,7 +2,7 @@ name: Build Daleelak Android APK
 
 on:
   push:
-    branches: [feat/android-adhan-app]
+    branches: [main, daleelak-2027-worldwide-foundation, fix/daleelak-android-readiness]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -31,8 +31,21 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Verify trusted website origin
+        env:
+          SITE_URL: ${{ inputs.site_url || 'https://dalilek-anrsh.pages.dev' }}
+        run: |
+          node -e 'const u=new URL(process.env.SITE_URL); if(u.protocol!=="https:" || u.hostname!=="dalilek-anrsh.pages.dev" || u.username || u.password || u.pathname!=="/" || u.search || u.hash) { console.error("SITE_URL must be https://dalilek-anrsh.pages.dev"); process.exit(1); } console.log("Android WebView trusted origin:", u.origin)'
       - name: Build installable debug APK
-        run: gradle -p android assembleDebug -PSITE_URL="${{ inputs.site_url || 'https://dalilek-anrsh.pages.dev' }}"
+        env:
+          SITE_URL: ${{ inputs.site_url || 'https://dalilek-anrsh.pages.dev' }}
+        run: gradle -p android assembleDebug -PSITE_URL="$SITE_URL"
+      - name: Verify the embedded WebView origin
+        env:
+          SITE_URL: ${{ inputs.site_url || 'https://dalilek-anrsh.pages.dev' }}
+        run: |
+          set -euo pipefail
+          grep -F "SITE_URL = \"$SITE_URL\";" android/app/build/generated/source/buildConfig/debug/dz/daleelak/eddini/BuildConfig.java
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:

@@ -59,5 +59,26 @@ public class PrayerAlarmBridge {
         }
     }
 
+    @JavascriptInterface public String mosqueModeStatus() {
+        return MosqueModeController.status(activity).toString();
+    }
+
+    @JavascriptInterface public void openMosqueModeSettings() {
+        if (Build.VERSION.SDK_INT >= 23) activity.runOnUiThread(() -> {
+            Intent intent = new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+            activity.startActivity(intent);
+        });
+    }
+
+    @JavascriptInterface public String startMosqueMode(int minutes) {
+        boolean ok = MosqueModeController.start(activity, minutes);
+        return "{\"success\":" + ok + "}";
+    }
+
+    @JavascriptInterface public String stopMosqueMode() {
+        boolean ok = MosqueModeController.stop(activity);
+        return "{\"success\":" + ok + "}";
+    }
+
     @JavascriptInterface public void cancelAll() { PrayerAlarmScheduler.cancelAll(activity); }
 }

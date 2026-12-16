@@ -51,15 +51,30 @@ const state={lat:Number(localStorage.getItem("daleel-gps-lat"))||36.365,lon:Numb
     const heroCity=document.querySelector("#prayerHeroCity");
     if(heroCity)heroCity.textContent=state.locationMode==="gps"?"موقعي الحالي":state.city;
    }
-   try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:algeriaDateKey(),data:payload.data,city:state.city,cityLatin:state.cityLatin,country:state.country,mode:state.locationMode,latitude:state.locationMode==="gps"?state.lat:null,longitude:state.locationMode==="gps"?state.lon:null,method:state.method,school:state.school}))}catch{}
+   try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:algeriaDateKey(),savedAt:new Date().toISOString(),data:payload.data,city:state.city,cityLatin:state.cityLatin,country:state.country,mode:state.locationMode,latitude:state.locationMode==="gps"?state.lat:null,longitude:state.locationMode==="gps"?state.lon:null,method:state.method,school:state.school}))}catch{}
    const status=document.querySelector("#locationStatus");
    if(status)status.textContent="تم تحديث مواقيت الصلاة بنجاح.";
   }catch(error){
    console.error("Independent prayer recovery failed:",error);
    if(!hasTimes()){
-    grid.textContent="تعذر تحميل المواقيت حالياً. تحقق من الاتصال ثم اضغط «تحديث المواقيت».";
-    const nextLabel=document.querySelector("#nextPrayer");
-    if(nextLabel)nextLabel.textContent="المواقيت غير متاحة مؤقتاً";
+    const cached=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-cache")||"null")}catch{return null}})();
+    const sameLocation=cached&&cached.mode===state.locationMode&&(
+     state.locationMode==="gps"
+      ? Number(cached.latitude)===Number(state.lat)&&Number(cached.longitude)===Number(state.lon)
+      : cached.cityLatin===state.cityLatin&&(cached.country||"Algeria")===(state.country||"Algeria")
+    );
+    const usableCache=cached&&cached.date===algeriaDateKey()&&cached.data?.timings&&sameLocation&&cached.method===state.method&&cached.school===state.school;
+    if(usableCache&&typeof renderPrayer==="function"){
+     renderPrayer(cached.data);
+     const note=document.querySelector("#prayerNote");
+     if(note)note.textContent+=" · مواقيت محفوظة لهذا اليوم دون اتصال؛ تحقق من وقت آخر تحديث قبل الاعتماد عليها.";
+     const status=document.querySelector("#locationStatus");
+     if(status)status.textContent="تعذر الاتصال؛ عُرضت آخر مواقيت محفوظة لهذا اليوم.";
+    }else{
+     grid.textContent="تعذر تحميل المواقيت حالياً ولا توجد بيانات محفوظة مطابقة لهذا اليوم والموقع. تحقق من الاتصال ثم أعد المحاولة.";
+     const nextLabel=document.querySelector("#nextPrayer");
+     if(nextLabel)nextLabel.textContent="المواقيت غير متاحة مؤقتاً";
+    }
    }
   }finally{
    if(timer)clearTimeout(timer);
@@ -435,7 +450,7 @@ async function findNearbyMosques(lat,lon,radius){
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 // لا توقف صوت الأذان عند تدوير الهاتف؛ تغيير اتجاه الشاشة لا يعني طلب إيقاف الصوت.
 const ALGERIA_TIME_ZONE="Africa/Algiers";
-function prayerTimeZone(){const zone=state.times?.meta?.timezone;if(zone){try{new Intl.DateTimeFormat("en",{timeZone:zone});return zone}catch{}}return Intl.DateTimeFormat().resolvedOptions().timeZone||ALGERIA_TIME_ZONE}
+function prayerTimeZone(){const cachedZone=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-cache")||"null")?.data?.meta?.timezone||null}catch{return null}})();const zone=state.times?.meta?.timezone||cachedZone;if(zone){try{new Intl.DateTimeFormat("en",{timeZone:zone});return zone}catch{}}return Intl.DateTimeFormat().resolvedOptions().timeZone||ALGERIA_TIME_ZONE}
 function algeriaTimeParts(date=new Date()){const p=new Intl.DateTimeFormat("en-GB",{timeZone:prayerTimeZone(),hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);return Object.fromEntries(p.map(x=>[x.type,x.value]))}
 function algeriaMinutesNow(){const p=algeriaTimeParts();return Number(p.hour)*60+Number(p.minute)}
 function algeriaDateKey(date=new Date()){const p=new Intl.DateTimeFormat("en-CA",{timeZone:prayerTimeZone(),year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const v=Object.fromEntries(p.map(x=>[x.type,x.value]));return v.year+"-"+v.month+"-"+v.day}
@@ -539,7 +554,7 @@ async function downloadPrayerWeekOffline(){
    all.push(...json.data);
   }
   const start=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate());
-  const saved={location:state.locationMode==="gps"?{mode:"gps",lat:state.lat,lon:state.lon}:{mode:"city",city:state.city,cityLatin:state.cityLatin,country:state.country||"Algeria"},method:state.method,school:state.school,days:{}};
+  const saved={savedAt:new Date().toISOString(),location:state.locationMode==="gps"?{mode:"gps",lat:state.lat,lon:state.lon}:{mode:"city",city:state.city,cityLatin:state.cityLatin,country:state.country||"Algeria"},method:state.method,school:state.school,days:{}};
   for(const day of all){
    const parts=String(day.date?.gregorian?.date||"").split("-");
    if(parts.length!==3)continue;
@@ -564,6 +579,11 @@ function prayerCacheMatches(saved){
   (state.locationMode==="gps"?Number(saved.latitude)===Number(state.lat)&&Number(saved.longitude)===Number(state.lon):
    saved.cityLatin===state.cityLatin&&(saved.country||"Algeria")===(state.country||"Algeria"));
 }
+function offlinePrayerCacheNote(saved){
+ const stamp=saved?.savedAt?new Date(saved.savedAt):null;
+ const label=stamp&&!Number.isNaN(stamp.getTime())?new Intl.DateTimeFormat("ar-DZ",{dateStyle:"short",timeStyle:"short"}).format(stamp):"وقت آخر تحديث غير مسجل";
+ return " · مواقيت محفوظة دون اتصال؛ آخر تحديث: "+label;
+}
 async function loadPrayer(){
  const grid=$("#prayerGrid");grid.innerHTML='<p class="muted">جارٍ تحميل المواقيت…</p>';
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
@@ -576,17 +596,18 @@ async function loadPrayer(){
   if(!r.ok)throw Error("تعذر الاتصال بمصدر المواقيت");
   const j=await r.json();if(j.code!==200||!j.data?.timings)throw Error("لم تصل بيانات المواقيت");
   renderPrayer(j.data);
-  try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:algeriaDateKey(),data:j.data,city:state.city,cityLatin:state.cityLatin,country:state.country,mode:state.locationMode,latitude:state.locationMode==="gps"?state.lat:null,longitude:state.locationMode==="gps"?state.lon:null,method:state.method,school:state.school}))}catch{}
+  try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:algeriaDateKey(),savedAt:new Date().toISOString(),data:j.data,city:state.city,cityLatin:state.cityLatin,country:state.country,mode:state.locationMode,latitude:state.locationMode==="gps"?state.lat:null,longitude:state.locationMode==="gps"?state.lon:null,method:state.method,school:state.school}))}catch{}
  }catch(e){
   const todayKey=algeriaDateKey();
   const cached=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-cache")||"null")}catch{return null}})();
   const week=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-week-v1")||"null")}catch{return null}})();
   const weekMatches=week&&week.method===state.method&&week.school===state.school&&prayerLocationMatches(week.location);
   const weeklyData=weekMatches?week.days?.[todayKey]:null;
-  if(weeklyData?.timings){renderPrayer(weeklyData);$("#prayerNote").textContent+=" · مواقيت محفوظة دون اتصال"}
-  else if(cached?.date===todayKey&&prayerCacheMatches(cached)&&cached.data?.timings){renderPrayer(cached.data);$("#prayerNote").textContent+=" · بيانات محفوظة دون اتصال"}
+  let restoredOfflineTimes=false;
+  if(weeklyData?.timings){renderPrayer(weeklyData);$("#prayerNote").textContent+=offlinePrayerCacheNote(week);restoredOfflineTimes=true}
+  else if(cached?.date===todayKey&&prayerCacheMatches(cached)&&cached.data?.timings){renderPrayer(cached.data);$("#prayerNote").textContent+=offlinePrayerCacheNote(cached);restoredOfflineTimes=true}
   else grid.innerHTML='<p class="muted">'+(e.name==="AbortError"?"انتهت مهلة تحميل المواقيت. تحقق من الإنترنت ثم اضغط تحديث.":'تعذر تحميل المواقيت لهذه المدينة حالياً. جرّب GPS أو مدينة أخرى.')+'</p>';
-  $("#nextPrayer").textContent="المواقيت غير متاحة";
+  if(!restoredOfflineTimes)$("#nextPrayer").textContent="المواقيت غير متاحة";
  }finally{clearTimeout(timer)}
 }
 async function applyGpsPosition(p){
@@ -612,7 +633,7 @@ async function applyGpsPosition(p){
  const placeLabel=[state.city,state.country].filter(Boolean).join(", "),success=!!state.times?.timings;
  if(status)status.textContent=success?(language==="fr"?"Horaires actualisés pour "+placeLabel+". Votre position ne sera pas suivie en arrière-plan.":language==="en"?"Prayer times updated for "+placeLabel+". Your location will not be tracked in the background.":"تم تحديث المواقيت في "+placeLabel+". لن يتم تتبع موقعك في الخلفية."):(language==="fr"?"Position détectée, mais les horaires ne sont pas disponibles. Réessayez.":language==="en"?"Location detected, but prayer times are unavailable. Please retry.":"تم تحديد الموقع، لكن تعذر تحميل المواقيت. أعد المحاولة.");
  if(success)startForegroundGpsWatch();
-}function locate(){const status=$("#locationStatus");if(!navigator.geolocation){if(status)status.textContent="الموقع الجغرافي غير مدعوم في هذا الجهاز.";return}if(status)status.textContent="جارٍ تحديد موقعك؛ يرجى السماح للمتصفح باستخدام GPS.";navigator.geolocation.getCurrentPosition(applyGpsPosition,error=>{if(status)status.textContent=error.code===1?"لم تسمح بإذن الموقع. يمكنك اختيار الولاية يدوياً.":"تعذر تحديد الموقع حالياً. تحقق من GPS والصلاحيات ثم أعد المحاولة.";},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+}function locate(){const status=$("#locationStatus");if(!navigator.geolocation){if(status)status.textContent="الموقع الجغرافي غير مدعوم في هذا الجهاز.";return}if(status)status.textContent="جارٍ تحديد موقعك؛ يرجى السماح للمتصفح باستخدام GPS.";navigator.geolocation.getCurrentPosition(applyGpsPosition,error=>{if(status)status.textContent=error.code===1?"لم تسمح بإذن الموقع. يمكنك اختيار الولاية يدوياً.":"تعذر تحديد الموقع حالياً. تحقق من GPS والصلاحيات ثم أعد المحاولة.";},{enableHighAccuracy:true,timeout:30000,maximumAge:30000})}
 let foregroundGpsWatchId=null;
 function stopForegroundGpsWatch(){
  if(foregroundGpsWatchId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(foregroundGpsWatchId);foregroundGpsWatchId=null}
@@ -832,7 +853,7 @@ function openPanel(key){const item=panels[key];if(!item)return;const prayerParki
   }catch(error){pending.textContent=error.message||"تعذر الحصول على إجابة. تحقق من الاتصال وحاول مجدداً."}
   finally{question.disabled=false;submit.disabled=false;question.focus();answer.scrollTop=answer.scrollHeight}
  });
- }if(key==="mosques"){const radius=()=>Number($("#mosqueRadius")?.value||5000),gps=$("#findMosques"),manual=$("#manualMosqueSearch"),status=$("#mosqueStatus");const run=async(lat,lon,button)=>{if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180){status.textContent="الإحداثيات غير صحيحة. تحقق من خط العرض والطول.";return}if(button)button.disabled=true;try{await findNearbyMosques(lat,lon,radius())}finally{if(button)button.disabled=false}};gps?.addEventListener("click",()=>{gps.disabled=true;status.textContent="جارٍ تحديد الموقع… تأكد من تشغيل GPS والسماح للموقع باستخدامه.";if(!navigator.geolocation){status.textContent="المتصفح لا يدعم GPS. استخدم البحث اليدوي.";gps.disabled=false;return}navigator.geolocation.getCurrentPosition(p=>{if($("#mosqueLat"))$("#mosqueLat").value=p.coords.latitude.toFixed(6);if($("#mosqueLon"))$("#mosqueLon").value=p.coords.longitude.toFixed(6);run(p.coords.latitude,p.coords.longitude,gps).finally(()=>gps.disabled=false)},e=>{status.textContent=e.code===1?"رفضت صلاحية الموقع. اسمح للموقع من إعدادات المتصفح أو استخدم الإحداثيات اليدوية.":e.code===2?"تعذر تحديد الموقع. شغّل GPS وأوقف وضع الطيران، ثم جرّب البحث اليدوي.":"انتهت مهلة GPS. جرّب مجدداً أو أدخل الإحداثيات يدوياً.";gps.disabled=false},{enableHighAccuracy:false,timeout:18000,maximumAge:120000})});manual?.addEventListener("click",()=>run(Number($("#mosqueLat")?.value),Number($("#mosqueLon")?.value),manual));}if(key==="hajj"){const places=[{name:"المسجد الحرام – مكة المكرمة",lat:21.4225,lon:39.8262},{name:"المسجد النبوي – المدينة المنورة",lat:24.4672,lon:39.6112},{name:"مسجد قباء – المدينة المنورة",lat:24.4395,lon:39.6173},{name:"مسجد القبلتين – المدينة المنورة",lat:24.4844,lon:39.5780},{name:"جبل أحد – المدينة المنورة",lat:24.5010,lon:39.6110},{name:"مسجد التنعيم – مكة المكرمة",lat:21.4790,lon:39.8050}];const status=$("#ritualGpsStatus"),out=$("#ritualGpsResults");const km=(a,b,c,d)=>{const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,z=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 6371*2*Math.atan2(Math.sqrt(z),Math.sqrt(1-z))};$("#ritualGps")?.addEventListener("click",()=>{if(!navigator.geolocation){status.textContent="المتصفح لا يدعم GPS.";return}status.textContent="جارٍ تحديد موقعك…";out.replaceChildren();navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;status.textContent="تم تحديد موقعك. رُتبت الوجهات حسب المسافة التقريبية.";places.map(p=>({...p,d:km(lat,lon,p.lat,p.lon)})).sort((x,y)=>x.d-y.d).forEach(p=>{const card=document.createElement("div");card.className="ritual-gps-card";const title=document.createElement("strong");title.textContent=p.name;const dist=document.createElement("span");dist.textContent=" · "+p.d.toFixed(1)+" كم";const link=document.createElement("a");link.className="button outline";link.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(lat+","+lon)+"&destination="+encodeURIComponent(p.lat+","+p.lon);link.target="_blank";link.rel="noopener";link.textContent="الاتجاهات";card.append(title,dist,document.createElement("br"),link);out.append(card)})},e=>{status.textContent=e.code===1?"لم تسمح بالموقع. اسمح للمتصفح باستخدام GPS ثم أعد المحاولة.":e.code===2?"تعذر تحديد موقعك. شغّل GPS وحاول مجدداً.":"انتهت مهلة تحديد الموقع؛ أعد المحاولة."},{enableHighAccuracy:true,timeout:25000,maximumAge:30000})});$("[data-nearby]").forEach(b=>b.addEventListener("click",()=>{window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(b.dataset.nearby+" near me"),"_blank")}))}if(key==="quran")initQuranPanel();if(key==="adhkar")initTasbeeh();if(key==="archive")loadPublicArchive();if(key==="zakat")$("#zakatCalc")?.addEventListener("click",()=>{const amount=Number($("#zakatAmount").value),nisab=Number($("#zakatNisab").value);$("#zakatResult").textContent=amount>0&&nisab>0?(amount>=nisab?"الزكاة التقديرية: "+(amount*.025).toFixed(2):"لم يبلغ المال النصاب المُدخل."):"أدخل القيمتين بشكل صحيح."});if(key==="notifications"){const voiceSelect=$("#adhanVoiceSelect");if(voiceSelect){voiceSelect.value=selectedAdhanVoice;const credit=$("#adhanVoiceCredit");if(credit)credit.textContent=ADHAN_VOICES[selectedAdhanVoice].credit;voiceSelect.addEventListener("change",e=>setAdhanVoice(e.target.value))}$("#testAdhan")?.addEventListener("click",async()=>{const status=$("#adhanStatus"),button=$("#testAdhan");if(!adhanAudio.paused){adhanAudio.pause();adhanAudio.currentTime=0;button.textContent="تجربة صوت الأذان";status.textContent="تم إيقاف صوت الأذان.";return}button.disabled=true;status.textContent="جارٍ تحميل صوت الأذان…";try{adhanAudio.pause();adhanAudio.currentTime=0;await adhanAudio.play();button.textContent="إيقاف صوت الأذان";status.textContent="يعمل صوت الأذان الآن. اضغط الزر مرة أخرى لإيقافه.";}catch(e){button.textContent="إعادة تجربة صوت الأذان";status.textContent="فشل التشغيل: تحقق من الإنترنت، وأوقف وضع الصامت وارفع صوت الوسائط، ثم أعد المحاولة.";}finally{button.disabled=false}});$("#downloadAdhanOffline")?.addEventListener("click",downloadSelectedAdhan);const toggle=$("#adhanEnabled");toggle.checked=adhanEnabled;toggle.addEventListener("change",async()=>{adhanEnabled=toggle.checked;localStorage.setItem("daleel-adhan",adhanEnabled?"1":"0");syncNativePrayerSchedule();const status=$("#adhanStatus");if(!adhanEnabled){adhanAudio.pause();adhanAudio.currentTime=0;if(status)status.textContent="تم إيقاف الأذان التلقائي."}else{if(status)status.textContent="جارٍ تهيئة صوت الأذان…";try{await adhanAudio.play();adhanAudio.pause();adhanAudio.currentTime=0;if(status)status.textContent="تم تفعيل الأذان وتهيئة الصوت. اترك المنصة مفتوحة للسماح بالتنبيه عند المواقيت."}catch(e){if(status)status.textContent="تم تفعيل التنبيه، لكن اضغط تجربة صوت الأذان مرة واحدة للسماح للمتصفح بالصوت."}}})}if(key==="settings"){const method=$("#calcMethod"),school=$("#schoolSelect");if(method){method.value=String(state.method);method.addEventListener("change",e=>{state.method=Number(e.target.value);localStorage.setItem("daleel-method",state.method);loadPrayer()})}if(school){school.value=String(state.school);school.addEventListener("change",e=>{state.school=Number(e.target.value);localStorage.setItem("daleel-school",state.school);loadPrayer()})}}if(key==="qibla"){let qiblaBearing=0,deviceHeading=null;const bearingOut=$("#qiblaBearing"),result=$("#qiblaResult"),needle=$("#qiblaNeedle"),compass=$("#qiblaCompass");const updateNeedle=()=>{if(needle)needle.style.transform="rotate("+(qiblaBearing-(deviceHeading||0))+"deg)";if(bearingOut)bearingOut.textContent="اتجاه القبلة: "+Math.round(qiblaBearing)+"° من الشمال"+(deviceHeading===null?" · الاتجاه الحسابي":" · البوصلة مفعّلة")};const orientation=e=>{let heading=Number.isFinite(e.webkitCompassHeading)?e.webkitCompassHeading:e.absolute&&Number.isFinite(e.alpha)?(360-e.alpha)%360:null;if(heading!==null){deviceHeading=heading;updateNeedle()}};const startCompass=async()=>{try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){const permission=await DeviceOrientationEvent.requestPermission();if(permission!=="granted")throw Error("لم تمنح إذن البوصلة")}window.addEventListener("deviceorientationabsolute",orientation,true);window.addEventListener("deviceorientation",orientation,true);result.textContent="تم طلب مستشعر الاتجاه. حرّك الهاتف بشكل مسطح وابتعد عن المعادن."; }catch(e){result.textContent=e.message||"البوصلة غير مدعومة؛ سيبقى الاتجاه الحسابي ظاهراً."}};$("#qiblaLocate")?.addEventListener("click",()=>{if(!navigator.geolocation){result.textContent="المتصفح لا يدعم تحديد الموقع.";return}result.textContent="جارٍ تحديد موقعك…";navigator.geolocation.getCurrentPosition(async p=>{const lat=p.coords.latitude*Math.PI/180,lon=p.coords.longitude*Math.PI/180,kLat=21.4225*Math.PI/180,kLon=39.8262*Math.PI/180,y=Math.sin(kLon-lon),x=Math.cos(lat)*Math.tan(kLat)-Math.sin(lat)*Math.cos(kLon-lon);qiblaBearing=(Math.atan2(y,x)*180/Math.PI+360)%360;updateNeedle();await startCompass();},e=>{result.textContent=e.code===1?"اسمح للموقع باستخدام GPS لتحديد القبلة.":"تعذر تحديد موقعك؛ تحقق من GPS وحاول مجدداً."},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})})}}
+ }if(key==="mosques"){const radius=()=>Number($("#mosqueRadius")?.value||5000),gps=$("#findMosques"),manual=$("#manualMosqueSearch"),status=$("#mosqueStatus");const run=async(lat,lon,button)=>{if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180){status.textContent="الإحداثيات غير صحيحة. تحقق من خط العرض والطول.";return}if(button)button.disabled=true;try{await findNearbyMosques(lat,lon,radius())}finally{if(button)button.disabled=false}};gps?.addEventListener("click",()=>{gps.disabled=true;status.textContent="جارٍ تحديد الموقع… تأكد من تشغيل GPS والسماح للموقع باستخدامه.";if(!navigator.geolocation){status.textContent="المتصفح لا يدعم GPS. استخدم البحث اليدوي.";gps.disabled=false;return}navigator.geolocation.getCurrentPosition(p=>{if($("#mosqueLat"))$("#mosqueLat").value=p.coords.latitude.toFixed(6);if($("#mosqueLon"))$("#mosqueLon").value=p.coords.longitude.toFixed(6);run(p.coords.latitude,p.coords.longitude,gps).finally(()=>gps.disabled=false)},e=>{status.textContent=e.code===1?"رفضت صلاحية الموقع. اسمح للموقع من إعدادات المتصفح أو استخدم الإحداثيات اليدوية.":e.code===2?"تعذر تحديد الموقع. شغّل GPS وأوقف وضع الطيران، ثم جرّب البحث اليدوي.":"انتهت مهلة GPS. جرّب مجدداً أو أدخل الإحداثيات يدوياً.";gps.disabled=false},{enableHighAccuracy:true,timeout:30000,maximumAge:30000})});manual?.addEventListener("click",()=>run(Number($("#mosqueLat")?.value),Number($("#mosqueLon")?.value),manual));}if(key==="hajj"){const places=[{name:"المسجد الحرام – مكة المكرمة",lat:21.4225,lon:39.8262},{name:"المسجد النبوي – المدينة المنورة",lat:24.4672,lon:39.6112},{name:"مسجد قباء – المدينة المنورة",lat:24.4395,lon:39.6173},{name:"مسجد القبلتين – المدينة المنورة",lat:24.4844,lon:39.5780},{name:"جبل أحد – المدينة المنورة",lat:24.5010,lon:39.6110},{name:"مسجد التنعيم – مكة المكرمة",lat:21.4790,lon:39.8050}];const status=$("#ritualGpsStatus"),out=$("#ritualGpsResults");const km=(a,b,c,d)=>{const r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,z=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 6371*2*Math.atan2(Math.sqrt(z),Math.sqrt(1-z))};$("#ritualGps")?.addEventListener("click",()=>{if(!navigator.geolocation){status.textContent="المتصفح لا يدعم GPS.";return}status.textContent="جارٍ تحديد موقعك…";out.replaceChildren();navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;status.textContent="تم تحديد موقعك. رُتبت الوجهات حسب المسافة التقريبية.";places.map(p=>({...p,d:km(lat,lon,p.lat,p.lon)})).sort((x,y)=>x.d-y.d).forEach(p=>{const card=document.createElement("div");card.className="ritual-gps-card";const title=document.createElement("strong");title.textContent=p.name;const dist=document.createElement("span");dist.textContent=" · "+p.d.toFixed(1)+" كم";const link=document.createElement("a");link.className="button outline";link.href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(lat+","+lon)+"&destination="+encodeURIComponent(p.lat+","+p.lon);link.target="_blank";link.rel="noopener";link.textContent="الاتجاهات";card.append(title,dist,document.createElement("br"),link);out.append(card)})},e=>{status.textContent=e.code===1?"لم تسمح بالموقع. اسمح للمتصفح باستخدام GPS ثم أعد المحاولة.":e.code===2?"تعذر تحديد موقعك. شغّل GPS وحاول مجدداً.":"انتهت مهلة تحديد الموقع؛ أعد المحاولة."},{enableHighAccuracy:true,timeout:25000,maximumAge:30000})});$("[data-nearby]").forEach(b=>b.addEventListener("click",()=>{window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(b.dataset.nearby+" near me"),"_blank")}))}if(key==="quran")initQuranPanel();if(key==="adhkar")initTasbeeh();if(key==="archive")loadPublicArchive();if(key==="zakat")$("#zakatCalc")?.addEventListener("click",()=>{const amount=Number($("#zakatAmount").value),nisab=Number($("#zakatNisab").value);$("#zakatResult").textContent=amount>0&&nisab>0?(amount>=nisab?"الزكاة التقديرية: "+(amount*.025).toFixed(2):"لم يبلغ المال النصاب المُدخل."):"أدخل القيمتين بشكل صحيح."});if(key==="notifications"){const voiceSelect=$("#adhanVoiceSelect");if(voiceSelect){voiceSelect.value=selectedAdhanVoice;const credit=$("#adhanVoiceCredit");if(credit)credit.textContent=ADHAN_VOICES[selectedAdhanVoice].credit;voiceSelect.addEventListener("change",e=>setAdhanVoice(e.target.value))}$("#testAdhan")?.addEventListener("click",async()=>{const status=$("#adhanStatus"),button=$("#testAdhan");if(!adhanAudio.paused){adhanAudio.pause();adhanAudio.currentTime=0;button.textContent="تجربة صوت الأذان";status.textContent="تم إيقاف صوت الأذان.";return}button.disabled=true;status.textContent="جارٍ تحميل صوت الأذان…";try{adhanAudio.pause();adhanAudio.currentTime=0;await adhanAudio.play();button.textContent="إيقاف صوت الأذان";status.textContent="يعمل صوت الأذان الآن. اضغط الزر مرة أخرى لإيقافه.";}catch(e){button.textContent="إعادة تجربة صوت الأذان";status.textContent="فشل التشغيل: تحقق من الإنترنت، وأوقف وضع الصامت وارفع صوت الوسائط، ثم أعد المحاولة.";}finally{button.disabled=false}});$("#downloadAdhanOffline")?.addEventListener("click",downloadSelectedAdhan);const toggle=$("#adhanEnabled");toggle.checked=adhanEnabled;toggle.addEventListener("change",async()=>{adhanEnabled=toggle.checked;localStorage.setItem("daleel-adhan",adhanEnabled?"1":"0");syncNativePrayerSchedule();const status=$("#adhanStatus");if(!adhanEnabled){adhanAudio.pause();adhanAudio.currentTime=0;if(status)status.textContent="تم إيقاف الأذان التلقائي."}else{if(status)status.textContent="جارٍ تهيئة صوت الأذان…";try{await adhanAudio.play();adhanAudio.pause();adhanAudio.currentTime=0;if(status)status.textContent="تم تفعيل الأذان وتهيئة الصوت. اترك المنصة مفتوحة للسماح بالتنبيه عند المواقيت."}catch(e){if(status)status.textContent="تم تفعيل التنبيه، لكن اضغط تجربة صوت الأذان مرة واحدة للسماح للمتصفح بالصوت."}}})}if(key==="settings"){const method=$("#calcMethod"),school=$("#schoolSelect");if(method){method.value=String(state.method);method.addEventListener("change",e=>{state.method=Number(e.target.value);localStorage.setItem("daleel-method",state.method);loadPrayer()})}if(school){school.value=String(state.school);school.addEventListener("change",e=>{state.school=Number(e.target.value);localStorage.setItem("daleel-school",state.school);loadPrayer()})}}if(key==="qibla"){let qiblaBearing=0,deviceHeading=null;const bearingOut=$("#qiblaBearing"),result=$("#qiblaResult"),needle=$("#qiblaNeedle"),compass=$("#qiblaCompass");const updateNeedle=()=>{if(needle)needle.style.transform="rotate("+(qiblaBearing-(deviceHeading||0))+"deg)";if(bearingOut)bearingOut.textContent="اتجاه القبلة: "+Math.round(qiblaBearing)+"° من الشمال"+(deviceHeading===null?" · الاتجاه الحسابي":" · البوصلة مفعّلة")};const orientation=e=>{let heading=Number.isFinite(e.webkitCompassHeading)?e.webkitCompassHeading:e.absolute&&Number.isFinite(e.alpha)?(360-e.alpha)%360:null;if(heading!==null){deviceHeading=heading;updateNeedle()}};const startCompass=async()=>{try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){const permission=await DeviceOrientationEvent.requestPermission();if(permission!=="granted")throw Error("لم تمنح إذن البوصلة")}window.addEventListener("deviceorientationabsolute",orientation,true);window.addEventListener("deviceorientation",orientation,true);result.textContent="تم طلب مستشعر الاتجاه. حرّك الهاتف بشكل مسطح وابتعد عن المعادن."; }catch(e){result.textContent=e.message||"البوصلة غير مدعومة؛ سيبقى الاتجاه الحسابي ظاهراً."}};$("#qiblaLocate")?.addEventListener("click",()=>{if(!navigator.geolocation){result.textContent="المتصفح لا يدعم تحديد الموقع.";return}result.textContent="جارٍ تحديد موقعك…";navigator.geolocation.getCurrentPosition(async p=>{const lat=p.coords.latitude*Math.PI/180,lon=p.coords.longitude*Math.PI/180,kLat=21.4225*Math.PI/180,kLon=39.8262*Math.PI/180,y=Math.sin(kLon-lon),x=Math.cos(lat)*Math.tan(kLat)-Math.sin(lat)*Math.cos(kLon-lon);qiblaBearing=(Math.atan2(y,x)*180/Math.PI+360)%360;updateNeedle();await startCompass();},e=>{result.textContent=e.code===1?"اسمح للموقع باستخدام GPS لتحديد القبلة.":"تعذر تحديد موقعك؛ تحقق من GPS وحاول مجدداً."},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})})}}
 window.openPanel=openPanel;
 window.daleelPanels=panels;
 
@@ -912,6 +933,52 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   }catch(error){if(label)label.textContent="تعذر تهيئة التنبيهات: "+(error?.message||"تحقق من أذونات Android والاتصال بالإنترنت.");}
   finally{nativeSetup.disabled=false;}
  });
+
+
+ const mosqueModeStatus=$("#mosqueModeStatus");
+ const mosqueModeStart=$("#mosqueModeStart"),mosqueModeStop=$("#mosqueModeStop"),mosqueModeSettings=$("#mosqueModeSettings");
+ async function refreshMosqueModeStatus(){
+  const native=nativePrayerPlugin();
+  if(!mosqueModeStatus)return;
+  if(!native?.mosqueModeStatus){mosqueModeStatus.textContent="وضع المسجد متاح داخل تطبيق Android المثبّت فقط.";return}
+  try{
+   const state=await native.mosqueModeStatus();
+   if(!state.supported)mosqueModeStatus.textContent="هذا الإصدار من Android لا يدعم وضع المسجد.";
+   else if(!state.policyAccess)mosqueModeStatus.textContent="امنح التطبيق إذن «عدم الإزعاج» أولاً من إعدادات Android.";
+   else if(state.active&&state.endAt>Date.now())mosqueModeStatus.textContent="وضع المسجد مفعّل حتى "+new Date(state.endAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+".";
+   else mosqueModeStatus.textContent="وضع المسجد غير مفعّل. سيُستعاد وضع الهاتف السابق بعد كل جلسة.";
+  }catch{mosqueModeStatus.textContent="تعذر قراءة حالة وضع المسجد."}
+ }
+ mosqueModeSettings?.addEventListener("click",async()=>{
+  const native=nativePrayerPlugin();
+  if(!native?.openMosqueModeSettings){if(mosqueModeStatus)mosqueModeStatus.textContent="افتح هذه الخاصية من تطبيق Android المثبّت.";return}
+  await native.openMosqueModeSettings();
+  if(mosqueModeStatus)mosqueModeStatus.textContent="فعّل السماح لـ«دليلك الديني» بالوصول إلى «عدم الإزعاج»، ثم ارجع إلى التطبيق.";
+ });
+ mosqueModeStart?.addEventListener("click",async()=>{
+  const native=nativePrayerPlugin();
+  if(!native?.mosqueModeStatus){if(mosqueModeStatus)mosqueModeStatus.textContent="هذه الخاصية تعمل في تطبيق Android المثبّت فقط.";return}
+  mosqueModeStart.disabled=true;
+  try{
+   const state=await native.mosqueModeStatus();
+   if(!state.policyAccess){await native.openMosqueModeSettings();if(mosqueModeStatus)mosqueModeStatus.textContent="امنح إذن «عدم الإزعاج» من إعدادات Android، ثم ارجع واضغط التفعيل.";return}
+   const minutes=Math.max(5,Math.min(240,Number($("#mosqueModeDuration")?.value)||30));
+   const result=await native.startMosqueMode(minutes);
+   if(mosqueModeStatus)mosqueModeStatus.textContent=result?.success?"تم تفعيل وضع المسجد لمدة "+minutes+" دقيقة، وسيُستعاد الوضع السابق تلقائياً.":"تعذر تفعيل وضع المسجد؛ تحقق من إذن «عدم الإزعاج».";
+  }catch{if(mosqueModeStatus)mosqueModeStatus.textContent="تعذر تفعيل وضع المسجد على هذا الجهاز."}
+  finally{mosqueModeStart.disabled=false;await refreshMosqueModeStatus()}
+ });
+ mosqueModeStop?.addEventListener("click",async()=>{
+  const native=nativePrayerPlugin();
+  if(!native?.stopMosqueMode){if(mosqueModeStatus)mosqueModeStatus.textContent="هذه الخاصية تعمل في تطبيق Android المثبّت فقط.";return}
+  try{
+   const result=await native.stopMosqueMode();
+   if(mosqueModeStatus)mosqueModeStatus.textContent=result?.success?"تم إيقاف وضع المسجد واستعادة إعداد عدم الإزعاج السابق.":"لم يمكن استعادة الوضع السابق؛ تحقق من إذن «عدم الإزعاج» في إعدادات Android.";
+  }catch{if(mosqueModeStatus)mosqueModeStatus.textContent="تعذر إيقاف وضع المسجد."}
+  await refreshMosqueModeStatus();
+ });
+ refreshMosqueModeStatus();
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshMosqueModeStatus()});
 
  const iqamaToggle=$("#iqamaEnabled"),iqamaDelay=$("#iqamaDelay");
  renderPrayerAlertSettings();
@@ -1068,7 +1135,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
     if(strip)strip.innerHTML=prayers.map(([name,key])=>'<span>'+name+' '+String(payload.data.timings[key]||"—")+'</span>').join("");
     const next=document.getElementById("nextPrayer");if(next)next.textContent="تم تحديث مواقيت الصلاة";
    }
-   try{localStorage.setItem("dalee-prayer-cache",JSON.stringify({date:algeriaDateKey(),data:payload.data,city:"قسنطينة",mode:"city"}))}catch{}
+   try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:algeriaDateKey(),savedAt:new Date().toISOString(),data:payload.data,city:state.city,cityLatin:state.cityLatin,country:state.country,mode:state.locationMode,latitude:state.locationMode==="gps"?state.lat:null,longitude:state.locationMode==="gps"?state.lon:null,method:state.method,school:state.school}))}catch{}
   }catch(error){
    console.error("Prayer-time recovery failed:",error?.message||error);
    if(/جارٍ تحميل|Loading prayer/i.test(grid.textContent||""))grid.textContent="تعذر تحميل المواقيت الآن. تحقق من الاتصال ثم اضغط «تحديث المواقيت».";

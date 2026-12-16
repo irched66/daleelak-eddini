@@ -1,5 +1,7 @@
 name: Validate Daleelak Eddini
 on:
+  push:
+    branches: [daleelak-2027-worldwide-foundation, fix/daleelak-android-readiness]
   pull_request:
     branches: [main]
 jobs:
