@@ -57,9 +57,24 @@ const state={lat:Number(localStorage.getItem("daleel-gps-lat"))||36.365,lon:Numb
   }catch(error){
    console.error("Independent prayer recovery failed:",error);
    if(!hasTimes()){
-    grid.textContent="تعذر تحميل المواقيت حالياً. تحقق من الاتصال ثم اضغط «تحديث المواقيت».";
-    const nextLabel=document.querySelector("#nextPrayer");
-    if(nextLabel)nextLabel.textContent="المواقيت غير متاحة مؤقتاً";
+    const cached=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-cache")||"null")}catch{return null}})();
+    const sameLocation=cached&&cached.mode===state.locationMode&&(
+     state.locationMode==="gps"
+      ? Number(cached.latitude)===Number(state.lat)&&Number(cached.longitude)===Number(state.lon)
+      : cached.cityLatin===state.cityLatin&&(cached.country||"Algeria")===(state.country||"Algeria")
+    );
+    const usableCache=cached&&cached.date===algeriaDateKey()&&cached.data?.timings&&sameLocation&&cached.method===state.method&&cached.school===state.school;
+    if(usableCache&&typeof renderPrayer==="function"){
+     renderPrayer(cached.data);
+     const note=document.querySelector("#prayerNote");
+     if(note)note.textContent+=" · مواقيت محفوظة لهذا اليوم دون اتصال؛ تحقق من وقت آخر تحديث قبل الاعتماد عليها.";
+     const status=document.querySelector("#locationStatus");
+     if(status)status.textContent="تعذر الاتصال؛ عُرضت آخر مواقيت محفوظة لهذا اليوم.";
+    }else{
+     grid.textContent="تعذر تحميل المواقيت حالياً ولا توجد بيانات محفوظة مطابقة لهذا اليوم والموقع. تحقق من الاتصال ثم أعد المحاولة.";
+     const nextLabel=document.querySelector("#nextPrayer");
+     if(nextLabel)nextLabel.textContent="المواقيت غير متاحة مؤقتاً";
+    }
    }
   }finally{
    if(timer)clearTimeout(timer);
@@ -1114,7 +1129,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
     if(strip)strip.innerHTML=prayers.map(([name,key])=>'<span>'+name+' '+String(payload.data.timings[key]||"—")+'</span>').join("");
     const next=document.getElementById("nextPrayer");if(next)next.textContent="تم تحديث مواقيت الصلاة";
    }
-   try{localStorage.setItem("dalee-prayer-cache",JSON.stringify({date:algeriaDateKey(),data:payload.data,city:"قسنطينة",mode:"city"}))}catch{}
+   try{localStorage.setItem("daleel-prayer-cache",JSON.stringify({date:algeriaDateKey(),data:payload.data,city:state.city,cityLatin:state.cityLatin,country:state.country,mode:state.locationMode,latitude:state.locationMode==="gps"?state.lat:null,longitude:state.locationMode==="gps"?state.lon:null,method:state.method,school:state.school}))}catch{}
   }catch(error){
    console.error("Prayer-time recovery failed:",error?.message||error);
    if(/جارٍ تحميل|Loading prayer/i.test(grid.textContent||""))grid.textContent="تعذر تحميل المواقيت الآن. تحقق من الاتصال ثم اضغط «تحديث المواقيت».";
