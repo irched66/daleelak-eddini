@@ -159,6 +159,7 @@ function setAdhanVoice(key){
 }
 
 adhanAudio.addEventListener("error",()=>{const status=$("#adhanStatus");if(status)status.textContent="تعذر تحميل ملف الأذان. تحقق من اتصال الإنترنت ثم اضغط إعادة التجربة."});
+adhanAudio.addEventListener("ended",()=>{const message=$("#prayerAfterAdhan");if(message){message.hidden=false;message.textContent="تقبّل الله صلاتكم بمزيد من الأجر والثواب";}const status=$("#adhanStatus")||$("#adhanQuickStatus");if(status)status.textContent="انتهى تسجيل الأذان. تقبّل الله صلاتكم بمزيد من الأجر والثواب.";});
 // Use the prayer location's timezone when supplied by the prayer API.
 function prayerClockParts(date=new Date()){
  const zone=state.times?.meta?.timezone;
@@ -417,21 +418,22 @@ function updateClock(){const now=new Date(),language=document.documentElement.la
 function updatePrayerDisplay(){
  const clock=$("#prayerHeroClock");if(!clock)return;
  const now=new Date(),language=document.documentElement.lang||"ar",locale=language==="fr"?"fr-FR":language==="en"?"en-GB":"ar-DZ";
- clock.textContent=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",numberingSystem:"latn"}).format(now);
+ const clockParts=prayerClockParts(now),zone=state.times?.meta?.timezone||undefined;
+ const timeOptions={hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23",numberingSystem:"latn"};
+ try{clock.textContent=new Intl.DateTimeFormat("en-GB",{...timeOptions,timeZone:zone}).format(now)}catch{clock.textContent=new Intl.DateTimeFormat("en-GB",timeOptions).format(now)}
  const greg=$("#gregBar"),hijri=$("#hijriBar");
  $("#prayerHeroGregorian").textContent=greg?.textContent||"—";
  $("#prayerHeroHijri").textContent=hijri?.textContent||"—";
  $("#prayerHeroCity").textContent=language==="ar"?(state.city||"—"):(state.locationMode==="gps"?(language==="fr"?"Ma position actuelle":"My current location"):(state.cityLatin||state.city||"—"));
  if(state.times?.timings){
-  const current=algeriaMinutesNow();
+  const current=clockParts.hour*60+clockParts.minute;
   const prayerTimes=PRAYERS.filter(([,key])=>key!=="Sunrise");
   const next=prayerTimes.find(([,key])=>minutes(state.times.timings[key])>current)||["الفجر","Fajr"];
   const exact=prayerTimes.find(([,key])=>minutes(state.times.timings[key])===current);
   const currentPrayer=[...prayerTimes].reverse().find(([,key])=>minutes(state.times.timings[key])<=current);
   $("#prayerHeroStatus").textContent=exact?"حان الآن وقت صلاة":currentPrayer?"وقت صلاة":"الصلاة القادمة";
   $("#prayerHeroName").textContent=(exact||currentPrayer||next)[0];
-  const secondsNow=Number(new Intl.DateTimeFormat("en-GB",{timeZone:ALGERIA_TIME_ZONE,second:"2-digit",numberingSystem:"latn"}).format(now));
-  let remaining=minutes(state.times.timings[next[1]])*60-(current*60+secondsNow);
+  let remaining=minutes(state.times.timings[next[1]])*60-(current*60+clockParts.second);
   if(remaining<=0)remaining+=24*60*60;
   const hh=String(Math.floor(remaining/3600)).padStart(2,"0"),mm=String(Math.floor((remaining%3600)/60)).padStart(2,"0"),ss=String(remaining%60).padStart(2,"0");
   const countdown=language==="fr"?"Temps restant : ":language==="en"?"Time remaining: ":"المتبقي: ";
