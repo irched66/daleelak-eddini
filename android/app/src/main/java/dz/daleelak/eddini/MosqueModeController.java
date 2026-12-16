@@ -50,7 +50,7 @@ final class MosqueModeController {
             manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE);
             scheduleRestore(context, endAt);
             return true;
-        } catch (SecurityException | RuntimeException failure) {
+        } catch (RuntimeException failure) {
             prefs.edit().putBoolean(ACTIVE, false).remove(END_AT).commit();
             return false;
         }
