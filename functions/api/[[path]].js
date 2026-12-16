@@ -181,7 +181,7 @@ export async function onRequest(context){
     if(term!=="مسجد")await new Promise(resolve=>setTimeout(resolve,1100));
    }
    const seen=new Set();
-   const elements=rowsAll.filter(p=>(p.class==="amenity"&&p.type==="place_of_worship")||(p.class==="building"&&p.type==="mosque")||p.type==="mosque").map(p=>({type:"nominatim",id:p.place_id,lat:Number(p.lat),lon:Number(p.lon),tags:{name:p.name||p.display_name?.split(",")[0]||"مسجد مسجل",amenity:"place_of_worship",religion:"muslim",source:"Nominatim / OpenStreetMap"}})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&!seen.has(p.id)&&(seen.add(p.id),true));
+   const elements=rowsAll.filter(p=>(p.category==="amenity"&&p.type==="place_of_worship")||(p.category==="building"&&p.type==="mosque")||p.type==="mosque").map(p=>({type:"nominatim",id:p.place_id,lat:Number(p.lat),lon:Number(p.lon),tags:{name:p.name||p.display_name?.split(",")[0]||"مسجد مسجل",amenity:"place_of_worship",religion:"muslim",source:"Nominatim / OpenStreetMap"}})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&!seen.has(p.id)&&(seen.add(p.id),true));
    if(elements.length)return json({elements,source:"Nominatim / OpenStreetMap"},200,{"cache-control":"public, max-age=300"});
   }catch(error){console.warn("MOSQUE_NOMINATIM_FAILED",error?.name||"Error")}
   return json({error:"تعذر الوصول إلى مصادر خرائط المساجد حالياً. تحقق من الإنترنت وحاول مجدداً بعد قليل."},503);
