@@ -132,6 +132,27 @@ const ADHAN_VOICES={
 let selectedAdhanVoice=localStorage.getItem("daleel-adhan-voice")||"sabah";
 if(!ADHAN_VOICES[selectedAdhanVoice])selectedAdhanVoice="classic";
 const adhanAudio=new Audio(ADHAN_VOICES[selectedAdhanVoice].url);adhanAudio.preload="auto";adhanAudio.volume=Math.min(1,Math.max(0,Number(localStorage.getItem("daleel-adhan-volume")??100)/100));adhanAudio.muted=localStorage.getItem("daleel-adhan-muted")==="1";
+let adhanAudioUnlocked=false;
+async function unlockAdhanAudio(){
+ if(adhanAudioUnlocked)return;
+ const wasMuted=adhanAudio.muted;
+ try{
+  adhanAudio.muted=true;
+  await adhanAudio.play();
+  adhanAudio.pause();
+  adhanAudio.currentTime=0;
+  adhanAudio.muted=wasMuted;
+  adhanAudioUnlocked=true;
+  document.removeEventListener("pointerdown",unlockAdhanAudio,true);
+  document.removeEventListener("touchstart",unlockAdhanAudio,true);
+  document.removeEventListener("keydown",unlockAdhanAudio,true);
+  const status=$("#adhanStatus")||$("#adhanQuickStatus");
+  if(status)status.textContent="تم تجهيز صوت الأذان؛ سيعمل تلقائياً عند دخول وقت الصلاة ما دامت المنصة مفتوحة.";
+ }catch(error){adhanAudio.muted=wasMuted;}
+}
+document.addEventListener("pointerdown",unlockAdhanAudio,true);
+document.addEventListener("touchstart",unlockAdhanAudio,true);
+document.addEventListener("keydown",unlockAdhanAudio,true);
 function setAdhanVoice(key){
  if(!ADHAN_VOICES[key])return;
  const wasPlaying=!adhanAudio.paused;
@@ -374,7 +395,7 @@ function checkAdhan(){
    if(status)status.textContent="بدأ الأذان عند دخول وقت "+match[0]+".";
   }).catch(()=>{
    const status=$("#adhanStatus")||$("#adhanQuickStatus");
-   if(status)status.textContent="حان وقت "+match[0]+". اضغط تجربة الصوت للسماح بالتشغيل.";
+   if(status)status.textContent="حان وقت "+match[0]+". منع النظام التشغيل التلقائي للصوت؛ افتح المنصة والمس الشاشة مرة واحدة ثم أعد تجربة الصوت.";
    showPrayerNotification(match[0],eventKey);
   }).finally(()=>{adhanPlayPending=false});
  }
