@@ -163,7 +163,7 @@
           <summary>📍 GPS أو اختيار الموقع يدوياً</summary>
           <p class="small-note">افتح هذه الخانة عند الانتقال إلى مدينة أخرى. حدّد موقعك عبر GPS لتحديث مواقيت الصلاة تلقائياً حسب مكانك الحالي، أو اختر الولاية يدوياً. لا يُطلب موقعك إلا عند الضغط على الزر.</p>
           <div class="location-row">
-            <label for="city">الولاية / المدينة</label>
+            <label for="countrySelect">الدولة</label><select id="countrySelect" aria-label="اختر الدولة"></select><label for="globalCityInput">المدينة (للدول الأخرى)</label><input id="globalCityInput" type="text" maxlength="80" autocomplete="address-level2" placeholder="اكتب اسم المدينة"><label for="city">الولاية الجزائرية</label>
             <select id="city" aria-label="اختر الولاية" title="اختر الولاية"></select>
             <button id="gpsBtn" class="button outline" type="button">تحديد موقعي</button>
             <button id="refreshPrayer" class="button outline" type="button">تحديث المواقيت</button>
@@ -269,6 +269,6 @@
     <button data-panel="quran" type="button">★<span>القرآن</span></button>
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
   </nav>
-  <script src="./app.js?v=73" defer></script>
+  <script src="./app.js?v=74" defer></script>
 </body>
 </html>
