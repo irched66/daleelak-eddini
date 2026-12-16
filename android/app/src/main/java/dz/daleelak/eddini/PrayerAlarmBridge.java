@@ -53,9 +53,9 @@ public class PrayerAlarmBridge {
         try {
             JSONArray events = new JSONArray(json);
             PrayerAlarmScheduler.schedule(activity, events);
-            return "{\"success\":true}";
+            return "{\"success\":" + ok + "}";
         } catch (Exception e) {
-            return "{\"success\":false,\"error\":\"schedule_failed\"}";
+            return "{\"success\":" + ok + "}";
         }
     }
 
@@ -72,12 +72,12 @@ public class PrayerAlarmBridge {
 
     @JavascriptInterface public String startMosqueMode(int minutes) {
         boolean ok = MosqueModeController.start(activity, minutes);
-        return "{\\\"success\\\":" + ok + "}";
+        return "{\"success\":" + ok + "}";
     }
 
     @JavascriptInterface public String stopMosqueMode() {
         boolean ok = MosqueModeController.stop(activity);
-        return "{\\\"success\\\":" + ok + "}";
+        return "{\"success\":" + ok + "}";
     }
 
     @JavascriptInterface public void cancelAll() { PrayerAlarmScheduler.cancelAll(activity); }
