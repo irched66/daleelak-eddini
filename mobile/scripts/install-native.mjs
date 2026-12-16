@@ -11,11 +11,11 @@ for (const file of files) cpSync(resolve(source, file), resolve(target, file));
 
 const logoSvgPath = resolve(here, 'www/brand-logo.svg');
 const logoSvg = readFileSync(logoSvgPath, 'utf8');
-const logoMatch = logoSvg.match(/href="data:image\\/jpeg;base64,([^"]+)"/);
-if (!logoMatch) throw new Error('Approved ANRSH logo image is missing from brand-logo.svg');
+const logoBase64 = logoSvg.split('href="data:image/jpeg;base64,')[1]?.split('"')[0];
+if (!logoBase64) throw new Error('Approved ANRSH logo image is missing from brand-logo.svg');
 const drawableDir = resolve(here, 'android/app/src/main/res/drawable-nodpi');
 mkdirSync(drawableDir, { recursive: true });
-writeFileSync(resolve(drawableDir, 'ic_launcher.jpg'), Buffer.from(logoMatch[1], 'base64'));
+writeFileSync(resolve(drawableDir, 'ic_launcher.jpg'), Buffer.from(logoBase64, 'base64'));
 
 const manifestPath = resolve(here, 'android/app/src/main/AndroidManifest.xml');
 let manifest = readFileSync(manifestPath, 'utf8');
