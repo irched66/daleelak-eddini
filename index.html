@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=67">
+  <link rel="stylesheet" href="./styles.css?v=68">
 </head>
 <body>
   <div id="siteBackground" class="media-background-layer" aria-hidden="true"></div>
@@ -80,6 +80,8 @@
           <div class="prayer-display-city"><span aria-hidden="true">📍</span><span id="prayerHeroCity">قسنطينة</span></div>
         </div>
         <div class="prayer-display-next" id="prayerHeroNext">الصلاة القادمة: --:--</div>
+        <div id="prayerAfterAdhan" class="prayer-after-adhan" role="status" aria-live="polite" hidden>تقبّل الله صلاتكم بمزيد من الأجر والثواب</div>
+        <p class="prayer-quran-verse">﴿إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَوْقُوتًا﴾ <span>سورة النساء · الآية ١٠٣</span></p>
         <div class="prayer-display-controls">
           <button id="prayerHeroAdhanToggle" class="prayer-display-main-button" type="button" aria-pressed="true">إيقاف الأذان</button>
           <button id="prayerHeroMute" class="prayer-display-mute" type="button" aria-pressed="false"><span id="prayerHeroMuteIcon" aria-hidden="true">🔊</span><span id="prayerHeroMuteText">كتم الصوت</span></button>
@@ -269,6 +271,6 @@
     <button data-panel="quran" type="button">★<span>القرآن</span></button>
     <button data-panel="adhkar" type="button">سبح<span>الأذكار</span></button>
   </nav>
-  <script src="./app.js?v=74" defer></script>
+  <script src="./app.js?v=75" defer></script>
 </body>
 </html>
