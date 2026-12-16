@@ -957,6 +957,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
   await refreshMosqueModeStatus();
  });
  refreshMosqueModeStatus();
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshMosqueModeStatus()});
 
  const iqamaToggle=$("#iqamaEnabled"),iqamaDelay=$("#iqamaDelay");
  renderPrayerAlertSettings();
