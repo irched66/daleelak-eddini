@@ -1064,3 +1064,7 @@ body{
 .prayer-after-adhan{margin:12px auto 4px;padding:11px 16px;max-width:680px;border:1px solid #d8b66a;border-radius:14px;background:linear-gradient(120deg,#f8f0d9,#fffaf0);color:#17465a;font-weight:800;text-align:center;line-height:1.8}
 .prayer-quran-verse{margin:12px auto 0;max-width:720px;color:#f7e8bb;text-align:center;font-size:clamp(15px,2.4vw,19px);font-weight:700;line-height:2}
 .prayer-quran-verse span{display:block;font-size:12px;font-weight:600;opacity:.9}
+
+/* Clear, honest install guidance; no non-functional install button. */
+.install-help{display:inline-block;color:#e9d8aa;font-size:12px;line-height:1.6;padding:7px 10px;border:1px solid var(--line);border-radius:10px}
+.notification-settings-note{padding:14px;border:1px solid rgba(216,182,106,.35);border-radius:12px;background:rgba(255,255,255,.045);margin:12px 0}
