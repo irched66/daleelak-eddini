@@ -51,7 +51,9 @@ final class MosqueModeController {
             scheduleRestore(context, endAt);
             return true;
         } catch (RuntimeException failure) {
-            prefs.edit().putBoolean(ACTIVE, false).remove(END_AT).commit();
+            // Never leave the phone in DND if the automatic restore alarm could not be scheduled.
+            try { manager.setInterruptionFilter(previous); } catch (RuntimeException ignored) {}
+            prefs.edit().putBoolean(ACTIVE, false).remove(END_AT).remove(PREVIOUS).commit();
             return false;
         }
     }
