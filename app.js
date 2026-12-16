@@ -603,10 +603,11 @@ async function loadPrayer(){
   const week=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-week-v1")||"null")}catch{return null}})();
   const weekMatches=week&&week.method===state.method&&week.school===state.school&&prayerLocationMatches(week.location);
   const weeklyData=weekMatches?week.days?.[todayKey]:null;
-  if(weeklyData?.timings){renderPrayer(weeklyData);$("#prayerNote").textContent+=offlinePrayerCacheNote(week)}
-  else if(cached?.date===todayKey&&prayerCacheMatches(cached)&&cached.data?.timings){renderPrayer(cached.data);$("#prayerNote").textContent+=offlinePrayerCacheNote(cached)}
+  let restoredOfflineTimes=false;
+  if(weeklyData?.timings){renderPrayer(weeklyData);$("#prayerNote").textContent+=offlinePrayerCacheNote(week);restoredOfflineTimes=true}
+  else if(cached?.date===todayKey&&prayerCacheMatches(cached)&&cached.data?.timings){renderPrayer(cached.data);$("#prayerNote").textContent+=offlinePrayerCacheNote(cached);restoredOfflineTimes=true}
   else grid.innerHTML='<p class="muted">'+(e.name==="AbortError"?"انتهت مهلة تحميل المواقيت. تحقق من الإنترنت ثم اضغط تحديث.":'تعذر تحميل المواقيت لهذه المدينة حالياً. جرّب GPS أو مدينة أخرى.')+'</p>';
-  $("#nextPrayer").textContent="المواقيت غير متاحة";
+  if(!restoredOfflineTimes)$("#nextPrayer").textContent="المواقيت غير متاحة";
  }finally{clearTimeout(timer)}
 }
 async function applyGpsPosition(p){
