@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
         });
         webView.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                Uri target = Uri.parse(url);
                 if (isTrustedOrigin(url)) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, target)); } catch (Exception ignored) {}
                 return true;
