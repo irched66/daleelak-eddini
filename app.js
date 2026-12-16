@@ -450,7 +450,7 @@ async function findNearbyMosques(lat,lon,radius){
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 // لا توقف صوت الأذان عند تدوير الهاتف؛ تغيير اتجاه الشاشة لا يعني طلب إيقاف الصوت.
 const ALGERIA_TIME_ZONE="Africa/Algiers";
-function prayerTimeZone(){const zone=state.times?.meta?.timezone;if(zone){try{new Intl.DateTimeFormat("en",{timeZone:zone});return zone}catch{}}return Intl.DateTimeFormat().resolvedOptions().timeZone||ALGERIA_TIME_ZONE}
+function prayerTimeZone(){const cachedZone=(()=>{try{return JSON.parse(localStorage.getItem("daleel-prayer-cache")||"null")?.data?.meta?.timezone||null}catch{return null}})();const zone=state.times?.meta?.timezone||cachedZone;if(zone){try{new Intl.DateTimeFormat("en",{timeZone:zone});return zone}catch{}}return Intl.DateTimeFormat().resolvedOptions().timeZone||ALGERIA_TIME_ZONE}
 function algeriaTimeParts(date=new Date()){const p=new Intl.DateTimeFormat("en-GB",{timeZone:prayerTimeZone(),hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);return Object.fromEntries(p.map(x=>[x.type,x.value]))}
 function algeriaMinutesNow(){const p=algeriaTimeParts();return Number(p.hour)*60+Number(p.minute)}
 function algeriaDateKey(date=new Date()){const p=new Intl.DateTimeFormat("en-CA",{timeZone:prayerTimeZone(),year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const v=Object.fromEntries(p.map(x=>[x.type,x.value]));return v.year+"-"+v.month+"-"+v.day}
@@ -554,7 +554,7 @@ async function downloadPrayerWeekOffline(){
    all.push(...json.data);
   }
   const start=Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate());
-  const saved={location:state.locationMode==="gps"?{mode:"gps",lat:state.lat,lon:state.lon}:{mode:"city",city:state.city,cityLatin:state.cityLatin,country:state.country||"Algeria"},method:state.method,school:state.school,days:{}};
+  const saved={savedAt:new Date().toISOString(),location:state.locationMode==="gps"?{mode:"gps",lat:state.lat,lon:state.lon}:{mode:"city",city:state.city,cityLatin:state.cityLatin,country:state.country||"Algeria"},method:state.method,school:state.school,days:{}};
   for(const day of all){
    const parts=String(day.date?.gregorian?.date||"").split("-");
    if(parts.length!==3)continue;
