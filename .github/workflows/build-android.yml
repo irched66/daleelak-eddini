@@ -31,8 +31,15 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Verify trusted website origin
+        env:
+          SITE_URL: ${{ inputs.site_url || 'https://dalilek-anrsh.pages.dev' }}
+        run: |
+          node -e 'const u=new URL(process.env.SITE_URL); if(u.protocol!=="https:" || !u.hostname) process.exit(1); console.log("Android WebView trusted origin:", u.origin)'
       - name: Build installable debug APK
-        run: gradle -p android assembleDebug -PSITE_URL="${{ inputs.site_url || 'https://dalilek-anrsh.pages.dev' }}"
+        env:
+          SITE_URL: ${{ inputs.site_url || 'https://dalilek-anrsh.pages.dev' }}
+        run: gradle -p android assembleDebug -PSITE_URL="$SITE_URL"
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
         with:
