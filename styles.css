@@ -1058,3 +1058,9 @@ body{
 #contentBody #prayerSettingsMount input,
 #contentBody #prayerSettingsMount button{visibility:visible!important;opacity:1!important}
 #contentBody #prayerSettingsMount .manual-prayer-row{display:grid!important;grid-template-columns:minmax(75px,1fr) minmax(120px,1.2fr)!important;gap:8px;align-items:center}
+
+
+/* Prayer countdown and verified end-of-audio message. */
+.prayer-after-adhan{margin:12px auto 4px;padding:11px 16px;max-width:680px;border:1px solid #d8b66a;border-radius:14px;background:linear-gradient(120deg,#f8f0d9,#fffaf0);color:#17465a;font-weight:800;text-align:center;line-height:1.8}
+.prayer-quran-verse{margin:12px auto 0;max-width:720px;color:#f7e8bb;text-align:center;font-size:clamp(15px,2.4vw,19px);font-weight:700;line-height:2}
+.prayer-quran-verse span{display:block;font-size:12px;font-weight:600;opacity:.9}
