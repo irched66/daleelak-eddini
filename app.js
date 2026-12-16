@@ -75,7 +75,7 @@ const state={lat:36.365,lon:6.6147,city:"قسنطينة",cityLatin:"Constantine"
    const previous=state.times;
    const selected=WILAYAS.find(w=>w[0]===city.value);
    if(selected){
-    state.wilayaCode=selected[0];state.city=selected[1];state.cityLatin=selected[2];state.locationMode="city";
+    state.wilayaCode=selected[0];state.city=selected[1];state.cityLatin=selected[2];state.locationMode="city";gpsWatchEnabled=false;stopGpsWatch();
    }
    setTimeout(()=>{if(state.times===previous||!hasTimes())recover(true)},2200);
   });
