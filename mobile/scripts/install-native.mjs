@@ -1,4 +1,5 @@
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
 const here = resolve('.');
@@ -15,7 +16,15 @@ const logoBase64 = logoSvg.split('href="data:image/jpeg;base64,')[1]?.split('"')
 if (!logoBase64) throw new Error('Approved ANRSH logo image is missing from brand-logo.svg');
 const drawableDir = resolve(here, 'android/app/src/main/res/drawable-nodpi');
 mkdirSync(drawableDir, { recursive: true });
-writeFileSync(resolve(drawableDir, 'ic_launcher.jpg'), Buffer.from(logoBase64, 'base64'));
+const sourceLogo = resolve(drawableDir, 'ic_launcher_source.jpg');
+const launcherLogo = resolve(drawableDir, 'ic_launcher.jpg');
+writeFileSync(sourceLogo, Buffer.from(logoBase64, 'base64'));
+// The supplied JPEG is a 512px gray canvas with the approved ANRSH mark in
+// its upper central strip. Crop that mark and center it on a navy square.
+execFileSync('convert', [sourceLogo, '-crop', '128x48+128+0', '+repage',
+  '-background', '#08283e', '-gravity', 'center', '-extent', '128x128',
+  '-resize', '512x512', launcherLogo]);
+rmSync(sourceLogo, { force: true });
 
 const manifestPath = resolve(here, 'android/app/src/main/AndroidManifest.xml');
 let manifest = readFileSync(manifestPath, 'utf8');
