@@ -9,7 +9,12 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 public class PrayerAlarmReceiver extends BroadcastReceiver {
   static final String CHANNEL = "daleel_prayer_times";
+  static final String ACTION_STOP_ADHAN = "dz.anrsh.daleelak.STOP_ADHAN";
   @Override public void onReceive(Context context, Intent intent) {
+    if (ACTION_STOP_ADHAN.equals(intent.getAction())) {
+      context.stopService(new Intent(context, AdhanPlaybackService.class));
+      return;
+    }
     String id=intent.getStringExtra("id"), prayer=intent.getStringExtra("prayer"), type=intent.getStringExtra("type");
     if(id==null||prayer==null||type==null)return;
     createChannel(context);
