@@ -819,7 +819,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
  $("#closeParentDua")?.addEventListener("click",closeParentDua);
  parentDuaModal?.addEventListener("click",e=>{if(e.target===parentDuaModal)closeParentDua()});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&parentDuaModal&&!parentDuaModal.hidden)closeParentDua()});
- $("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();const requestedPanel=new URLSearchParams(location.search).get("panel");if(requestedPanel&&panels[requestedPanel])openPanel(requestedPanel);if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=48").catch(()=>{}))});
+ $("[data-panel]").forEach(b=>b.addEventListener("click",()=>openPanel(b.dataset.panel)));$("#closePanel").addEventListener("click",()=>$("#contentPanel").hidden=true);$("#dockHome").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));initDaily();initInstall();initIntro();loadActiveBackground();loadPrayer();const requestedPanel=new URLSearchParams(location.search).get("panel");if(requestedPanel&&panels[requestedPanel])openPanel(requestedPanel);});
 
 /* Real UI language switch: translate visible and dynamically-created text nodes. */
 (()=> {
@@ -943,7 +943,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdmin();state.method=Numbe
 (()=>{
   const install=()=>{
     if(typeof initInstall==="function")initInstall();
-    if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js?v=98").catch(error=>console.warn("Service worker registration failed:",error));
+    if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js?v=101").catch(error=>console.warn("Service worker registration failed:",error));
     document.addEventListener("keydown",event=>{
       if(event.key==="Escape"){
         const panel=document.getElementById("contentPanel");
