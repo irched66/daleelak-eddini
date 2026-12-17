@@ -40,16 +40,16 @@ final class PrayerAlarmScheduler {
       String id = event.getString("id");
       long at = event.getLong("at");
       if (at <= System.currentTimeMillis() + 1000) continue;
-      add(context, manager, id, at, event.optString("prayer", "الصلاة"), event.optString("type", "adhan"), event.optString("audioUrl", ""), (float) event.optDouble("volume", 1.0), event.optBoolean("muted", false), event.optBoolean("stopOnFlip", false));
+      add(context, manager, id, at, event.optString("prayer", "الصلاة"), event.optString("type", "adhan"), event.optString("audioUrl", ""), (float) event.optDouble("volume", 1.0), event.optBoolean("muted", false), event.optBoolean("stopOnFlip", false), event.optBoolean("vibrate", true));
     }
   }
 
   private static int requestCode(String id) { return id.hashCode() & 0x7fffffff; }
 
-  private static void add(Context context, AlarmManager manager, String id, long at, String prayer, String type, String audioUrl, float volume, boolean muted, boolean stopOnFlip) {
+  private static void add(Context context, AlarmManager manager, String id, long at, String prayer, String type, String audioUrl, float volume, boolean muted, boolean stopOnFlip, boolean vibrate) {
     Intent intent = new Intent(context, PrayerAlarmReceiver.class);
     intent.putExtra("id", id); intent.putExtra("prayer", prayer); intent.putExtra("type", type);
-    intent.putExtra("audioUrl", audioUrl); intent.putExtra("volume", Math.max(0f, Math.min(1f, volume))); intent.putExtra("muted", muted); intent.putExtra("stopOnFlip", stopOnFlip);
+    intent.putExtra("audioUrl", audioUrl); intent.putExtra("volume", Math.max(0f, Math.min(1f, volume))); intent.putExtra("muted", muted); intent.putExtra("stopOnFlip", stopOnFlip); intent.putExtra("vibrate", vibrate);
     PendingIntent pending = PendingIntent.getBroadcast(context, requestCode(id), intent,
       PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     if (Build.VERSION.SDK_INT >= 23) manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending);
