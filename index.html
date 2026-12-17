@@ -172,6 +172,13 @@
             <button id="gpsBtn" class="button outline" type="button">تحديد موقعي</button>
             <button id="refreshPrayer" class="button outline" type="button">تحديث المواقيت</button>
             <button id="downloadPrayerWeek" class="button outline" type="button">⬇ حفظ مواقيت 7 أيام دون إنترنت</button>
+            <div class="manual-location-fields">
+              <label for="manualCity">المدينة لأي دولة</label>
+              <input id="manualCity" type="text" inputmode="text" autocomplete="address-level2" placeholder="مثال: Constantine أو Paris" value="Constantine">
+              <label for="manualCountry">الدولة</label>
+              <input id="manualCountry" type="text" inputmode="text" autocomplete="country-name" placeholder="مثال: Algeria أو France" value="Algeria">
+              <button id="manualLocationBtn" class="button primary" type="button">اعتماد المدينة والدولة</button>
+            </div>
           </div>
           <p id="locationStatus" class="small-note" aria-live="polite">الموقع مضبوط على المدينة المختارة. اضغط «تحديد موقعي» لاستخدام GPS.</p>
         </details>
