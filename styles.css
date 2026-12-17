@@ -1031,33 +1031,33 @@ body{
 
 
 /* Ensure prayer settings content is visible after being moved into the settings panel. */
-#contentBody #prayerSettingsMount{display:block!important;width:100%;min-width:0}
-#contentBody #prayerSettingsMount>.adhan-quick-access{display:block!important;width:100%;min-width:0;overflow:visible}
-#contentBody #prayerSettingsMount>.adhan-quick-access>.adhan-quick-content{display:block!important;width:100%;min-width:0;visibility:visible;opacity:1}
-#contentBody #prayerSettingsMount .notification-settings,
-#contentBody #prayerSettingsMount .iqama-settings,
-#contentBody #prayerSettingsMount .location-settings,
-#contentBody #prayerSettingsMount .manual-prayer-settings{display:block!important;width:100%;min-width:0;visibility:visible;opacity:1}
+#contentBody #prayerSettingsParking{display:block!important;width:100%;min-width:0}
+#contentBody #prayerSettingsParking>.adhan-quick-access{display:block!important;width:100%;min-width:0;overflow:visible}
+#contentBody #prayerSettingsParking>.adhan-quick-access>.adhan-quick-content{display:block!important;width:100%;min-width:0;visibility:visible;opacity:1}
+#contentBody #prayerSettingsParking .notification-settings,
+#contentBody #prayerSettingsParking .iqama-settings,
+#contentBody #prayerSettingsParking .location-settings,
+#contentBody #prayerSettingsParking .manual-prayer-settings{display:block!important;width:100%;min-width:0;visibility:visible;opacity:1}
 #contentBody #prayerSettingsParking .adhan-quick-access>summary{display:flex!important}
 #contentBody #prayerSettingsParking .adhan-quick-access[open]>.adhan-quick-content{display:block!important}
 
 /* Prayer settings: keep every control visible in the settings panel on mobile and desktop. */
 #contentBody .settings-prayer-container,
-#contentBody #prayerSettingsMount,
+#contentBody #prayerSettingsParking,
 #contentBody #prayerSettingsParking .adhan-quick-access,
-#contentBody #prayerSettingsMount .adhan-quick-content,
-#contentBody #prayerSettingsMount .notification-settings,
-#contentBody #prayerSettingsMount .iqama-settings,
-#contentBody #prayerSettingsMount .location-settings,
-#contentBody #prayerSettingsMount .manual-prayer-settings{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
+#contentBody #prayerSettingsParking .adhan-quick-content,
+#contentBody #prayerSettingsParking .notification-settings,
+#contentBody #prayerSettingsParking .iqama-settings,
+#contentBody #prayerSettingsParking .location-settings,
+#contentBody #prayerSettingsParking .manual-prayer-settings{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
 #contentBody #prayerSettingsParking .adhan-quick-access>summary,
-#contentBody #prayerSettingsMount .location-settings>summary,
-#contentBody #prayerSettingsMount .manual-prayer-settings>summary{display:flex!important}
-#contentBody #prayerSettingsMount label,
-#contentBody #prayerSettingsMount select,
-#contentBody #prayerSettingsMount input,
-#contentBody #prayerSettingsMount button{visibility:visible!important;opacity:1!important}
-#contentBody #prayerSettingsMount .manual-prayer-row{display:grid!important;grid-template-columns:minmax(75px,1fr) minmax(120px,1.2fr)!important;gap:8px;align-items:center}
+#contentBody #prayerSettingsParking .location-settings>summary,
+#contentBody #prayerSettingsParking .manual-prayer-settings>summary{display:flex!important}
+#contentBody #prayerSettingsParking label,
+#contentBody #prayerSettingsParking select,
+#contentBody #prayerSettingsParking input,
+#contentBody #prayerSettingsParking button{visibility:visible!important;opacity:1!important}
+#contentBody #prayerSettingsParking .manual-prayer-row{display:grid!important;grid-template-columns:minmax(75px,1fr) minmax(120px,1.2fr)!important;gap:8px;align-items:center}
 
 
 /* Direct access to the two frequently needed controls on small screens. */
