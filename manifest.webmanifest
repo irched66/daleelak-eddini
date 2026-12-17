@@ -28,7 +28,7 @@
       "url": "./?panel=quran",
       "icons": [
         {
-          "src": "./icon.svg",
+          "src": "./icon.svg?v=2",
           "sizes": "any"
         }
       ]
@@ -39,7 +39,7 @@
       "url": "./#prayerPanel",
       "icons": [
         {
-          "src": "./icon.svg",
+          "src": "./icon.svg?v=2",
           "sizes": "any"
         }
       ]
