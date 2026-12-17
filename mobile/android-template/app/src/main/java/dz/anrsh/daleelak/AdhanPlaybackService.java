@@ -27,10 +27,11 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
   private SensorManager sensorManager;
   private Vibrator vibrator;
   private boolean stopOnFlip = false;
+  private boolean vibrateEnabled = true;
   private int faceDownSamples = 0;
-  public static void start(Context context,String url,float volume,boolean stopOnFlip){
+  public static void start(Context context,String url,float volume,boolean stopOnFlip,boolean vibrate){
     Intent intent=new Intent(context,AdhanPlaybackService.class);
-    intent.putExtra("url",url); intent.putExtra("volume",Math.max(0f,Math.min(1f,volume))); intent.putExtra("stopOnFlip",stopOnFlip);
+    intent.putExtra("url",url); intent.putExtra("volume",Math.max(0f,Math.min(1f,volume))); intent.putExtra("stopOnFlip",stopOnFlip); intent.putExtra("vibrate",vibrate);
     if(Build.VERSION.SDK_INT>=26)context.startForegroundService(intent); else context.startService(intent);
   }
   public static void stop(Context context){
@@ -45,11 +46,12 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
     String url=intent==null?null:intent.getStringExtra("url");
     float volume=intent==null?1f:intent.getFloatExtra("volume",1f);
     stopOnFlip=intent!=null&&intent.getBooleanExtra("stopOnFlip",false);
+    vibrateEnabled=intent==null||intent.getBooleanExtra("vibrate",true);
     faceDownSamples=0;
     if(url==null || !url.startsWith("https://")){stopSelf();return START_NOT_STICKY;}
     startForeground(NOTIFICATION_ID,buildNotification());
     stopPlayer();
-    startVibration();
+    if(vibrateEnabled) startVibration();
     if(stopOnFlip) startFlipSensor();
     try{
       player=new MediaPlayer();
