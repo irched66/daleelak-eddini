@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - android-mobile
+      - last-chance-fix-2026-12-17
 
 permissions:
   contents: read
