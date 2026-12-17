@@ -1076,3 +1076,6 @@ body{
 .prayer-display-stop{background:#8f2020!important;color:#fff!important;border:1px solid #ffb5a8!important;font-weight:800;animation:adhan-stop-pulse 1.6s ease-in-out infinite;}
 @keyframes adhan-stop-pulse{0%,100%{box-shadow:0 0 0 0 rgba(220,55,55,.25)}50%{box-shadow:0 0 0 6px rgba(220,55,55,.12)}}
 @media(prefers-reduced-motion:reduce){.prayer-display-stop{animation:none}}
+
+.manual-location-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;width:100%;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.08)}
+.manual-location-fields label{display:block;margin:0;font-weight:700}.manual-location-fields input{min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#18384d;font:inherit}.manual-location-fields button{min-height:42px}
