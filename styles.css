@@ -1065,3 +1065,9 @@ body{
 /* The prayer settings remain collapsed until the visitor opens the summary. */
 #contentBody #prayerSettingsMount .adhan-quick-access:not([open])>.adhan-quick-content{display:none!important}
 #contentBody #prayerSettingsMount .adhan-quick-access[open]>.adhan-quick-content{display:block!important}
+
+/* Notifications: force original controls to render inside the panel. */
+#contentBody #prayerSettingsMount #prayerSettingsParking{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
+#contentBody #prayerSettingsMount .adhan-quick-access{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;overflow:visible!important}
+#contentBody #prayerSettingsMount .adhan-quick-access>.adhan-quick-content{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
+#contentBody #prayerSettingsMount .adhan-quick-access>summary{display:flex!important;visibility:visible!important}
