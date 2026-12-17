@@ -167,8 +167,9 @@
           <summary>📍 GPS أو اختيار الموقع يدوياً</summary>
           <p class="small-note">افتح هذه الخانة عند الانتقال إلى مدينة أخرى. حدّد موقعك عبر GPS لتحديث مواقيت الصلاة تلقائياً حسب مكانك الحالي، أو اختر الولاية يدوياً. لا يُطلب موقعك إلا عند الضغط على الزر.</p>
           <div class="location-row">
-            <label for="city">الولاية / المدينة</label>
+            <label for="city">ولايات الجزائر</label>
             <select id="city" aria-label="اختر الولاية" title="اختر الولاية"></select>
+            <div class="manual-global-location"><label for="manualCity">مدينة في أي دولة</label><input id="manualCity" type="text" maxlength="60" autocomplete="address-level2" placeholder="مثال: Paris أو London"><label for="manualCountry">الدولة</label><input id="manualCountry" type="text" maxlength="60" autocomplete="country-name" placeholder="مثال: France أو United Kingdom"><button id="applyManualLocation" class="button primary" type="button">اعتماد المدينة والدولة</button></div>
             <button id="gpsBtn" class="button outline" type="button">تحديد موقعي</button>
             <button id="refreshPrayer" class="button outline" type="button">تحديث المواقيت</button>
             <button id="downloadPrayerWeek" class="button outline" type="button">⬇ حفظ مواقيت 7 أيام دون إنترنت</button>
