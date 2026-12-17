@@ -35,8 +35,10 @@ export async function onRequest(context){
    target.searchParams.set("latitude",String(lat));target.searchParams.set("longitude",String(lon));
   }else{
    const city=String(url.searchParams.get("city")||"Constantine").trim();
-   if(!/^[A-Za-z][A-Za-z .'-]{1,59}$/.test(city))return json({error:"اسم المدينة غير صالح."},400);
-   target.searchParams.set("city",city);target.searchParams.set("country","Algeria");
+   const country=String(url.searchParams.get("country")||"Algeria").trim();
+   if(!/^[A-Za-z][A-Za-z .'-]{1,59}$/.test(city))return json({error:"اسم المدينة غير صالح. استخدم الحروف اللاتينية."},400);
+   if(!/^[A-Za-z][A-Za-z .'-]{1,59}$/.test(country))return json({error:"اسم الدولة غير صالح. استخدم الاسم بالإنجليزية."},400);
+   target.searchParams.set("city",city);target.searchParams.set("country",country);
   }
   target.searchParams.set("method",String(method));target.searchParams.set("school",String(school));
   try{
