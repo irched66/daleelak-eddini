@@ -1,9 +1,11 @@
 name: Build Android debug APK
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - android-mobile
+      - android-native-integration
 
 permissions:
   contents: read
