@@ -43,7 +43,7 @@ npx cap open android
 
 ## بناء APK تجريبي تلقائياً
 
-يوجد مسار GitHub Actions باسم `Android debug APK`. شغّله من تبويب Actions بعد دفع فرع الإصلاح؛ ينشئ مشروع Capacitor Android، يدمج ملفات الأذان الأصلية، ثم يبني APK تجريبياً ويرفعه كملف artifact. هذا لا يغني عن تثبيته واختباره على الهاتف.
+يوجد مسار GitHub Actions باسم `Android debug APK`. اكتمل بناء APK تجريبي بنجاح عبر GitHub Actions. هذا لا يغني عن تثبيته واختباره على الهاتف قبل اعتماد النسخة.
 
 ## التحقق قبل التسليم
 
