@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - android-mobile
+      - last-chance-fix-2026-12-17
 
 permissions:
   contents: read
@@ -29,4 +30,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy . --project-name=dalilek-anrsh --branch=android-mobile
+          command: pages deploy . --project-name=dalilek-anrsh --branch=${{ github.ref_name }}
