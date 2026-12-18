@@ -34,8 +34,9 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
     if(Build.VERSION.SDK_INT>=26)context.startForegroundService(intent); else context.startService(intent);
   }
   public static void stop(Context context){
-    Intent intent=new Intent(context,AdhanPlaybackService.class).setAction(ACTION_STOP);
-    if(Build.VERSION.SDK_INT>=26)context.startForegroundService(intent); else context.startService(intent);
+    // Stopping the running service invokes onDestroy(), which releases audio and vibration
+    // without starting a second foreground-service launch on Android 8+.
+    context.stopService(new Intent(context,AdhanPlaybackService.class));
   }
   @Override public int onStartCommand(Intent intent,int flags,int startId){
     createChannel();
