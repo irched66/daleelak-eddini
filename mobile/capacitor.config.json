@@ -1,15 +1,8 @@
 {
-  "appId": "dz.anrsh.daleelak",
-  "appName": "دليلك الديني",
+  "appId": "dz.anrsh.daleelak.test",
+  "appName": "دليلك الديني - اختبار",
   "webDir": "www",
   "bundledWebRuntime": false,
-  "server": {
-    "url": "https://last-chance-fix-2026-12-17.dalilek-anrsh.pages.dev",
-    "cleartext": false,
-    "allowNavigation": [
-      "android-mobile.dalilek-anrsh.pages.dev"
-    ]
-  },
   "android": {
     "allowMixedContent": false,
     "backgroundColor": "#08283e"

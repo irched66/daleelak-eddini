@@ -120,7 +120,7 @@
       <button class="service-card" data-panel="archive"><span>▤</span><strong>الأرشيف</strong><small>المكتبة الدينية</small></button>
       <button class="service-card" data-panel="settings"><span>⚙️</span><strong>الإعدادات</strong><small>طريقة الحساب والمذهب</small></button>
       <button class="service-card" data-panel="notifications"><span>🔔</span><strong>الإشعارات</strong><small>الأذان والإقامة والموقع والتنبيهات</small></button>
-      <div class="service-card radio-card" style="grid-column:1/-1"><span>📻</span><strong>إذاعة القرآن الكريم السعودية</strong><small>بث مباشر · اضغط تشغيل للاستماع</small><audio id="quranRadioPlayer" controls preload="none" playsinline aria-label="مشغل إذاعة القرآن الكريم السعودية"><source src="https://m.live.net.sa:1935/live/quransa/playlist.m3u8" type="application/vnd.apple.mpegurl">متصفحك لا يدعم مشغل البث المباشر.</audio><p id="quranRadioStatus" class="radio-status" aria-live="polite">اضغط زر التشغيل. قد يستغرق الاتصال بالبث بضع ثوانٍ.</p><a class="radio-official-link" href="https://radioplus.sba.sa/ar/live/4" target="_blank" rel="noopener noreferrer">فتح البث عبر منصة الإذاعات السعودية الرسمية</a></div>
+      <div class="service-card radio-card" style="grid-column:1/-1"><span>📻</span><strong>إذاعة القرآن الكريم السعودية</strong><small>بث مباشر · اضغط تشغيل للاستماع</small><p id="quranRadioStatus" class="radio-status" aria-live="polite">لضمان تشغيل البث على هاتف Android، افتح المشغل الرسمي للإذاعة.</p><a class="radio-official-link radio-official-button" href="https://radioplus.sba.sa/ar/live/4" target="_blank" rel="noopener noreferrer">▶ الاستماع الآن عبر الإذاعات السعودية الرسمية</a></div>
     </section>
 
     <div id="prayerSettingsParking" hidden>
@@ -206,7 +206,7 @@
         <button id="openParentDua" class="button primary" type="button" aria-haspopup="dialog">▶ مشاهدة الفيديو وقراءة الدعاء</button>
       </div>
       <button id="parentDuaPreview" class="parent-dua-preview" type="button" aria-label="فتح فيديو الدعاء وقراءة الدعاء">
-        <video muted autoplay loop playsinline preload="metadata" aria-hidden="true">
+        <video muted autoplay loop playsinline preload="metadata" poster="./assets/backgrounds/images/parent-dua-poster.svg" aria-hidden="true">
           <source src="./662583582_1797190071853244.mp4" type="video/mp4">
         </video>
         <span>▶</span>
@@ -218,7 +218,7 @@
           <div><h2 id="parentDuaModalTitle">دعاء للوالدين</h2><p>صدقة جارية عن والدينا رحمهما الله</p></div>
           <button id="closeParentDua" class="button outline small" type="button" aria-label="إغلاق">×</button>
         </header>
-        <video id="parentDuaVideo" controls playsinline preload="none">
+        <video id="parentDuaVideo" controls playsinline preload="none" poster="./assets/backgrounds/images/parent-dua-poster.svg">
           <source src="./662583582_1797190071853244.mp4" type="video/mp4">
           متصفحك لا يدعم تشغيل الفيديو.
         </video>

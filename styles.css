@@ -1031,46 +1031,46 @@ body{
 
 
 /* Ensure prayer settings content is visible after being moved into the settings panel. */
-#contentBody #prayerSettingsMount{display:block!important;width:100%;min-width:0}
-#contentBody #prayerSettingsMount>.adhan-quick-access{display:block!important;width:100%;min-width:0;overflow:visible}
-#contentBody #prayerSettingsMount>.adhan-quick-access>.adhan-quick-content{display:block!important;width:100%;min-width:0;visibility:visible;opacity:1}
-#contentBody #prayerSettingsMount .notification-settings,
-#contentBody #prayerSettingsMount .iqama-settings,
-#contentBody #prayerSettingsMount .location-settings,
-#contentBody #prayerSettingsMount .manual-prayer-settings{display:block!important;width:100%;min-width:0;visibility:visible;opacity:1}
-#contentBody #prayerSettingsMount .adhan-quick-access>summary{display:flex!important}
-#contentBody #prayerSettingsMount .adhan-quick-access[open]>.adhan-quick-content{display:block!important}
+#contentBody #prayerSettingsParking{display:block!important;width:100%;min-width:0}
+#contentBody #prayerSettingsParking>.adhan-quick-access{display:block!important;width:100%;min-width:0;overflow:visible}
+#contentBody #prayerSettingsParking>.adhan-quick-access>.adhan-quick-content{display:block!important;width:100%;min-width:0;visibility:visible;opacity:1}
+#contentBody #prayerSettingsParking .notification-settings,
+#contentBody #prayerSettingsParking .iqama-settings,
+#contentBody #prayerSettingsParking .location-settings,
+#contentBody #prayerSettingsParking .manual-prayer-settings{display:block!important;width:100%;min-width:0;visibility:visible;opacity:1}
+#contentBody #prayerSettingsParking .adhan-quick-access>summary{display:flex!important}
+#contentBody #prayerSettingsParking .adhan-quick-access[open]>.adhan-quick-content{display:block!important}
 
 /* Prayer settings: keep every control visible in the settings panel on mobile and desktop. */
 #contentBody .settings-prayer-container,
-#contentBody #prayerSettingsMount,
-#contentBody #prayerSettingsMount .adhan-quick-access,
-#contentBody #prayerSettingsMount .adhan-quick-content,
-#contentBody #prayerSettingsMount .notification-settings,
-#contentBody #prayerSettingsMount .iqama-settings,
-#contentBody #prayerSettingsMount .location-settings,
-#contentBody #prayerSettingsMount .manual-prayer-settings{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
-#contentBody #prayerSettingsMount .adhan-quick-access>summary,
-#contentBody #prayerSettingsMount .location-settings>summary,
-#contentBody #prayerSettingsMount .manual-prayer-settings>summary{display:flex!important}
-#contentBody #prayerSettingsMount label,
-#contentBody #prayerSettingsMount select,
-#contentBody #prayerSettingsMount input,
-#contentBody #prayerSettingsMount button{visibility:visible!important;opacity:1!important}
-#contentBody #prayerSettingsMount .manual-prayer-row{display:grid!important;grid-template-columns:minmax(75px,1fr) minmax(120px,1.2fr)!important;gap:8px;align-items:center}
+#contentBody #prayerSettingsParking,
+#contentBody #prayerSettingsParking .adhan-quick-access,
+#contentBody #prayerSettingsParking .adhan-quick-content,
+#contentBody #prayerSettingsParking .notification-settings,
+#contentBody #prayerSettingsParking .iqama-settings,
+#contentBody #prayerSettingsParking .location-settings,
+#contentBody #prayerSettingsParking .manual-prayer-settings{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
+#contentBody #prayerSettingsParking .adhan-quick-access>summary,
+#contentBody #prayerSettingsParking .location-settings>summary,
+#contentBody #prayerSettingsParking .manual-prayer-settings>summary{display:flex!important}
+#contentBody #prayerSettingsParking label,
+#contentBody #prayerSettingsParking select,
+#contentBody #prayerSettingsParking input,
+#contentBody #prayerSettingsParking button{visibility:visible!important;opacity:1!important}
+#contentBody #prayerSettingsParking .manual-prayer-row{display:grid!important;grid-template-columns:minmax(75px,1fr) minmax(120px,1.2fr)!important;gap:8px;align-items:center}
 
 
 /* Direct access to the two frequently needed controls on small screens. */
 .header-shortcut{min-height:42px;white-space:nowrap;border-color:#c7d9e5;background:#f7fbfd;color:#174d6b;font-weight:800}.header-shortcut:hover,.header-shortcut:focus-visible{background:#e8f2f7;border-color:#b88a3b;outline:2px solid #b88a3b;outline-offset:2px}.header-tools{gap:7px}@media(max-width:760px){.header-tools{width:100%;justify-content:center;flex-wrap:wrap}.header-shortcut{flex:1 1 auto;min-width:112px}.mobile-dock{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.mobile-dock button{min-width:0;min-height:48px;padding:3px 1px;font-size:17px}.mobile-dock span{font-size:9px;white-space:nowrap}}
 /* The prayer settings remain collapsed until the visitor opens the summary. */
-#contentBody #prayerSettingsMount .adhan-quick-access:not([open])>.adhan-quick-content{display:none!important}
-#contentBody #prayerSettingsMount .adhan-quick-access[open]>.adhan-quick-content{display:block!important}
+#contentBody #prayerSettingsParking .adhan-quick-access:not([open])>.adhan-quick-content{display:none!important}
+#contentBody #prayerSettingsParking .adhan-quick-access[open]>.adhan-quick-content{display:block!important}
 
 /* Notifications: force original controls to render inside the panel. */
-#contentBody #prayerSettingsMount #prayerSettingsParking{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
-#contentBody #prayerSettingsMount .adhan-quick-access{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;overflow:visible!important}
-#contentBody #prayerSettingsMount .adhan-quick-access>.adhan-quick-content{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
-#contentBody #prayerSettingsMount .adhan-quick-access>summary{display:flex!important;visibility:visible!important}
+#contentBody #prayerSettingsParking{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
+#contentBody #prayerSettingsParking .adhan-quick-access{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;overflow:visible!important}
+#contentBody #prayerSettingsParking .adhan-quick-access>.adhan-quick-content{visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
+#contentBody #prayerSettingsParking .adhan-quick-access>summary{display:flex!important;visibility:visible!important}
 
 /* Dedicated stop control for the currently playing adhan. */
 .prayer-display-stop{background:#8f2020!important;color:#fff!important;border:1px solid #ffb5a8!important;font-weight:800;animation:adhan-stop-pulse 1.6s ease-in-out infinite;}
@@ -1079,3 +1079,11 @@ body{
 
 .manual-location-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;width:100%;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.08)}
 .manual-location-fields label{display:block;margin:0;font-weight:700}.manual-location-fields input{min-width:0;width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#18384d;font:inherit}.manual-location-fields button{min-height:42px}
+
+
+/* Android WebView-safe radio and parent-dua media fallbacks */
+.radio-official-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:8px 0;padding:12px 18px;border:1px solid #b88a3b;border-radius:12px;background:#123e56;color:#fff!important;text-decoration:none!important;font-weight:700;box-shadow:0 4px 14px #173c5522}
+.radio-official-button:focus-visible{outline:3px solid #d8b66a;outline-offset:3px}
+.parent-dua-preview{background:#08283e url('./assets/backgrounds/images/parent-dua-poster.svg') center/cover no-repeat}
+.parent-dua-preview video{background:transparent;object-fit:cover}
+.parent-dua-dialog>video{background:#08283e url('./assets/backgrounds/images/parent-dua-poster.svg') center/contain no-repeat}

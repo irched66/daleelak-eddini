@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" role="img" aria-labelledby="title desc">
+<title id="title">دعاء للوالدين</title><desc id="desc">خلفية إسلامية هادئة بلون أزرق داكن وزخارف ذهبية ونص دعاء للوالدين</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123e56"/><stop offset="1" stop-color="#061d2d"/></linearGradient><radialGradient id="glow"><stop stop-color="#c7a65c" stop-opacity=".28"/><stop offset="1" stop-color="#c7a65c" stop-opacity="0"/></radialGradient></defs>
+<rect width="900" height="1200" fill="url(#bg)"/><circle cx="450" cy="470" r="410" fill="url(#glow)"/>
+<rect x="34" y="34" width="832" height="1132" rx="38" fill="none" stroke="#d8b66a" stroke-width="5"/><rect x="55" y="55" width="790" height="1090" rx="28" fill="none" stroke="#d8b66a" stroke-opacity=".45" stroke-width="2"/>
+<g fill="#f4e4bd" text-anchor="middle" font-family="serif"><text x="450" y="340" font-size="66">دعاء للوالدين</text><text x="450" y="455" font-size="43">رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا</text><text x="450" y="565" font-size="37">صدقة جارية على روح الوالدين</text><text x="450" y="900" font-size="30" fill="#d8b66a">اللهم اغفر لهما وارحمهما</text><text x="450" y="955" font-size="30" fill="#d8b66a">واجعل مثواهما الفردوس الأعلى</text></g>
+<circle cx="450" cy="700" r="86" fill="#d8b66a"/><path d="M420 650 L420 750 L500 700 Z" fill="#08283e"/>
+</svg>

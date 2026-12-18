@@ -20,7 +20,7 @@ npx cap open android
 
 ## مصدر واجهة نسخة Android
 
-غلاف Capacitor مضبوط على معاينة فرع `android-mobile` عبر `https://android-mobile.dalilek-anrsh.pages.dev`، وليس على الموقع الإنتاجي القديم. يجب أن تكون معاينة الفرع منشورة ومتاحة قبل اختبار التطبيق. لا يُغيّر هذا الإعداد الموقع العام ولا قاعدة بياناته.
+غلاف Capacitor مضبوط على معاينة فرع الإصلاح `repair-notifications-2026-12-17` عبر `https://repair-notifications-2026-12-17.dalilek-anrsh.pages.dev`، وليس على الموقع الإنتاجي القديم. يجب أن تكون معاينة الفرع منشورة ومتاحة قبل اختبار التطبيق. لا يُغيّر هذا الإعداد الموقع العام ولا قاعدة بياناته.
 
 ## الأذان الأصلي في Android
 
@@ -40,6 +40,10 @@ npx cap open android
 - `PrayerAlarm.cancelAll()`
 
 كل حدث يستخدم `{id, at, prayer, type, audioUrl, volume, muted, stopOnFlip}`؛ `at` توقيت Unix بالميلي ثانية، و`type` إما `adhan` أو `iqama`.
+
+## بناء APK تجريبي تلقائياً
+
+يوجد مسار GitHub Actions باسم `Android debug APK`. اكتمل بناء APK تجريبي بنجاح عبر GitHub Actions. هذا لا يغني عن تثبيته واختباره على الهاتف قبل اعتماد النسخة.
 
 ## التحقق قبل التسليم
 

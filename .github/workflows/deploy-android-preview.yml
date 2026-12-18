@@ -1,10 +1,12 @@
 name: Deploy Android branch preview
+# Deploy each Android test branch to its own isolated Pages preview.
 
 on:
   push:
     branches:
       - android-mobile
       - last-chance-fix-2026-12-17
+      - repair-notifications-2026-12-17
 
 permissions:
   contents: read

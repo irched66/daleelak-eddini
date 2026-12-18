@@ -34,8 +34,7 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
     if(Build.VERSION.SDK_INT>=26)context.startForegroundService(intent); else context.startService(intent);
   }
   public static void stop(Context context){
-    Intent intent=new Intent(context,AdhanPlaybackService.class).setAction(ACTION_STOP);
-    if(Build.VERSION.SDK_INT>=26)context.startForegroundService(intent); else context.startService(intent);
+    context.stopService(new Intent(context,AdhanPlaybackService.class));
   }
   @Override public int onStartCommand(Intent intent,int flags,int startId){
     createChannel();
@@ -65,8 +64,8 @@ public class AdhanPlaybackService extends Service implements SensorEventListener
     return START_NOT_STICKY;
   }
   private Notification buildNotification(){
-    Intent stop=new Intent(this,AdhanPlaybackService.class).setAction(ACTION_STOP);
-    PendingIntent pending=PendingIntent.getService(this,9183,stop,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+    Intent stop=new Intent(this,PrayerAlarmReceiver.class).setAction(ACTION_STOP);
+    PendingIntent pending=PendingIntent.getBroadcast(this,9183,stop,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
     return new NotificationCompat.Builder(this,CHANNEL).setSmallIcon(getApplicationInfo().icon)
       .setContentTitle("دليلك الديني").setContentText("الأذان يعمل الآن").setOngoing(true)
       .setOnlyAlertOnce(true).addAction(android.R.drawable.ic_media_pause,"إيقاف الأذان",pending).build();
