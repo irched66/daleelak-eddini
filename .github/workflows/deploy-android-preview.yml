@@ -1,9 +1,7 @@
 name: Deploy Android branch preview
 
 on:
-  push:
-    branches:
-      - android-mobile
+  workflow_dispatch:
 
 permissions:
   contents: read
