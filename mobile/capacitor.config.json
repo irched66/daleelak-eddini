@@ -1,6 +1,6 @@
 {
-  "appId": "dz.anrsh.daleelak",
-  "appName": "دليلك الديني",
+  "appId": "dz.anrsh.daleelak.test",
+  "appName": "دليلك الديني - اختبار",
   "webDir": "www",
   "bundledWebRuntime": false,
   "android": {
