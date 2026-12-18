@@ -1063,8 +1063,8 @@ body{
 /* Direct access to the two frequently needed controls on small screens. */
 .header-shortcut{min-height:42px;white-space:nowrap;border-color:#c7d9e5;background:#f7fbfd;color:#174d6b;font-weight:800}.header-shortcut:hover,.header-shortcut:focus-visible{background:#e8f2f7;border-color:#b88a3b;outline:2px solid #b88a3b;outline-offset:2px}.header-tools{gap:7px}@media(max-width:760px){.header-tools{width:100%;justify-content:center;flex-wrap:wrap}.header-shortcut{flex:1 1 auto;min-width:112px}.mobile-dock{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.mobile-dock button{min-width:0;min-height:48px;padding:3px 1px;font-size:17px}.mobile-dock span{font-size:9px;white-space:nowrap}}
 /* The prayer settings remain collapsed until the visitor opens the summary. */
-#contentBody #prayerSettingsMount .adhan-quick-access:not([open])>.adhan-quick-content{display:none!important}
-#contentBody #prayerSettingsMount .adhan-quick-access[open]>.adhan-quick-content{display:block!important}
+#contentBody #prayerSettingsMount .adhan-quick-access:not([open])>.adhan-quick-content{display:none!important;visibility:hidden!important}
+#contentBody #prayerSettingsMount .adhan-quick-access[open]>.adhan-quick-content{display:block!important;visibility:visible!important}
 
 /* Notifications: force original controls to render inside the panel. */
 #contentBody #prayerSettingsMount #prayerSettingsParking{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
