@@ -1,4 +1,5 @@
 name: Deploy Android branch preview
+# Deploy each Android test branch to its own isolated Pages preview.
 
 on:
   push:
